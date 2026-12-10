@@ -10,7 +10,10 @@ Dự án nghiên cứu và xây dựng pipeline trích xuất thông tin dinh d�
 Nutri_Sync/
 ├── docs/                                # Tài liệu dự án & nghiên cứu
 │   ├── PRD_NutriSync_Phase1.md          # Tài liệu yêu cầu sản phẩm (PRD) chi tiết
-│   └── BACKLOG_v1.md                    # Backlog và danh sách task triển khai chi tiết
+│   ├── architecture.md                  # Tổng quan kiến trúc hệ thống
+│   ├── specs/                           # Đặc tả từng thành phần (spec)
+│   ├── adr/                             # Quyết định kiến trúc (ADR)
+│   └── plan/                            # Kế hoạch triển khai cho từng ADR
 │
 ├── backend/                             # Dịch vụ Backend (FastAPI)
 │   ├── app/
@@ -32,7 +35,29 @@ Nutri_Sync/
     └── scripts/                         # Script đo Latency, Accuracy, Sai số calo (MAE/MAPE)
 ```
 
+## Cài đặt & chạy (uv + just)
+
+Yêu cầu: [uv](https://docs.astral.sh/uv/) (quản lý Python 3.12, thư viện và `.venv`) và [just](https://just.systems/) (chạy lệnh tắt trong `justfile`).
+
+```bash
+cp .env.example .env   # điền DASHSCOPE_API_KEY và OPENAI_API_KEY
+just setup             # = uv sync: tạo .venv từ uv.lock
+just test              # chạy test offline (không gọi API)
+just                   # xem toàn bộ lệnh
+```
+
+VLM dùng Qwen3.8 Flash trước và chuyển sang OpenAI GPT-6 Luna khi gặp lỗi hoặc quá thời gian chờ. `DASHSCOPE_BASE_URL` mặc định trỏ tới Singapore. Nếu khóa Model Studio thuộc vùng khác hoặc dùng địa chỉ riêng của workspace, hãy điền base URL ở mục OpenAI-Compatible trong Model Studio. [Tài liệu Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
+
+- `just test-live`: chạy test gọi API thật (**tính phí**).
+- `just vlm-config`: xem model chính / dự phòng đang dùng.
+- Thêm thư viện: `just add <tên>` (không dùng `pip install`).
+- Hướng dẫn cho AI agent: [AGENTS.md](AGENTS.md).
+- Mọi thay đổi: viết ADR trong [docs/adr/](docs/adr/) trước, rồi kế hoạch trong [docs/plan/](docs/plan/), sau đó mới triển khai.
+
 ## Tài liệu chi tiết
 - **[Tài liệu Yêu cầu Sản phẩm (PRD)](docs/PRD_NutriSync_Phase1.md)**: Chi tiết bài toán, phạm vi, kiến trúc hệ thống và chỉ số nghiệm thu.
-- **[Backlog Triển khai v1 (Backlog & Tasks)](docs/BACKLOG_v1.md)**: Danh sách công việc phân rã theo 5 giai đoạn, tiêu chí hoàn thành (DoD) và ma trận ưu tiên.
+- **[Kiến trúc hệ thống](docs/architecture.md)**: Các thành phần, luồng quét Jev-first / VLM dự phòng, dữ liệu và cấu hình.
+- **[Đặc tả thành phần (Specs)](docs/specs/)**: Hành vi, đầu vào/đầu ra và trạng thái của từng thành phần.
+- **[Quyết định kiến trúc (ADR)](docs/adr/)** và **[kế hoạch triển khai](docs/plan/)**.
+- **Danh sách công việc:** `TODO.md` ở thư mục gốc — file làm việc cục bộ, không đưa lên git.
 

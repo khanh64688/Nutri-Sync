@@ -1,0 +1,34 @@
+[project]
+name = "nutrisync"
+version = "0.1.0"
+description = "Food Vision Nutrition Parser - Vietnamese dish nutrition from photos using VLMs (Phase 1)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "google-genai>=3.0.0",
+    "openai>=3.46.0",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.3",
+    "python-dotenv>=1.2.4",
+    "typesafe-sdk==0.7.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1",
+]
+
+# Not a distributable package: uv only manages the environment and dependencies.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+# Code imports itself as `backend.app...`, so the project root must be importable.
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live: calls a real, billed VLM API (needs API keys in .env); excluded by default",
+]
+addopts = "-m 'not live'"
