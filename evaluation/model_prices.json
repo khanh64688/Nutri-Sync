@@ -1,0 +1,23 @@
+{
+  "_note": "USD per 1M tokens, keyed by provider:model (same id as VLMInferenceResult.provider_used; Jev uses typesafe:<JEV_MODEL>). Used only to turn measured token usage into cost per scan. Sources: ADR 0009 (Qwen, Model Studio Singapore International on-demand rates), ADR 0002 (OpenAI and Gemini, third-party research), and ADR 0005 (Jev, company-reported, assumed the same for both aliases). Verify against official price pages before reporting. A model missing here gives 'cost unknown'.",
+  "qwen:qwen3.8-flash": {
+    "input_per_1m": 0.15,
+    "output_per_1m": 0.47
+  },
+  "openai:gpt-6-luna": {
+    "input_per_1m": 0.10,
+    "output_per_1m": 0.50
+  },
+  "gemini:gemini-3.8-flash": {
+    "input_per_1m": 0.375,
+    "output_per_1m": 1.875
+  },
+  "typesafe:jev-latest": {
+    "input_per_1m": 0.042,
+    "output_per_1m": 0.0
+  },
+  "typesafe:jev-preview": {
+    "input_per_1m": 0.042,
+    "output_per_1m": 0.0
+  }
+}

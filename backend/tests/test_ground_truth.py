@@ -59,3 +59,37 @@ class TestGroundTruthDataset:
                 assert m in macros, f"Missing macro '{m}' in {image_name}"
                 assert macros[m] >= 0, f"Macro '{m}' cannot be negative in {image_name}"
 
+
+
+SPLITS_FILE = DATASET_DIR / "splits.json"
+
+
+@pytest.fixture(scope="module")
+def splits_data():
+    """Load splits.json (tune/test split, ADR 0007)."""
+    assert SPLITS_FILE.exists(), f"splits.json not found at {SPLITS_FILE}"
+    with open(SPLITS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+class TestTuneTestSplit:
+    """Validate the 30/30 tune/test split used by TASK-1.5 and TASK-4.1."""
+
+    def test_sizes_and_disjoint(self, splits_data: dict, ground_truth_data: dict):
+        tune, test = splits_data["tune"], splits_data["test"]
+        assert len(tune) == 30 and len(test) == 30
+        assert len(set(tune)) == 30 and len(set(test)) == 30, "Duplicate sample_id in a set"
+        assert not set(tune) & set(test), "tune and test overlap"
+        all_ids = {s["sample_id"] for s in ground_truth_data["samples"]}
+        assert set(tune) | set(test) == all_ids, "Split must cover every sample exactly once"
+
+    @pytest.mark.parametrize("set_name", ["tune", "test"])
+    def test_one_image_per_dish_and_balanced(
+        self, set_name: str, splits_data: dict, ground_truth_data: dict
+    ):
+        by_id = {s["sample_id"]: s for s in ground_truth_data["samples"]}
+        samples = [by_id[sid] for sid in splits_data[set_name]]
+        dishes = [s["true_dish_id"] for s in samples]
+        assert len(set(dishes)) == 30, f"{set_name}: each dish must appear exactly once"
+        angles = [s["view_angle"] for s in samples]
+        assert angles.count("45_degree") == 15 and angles.count("90_degree") == 15
