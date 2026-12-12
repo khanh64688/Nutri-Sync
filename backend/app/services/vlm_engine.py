@@ -8,7 +8,7 @@ Providers:
 
 Each slot (primary / fallback) is configured independently in settings:
 VLM_{PRIMARY,FALLBACK}_PROVIDER, VLM_{PRIMARY,FALLBACK}_MODEL and
-VLM_{PRIMARY,FALLBACK}_TIMEOUT_SECONDS. Defaults: Qwen3.8 Flash -> GPT-6 Luna.
+VLM_{PRIMARY,FALLBACK}_TIMEOUT_SECONDS. Defaults are defined in the settings module.
 Both slots may use the same provider with different models.
 
 Author: NutriSync Team (UET-VNU)
@@ -465,8 +465,8 @@ class VLMEngine:
     """Coordinator that routes image analysis through primary provider with fallback.
 
     Each call has its own timeout: the primary call is limited by
-    VLM_PRIMARY_TIMEOUT_SECONDS (default 3.5s); the fallback call, which starts only
-    after the primary fails, is limited by VLM_FALLBACK_TIMEOUT_SECONDS (default 4.0s).
+    VLM_PRIMARY_TIMEOUT_SECONDS. The fallback call starts after the primary fails
+    and is limited by VLM_FALLBACK_TIMEOUT_SECONDS.
     Worst-case total = both timeouts added.
     """
 
@@ -508,9 +508,8 @@ class VLMEngine:
     ) -> VLMInferenceResult:
         """Perform robust VLM analysis on the provided image.
 
-        1. Calls primary provider (default: Qwen3.8 Flash) with timeout.
-        2. On timeout or exception, fails over to the fallback provider
-           (default: OpenAI GPT-6 Luna), which has its own timeout.
+        1. Calls the configured primary provider with its timeout.
+        2. On timeout or exception, calls the fallback provider with its own timeout.
         3. Returns parsed VLMMealAnalysis and inference telemetry.
         """
         start_time = time.perf_counter()

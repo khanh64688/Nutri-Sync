@@ -47,5 +47,9 @@ Positive and negative effects, risks, follow-ups.
 | [0006](0006-architecture-specs-and-todo.md) | Architecture doc, component specs, and TODO.md replace the backlog | Accepted |
 | [0007](0007-split-benchmark-tune-and-test.md) | Split the benchmark into 30 tuning and 30 test images | Accepted |
 | [0008](0008-evaluation-scripts-vlm-check-and-jev-validation.md) | Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5) | Proposed |
-| [0009](0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary VLM with OpenAI fallback | Accepted |
+| [0009](0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary VLM with OpenAI fallback | Slot defaults superseded by ADR 0012 |
 | [0010](0010-single-request-jev-check.md) | Single-request Jev check | Proposed |
+| [0012](0012-luna-primary-qwen-fallback.md) | Use GPT-6 Luna as primary VLM with Qwen fallback | Accepted |
+| [0013](0013-correct-benchmark-dish-labels.md) | Correct dish-label mismatches in the benchmark | Accepted |
+| [0014](0014-save-jev-threshold-defaults.md) | Save the benchmark-tuned Jev thresholds | Accepted |
+| [0015](0015-record-phase-one-evaluation-results.md) | Record the Phase 1 tuning results | Accepted |

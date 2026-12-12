@@ -1,6 +1,6 @@
 # ADR 0009 — Qwen primary VLM with OpenAI fallback
 
-- **Status:** Accepted
+- **Status:** Slot defaults superseded by [ADR 0012](0012-luna-primary-qwen-fallback.md)
 - **Date:** 2026-12-10
 - **Plan:** [Plan 0009](../plan/0009-qwen-primary-openai-fallback.md)
 

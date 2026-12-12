@@ -1,7 +1,7 @@
 # Plan 0008: Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5)
 
 - **ADR:** [docs/adr/0008-evaluation-scripts-vlm-check-and-jev-validation.md](../adr/0008-evaluation-scripts-vlm-check-and-jev-validation.md)
-- **Status:** In progress
+- **Status:** Done
 - **Date:** 2026-12-08
 
 ## Goal
@@ -31,9 +31,8 @@ that needs the user's OK.
 - [x] Deviation (2026-12-08): TypeSafe offers only `jev-latest` / `jev-preview`, no pinned
       version. Default `JEV_MODEL=jev-latest`; the script prints and saves the account's model
       list and the `model` each response reports (ADR 0008 point 7, specs updated).
-- [ ] **Not in this plan's automatic steps:** the billed runs (`just eval-vlm`, `just eval-jev`)
-      — only with the user's OK. After the 1.5 run, record the chosen thresholds in ADR 0005 and
-      mark TASK-1.4 / 1.5 done.
+- [x] The user ran `just eval-vlm` and `just eval-jev`. The thresholds are recorded in ADR 0014,
+      and the results and completion of both tasks are recorded in ADR 0015.
 
 ## Files touched
 

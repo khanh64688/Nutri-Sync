@@ -1,6 +1,6 @@
 # Spec: Jev service (typed decisions)
 
-- **Status:** Planned (TASK-1.6; thresholds from TASK-1.5)
+- **Status:** Service planned (TASK-1.6). Threshold settings are available (ADR 0014).
 - **Location:** `backend/app/services/jev_service.py`
 - **Tests:** `backend/tests/test_jev_service.py` (fake Jev client, no network)
 - **Decision:** [ADR 0005](../adr/0005-jev-first-recognition-pipeline.md)

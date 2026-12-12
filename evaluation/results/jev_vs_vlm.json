@@ -1,0 +1,3844 @@
+{
+  "task": "TASK-1.5",
+  "created_at": "2026-12-12T19:21:55+00:00",
+  "split": "tune",
+  "config": {
+    "jev_model": "jev-latest",
+    "jev_timeout_seconds": 20.0,
+    "typesafe_sdk": "0.7.6",
+    "vlm_primary": "openai:gpt-6-luna (10.0s)",
+    "vlm_fallback": "qwen:qwen3.8-flash (12.0s)",
+    "jev_models_available": [
+      {
+        "name": "jev-latest",
+        "description": "The latest iteration of TypeSafe's System One Model: Jev",
+        "release_date": "2026-10-22T02:00:00+00:00"
+      },
+      {
+        "name": "jev-preview",
+        "description": "Preview the next version of Jev before it gets promoted to jev-latest. Most of the time this is the same as jev-latest",
+        "release_date": "2026-10-14T20:14:00+00:00"
+      }
+    ]
+  },
+  "samples": [
+    {
+      "sample_id": "SMP-001",
+      "image_name": "com_tam_suon_01.jpg",
+      "true_dish_id": "com_tam_suon",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_trung_op_la"
+      ],
+      "true_calories": 710,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 337.5,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3450,
+          "output_tokens": 435
+        },
+        "cost_usd": 0.0001449,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.99,
+        "quality_probs": {
+          "usable": 0.99,
+          "blurry": 0.0,
+          "dark": 0.01,
+          "multiple_dishes": 0.0
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.88,
+        "dish_probs": {
+          "com_tam_suon": 0.88,
+          "com_tam_suon_bi_cha": 0.07,
+          "other": 0.04,
+          "com_suon_trung_op_la": 0.01,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon_bi_cha",
+          "com_suon_trung_op_la",
+          "com_ga_xoi_mo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 600.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1287,
+          "output_tokens": 133
+        },
+        "cost_usd": 5.4054e-05,
+        "portion": "standard",
+        "portion_confidence": 0.33,
+        "portion_probs": {
+          "small": 0.43,
+          "standard": 0.55,
+          "large": 0.02
+        },
+        "topping_probs": {
+          "them_trung_op_la": 0.07,
+          "them_cha_trung": 0.14,
+          "them_bi": 0.72,
+          "them_mo_hanh": 0.24
+        },
+        "toppings": [
+          "them_bi"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 4991.0,
+        "usage": {
+          "input_tokens": 4785,
+          "output_tokens": 551
+        },
+        "cost_usd": 0.000754,
+        "dish_id": "com_tam_suon",
+        "dish_name": "Cơm tấm sườn nướng",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.94,
+        "modifiers_detected": [
+          "them_mo_hanh"
+        ],
+        "toppings": [
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-004",
+      "image_name": "com_tam_suon_bi_cha_02.jpg",
+      "true_dish_id": "com_tam_suon_bi_cha",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_trung_op_la",
+        "them_suon"
+      ],
+      "true_calories": 1284,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1080,
+        "height": 718,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 310.9,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4786,
+          "output_tokens": 435
+        },
+        "cost_usd": 0.000201012,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.91,
+        "quality_probs": {
+          "usable": 0.91,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.09
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.52,
+        "dish_probs": {
+          "com_tam_suon": 0.54,
+          "com_tam_suon_bi_cha": 0.24,
+          "other": 0.2,
+          "bun_dau_mam_tom": 0.02,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon_bi_cha",
+          "bun_dau_mam_tom",
+          "com_ga_xoi_mo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 292.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2626,
+          "output_tokens": 133
+        },
+        "cost_usd": 0.00011029200000000001,
+        "portion": "standard",
+        "portion_confidence": 0.4,
+        "portion_probs": {
+          "small": 0.31,
+          "standard": 0.6,
+          "large": 0.09
+        },
+        "topping_probs": {
+          "them_trung_op_la": 0.07,
+          "them_cha_trung": 0.33,
+          "them_bi": 0.74,
+          "them_mo_hanh": 0.7
+        },
+        "toppings": [
+          "them_bi",
+          "them_mo_hanh"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6140.9,
+        "usage": {
+          "input_tokens": 5411,
+          "output_tokens": 861
+        },
+        "cost_usd": 0.0009716,
+        "dish_id": "com_tam_suon",
+        "dish_name": "Cơm tấm sườn nướng",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.86,
+        "modifiers_detected": [
+          "them_mo_hanh"
+        ],
+        "toppings": [
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-005",
+      "image_name": "com_ga_xoi_mo_01.jpg",
+      "true_dish_id": "com_ga_xoi_mo",
+      "true_portion": "standard",
+      "true_toppings": [],
+      "true_calories": 720,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1568,
+        "height": 1045,
+        "resized": true
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 308.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 7015,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.00029463,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "com_ga_xoi_mo",
+        "dish_confidence": 0.91,
+        "dish_probs": {
+          "com_ga_xoi_mo": 0.91,
+          "other": 0.09,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon",
+          "com_tam_suon_bi_cha",
+          "com_rang_dua_bo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4793,
+          "output_tokens": 107
+        },
+        "cost_usd": 0.000201306,
+        "portion": "standard",
+        "portion_confidence": 0.55,
+        "portion_probs": {
+          "small": 0.18,
+          "standard": 0.7,
+          "large": 0.12
+        },
+        "topping_probs": {
+          "them_canh_ga": 0.16,
+          "them_trung_op_la": 0.05,
+          "them_com": 0.48
+        },
+        "toppings": []
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 4711.6,
+        "usage": {
+          "input_tokens": 6413,
+          "output_tokens": 561
+        },
+        "cost_usd": 0.0009218000000000001,
+        "dish_id": "com_ga_xoi_mo",
+        "dish_name": "Cơm gà xối mỡ",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.87,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-008",
+      "image_name": "com_rang_dua_bo_02.jpg",
+      "true_dish_id": "com_rang_dua_bo",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_thit_bo"
+      ],
+      "true_calories": 965,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 468,
+        "height": 655,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 304.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3578,
+          "output_tokens": 439
+        },
+        "cost_usd": 0.00015027600000000002,
+        "is_food": 0.98,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.02,
+        "quality_probs": {
+          "usable": 0.02,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.98
+        },
+        "dish": "com_rang_dua_bo",
+        "dish_confidence": 0.69,
+        "dish_probs": {
+          "com_rang_dua_bo": 0.7,
+          "other": 0.27,
+          "xoi_xeo": 0.02,
+          "com_ga_xoi_mo": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0
+        },
+        "alternatives": [
+          "xoi_xeo",
+          "com_ga_xoi_mo",
+          "com_tam_suon"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1343,
+          "output_tokens": 109
+        },
+        "cost_usd": 5.640600000000001e-05,
+        "portion": "large",
+        "portion_confidence": 0.7,
+        "portion_probs": {
+          "small": 0.08,
+          "standard": 0.12,
+          "large": 0.8
+        },
+        "topping_probs": {
+          "them_thit_bo": 0.76,
+          "them_trung_op_la": 0.05,
+          "them_com_rang": 0.72
+        },
+        "toppings": [
+          "them_thit_bo",
+          "them_com_rang"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5531.0,
+        "usage": {
+          "input_tokens": 4851,
+          "output_tokens": 672
+        },
+        "cost_usd": 0.0008211000000000001,
+        "dish_id": "com_rang_dua_bo",
+        "dish_name": "Cơm rang dưa bò",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.94,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-009",
+      "image_name": "com_suon_trung_op_la_01.jpg",
+      "true_dish_id": "com_suon_trung_op_la",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_cha_trung"
+      ],
+      "true_calories": 800,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1189,
+        "height": 1200,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 405.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 6458,
+          "output_tokens": 435
+        },
+        "cost_usd": 0.000271236,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.63,
+        "quality_probs": {
+          "usable": 0.63,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.37
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.69,
+        "dish_probs": {
+          "com_tam_suon": 0.7,
+          "com_tam_suon_bi_cha": 0.12,
+          "com_suon_trung_op_la": 0.09,
+          "other": 0.09,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon_bi_cha",
+          "com_suon_trung_op_la",
+          "com_ga_xoi_mo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4299,
+          "output_tokens": 133
+        },
+        "cost_usd": 0.00018055800000000002,
+        "portion": "standard",
+        "portion_confidence": 0.38,
+        "portion_probs": {
+          "small": 0.37,
+          "standard": 0.59,
+          "large": 0.04
+        },
+        "topping_probs": {
+          "them_trung_op_la": 0.1,
+          "them_cha_trung": 0.46,
+          "them_bi": 0.15,
+          "them_mo_hanh": 0.57
+        },
+        "toppings": [
+          "them_mo_hanh"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 8909.7,
+        "usage": {
+          "input_tokens": 6205,
+          "output_tokens": 1197
+        },
+        "cost_usd": 0.001219,
+        "dish_id": "com_suon_trung_op_la",
+        "dish_name": "Cơm sườn trứng ốp la",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.86,
+        "modifiers_detected": [
+          "them_trung_op_la",
+          "them_mo_hanh"
+        ],
+        "toppings": [
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-012",
+      "image_name": "bun_thit_nuong_02.jpg",
+      "true_dish_id": "bun_thit_nuong",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_cha_gio",
+        "them_nem_nuong"
+      ],
+      "true_calories": 915,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1080,
+        "height": 1077,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 304.0,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5800,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.0002436,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "bun_thit_nuong",
+        "dish_confidence": 0.57,
+        "dish_probs": {
+          "bun_thit_nuong": 0.58,
+          "other": 0.27,
+          "bun_cha_ha_noi": 0.09,
+          "bun_dau_mam_tom": 0.02,
+          "hu_tieu_kho": 0.01,
+          "bun_ca": 0.01,
+          "mi_quang": 0.01,
+          "banh_trang_tron": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0
+        },
+        "alternatives": [
+          "bun_cha_ha_noi",
+          "bun_dau_mam_tom",
+          "hu_tieu_kho"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.6,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3624,
+          "output_tokens": 137
+        },
+        "cost_usd": 0.000152208,
+        "portion": "standard",
+        "portion_confidence": 0.4,
+        "portion_probs": {
+          "small": 0.35,
+          "standard": 0.6,
+          "large": 0.05
+        },
+        "topping_probs": {
+          "them_cha_gio": 0.14,
+          "them_nem_nuong": 0.23,
+          "them_thit_nuong": 0.47,
+          "them_dau_phong": 0.2
+        },
+        "toppings": []
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 7784.0,
+        "usage": {
+          "input_tokens": 5860,
+          "output_tokens": 935
+        },
+        "cost_usd": 0.0010535,
+        "dish_id": "bun_thit_nuong",
+        "dish_name": "Bún thịt nướng",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.74,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-013",
+      "image_name": "bun_cha_ha_noi_01.jpg",
+      "true_dish_id": "bun_cha_ha_noi",
+      "true_portion": "standard",
+      "true_toppings": [],
+      "true_calories": 620,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 960,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 303.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4575,
+          "output_tokens": 440
+        },
+        "cost_usd": 0.00019215,
+        "is_food": 0.98,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.41,
+        "quality_probs": {
+          "usable": 0.41,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.59
+        },
+        "dish": "bun_cha_ha_noi",
+        "dish_confidence": 0.34,
+        "dish_probs": {
+          "bun_cha_ha_noi": 0.36,
+          "pho_bo_chin": 0.14,
+          "other": 0.12,
+          "pho_bo_tai": 0.08,
+          "hu_tieu_nam_vang": 0.08,
+          "bun_moc": 0.07,
+          "bun_bo_hue": 0.06,
+          "bun_thit_nuong": 0.01,
+          "hu_tieu_kho": 0.01,
+          "banh_mi_thit": 0.01
+        },
+        "alternatives": [
+          "pho_bo_chin",
+          "pho_bo_tai",
+          "hu_tieu_nam_vang"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2382,
+          "output_tokens": 135
+        },
+        "cost_usd": 0.000100044,
+        "portion": "standard",
+        "portion_confidence": 0.31,
+        "portion_probs": {
+          "small": 0.4,
+          "standard": 0.54,
+          "large": 0.06
+        },
+        "topping_probs": {
+          "them_cha_vien": 0.36,
+          "them_cha_mieng": 0.59,
+          "them_nem_cua_be": 0.19,
+          "them_bun": 0.89
+        },
+        "toppings": [
+          "them_cha_mieng",
+          "them_bun"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5320.6,
+        "usage": {
+          "input_tokens": 5301,
+          "output_tokens": 625
+        },
+        "cost_usd": 0.0008426,
+        "dish_id": "bun_cha_ha_noi",
+        "dish_name": "Bún chả Hà Nội",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.94,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-016",
+      "image_name": "bun_dau_mam_tom_02.jpg",
+      "true_dish_id": "bun_dau_mam_tom",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_cha_com",
+        "them_thit_chan_gio"
+      ],
+      "true_calories": 1124,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 800,
+        "height": 577,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 409.9,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3978,
+          "output_tokens": 437
+        },
+        "cost_usd": 0.00016707600000000002,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.99,
+        "quality_probs": {
+          "usable": 0.99,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.01
+        },
+        "dish": "bun_dau_mam_tom",
+        "dish_confidence": 0.98,
+        "dish_probs": {
+          "bun_dau_mam_tom": 0.98,
+          "bun_cha_ha_noi": 0.01,
+          "other": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "bun_cha_ha_noi",
+          "com_tam_suon",
+          "com_tam_suon_bi_cha"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 512.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1831,
+          "output_tokens": 135
+        },
+        "cost_usd": 7.6902e-05,
+        "portion": "standard",
+        "portion_confidence": 0.44,
+        "portion_probs": {
+          "small": 0.22,
+          "standard": 0.63,
+          "large": 0.15
+        },
+        "topping_probs": {
+          "them_cha_com": 0.52,
+          "them_thit_chan_gio": 0.87,
+          "them_nem_ran": 0.3,
+          "them_dau_ran": 0.85
+        },
+        "toppings": [
+          "them_cha_com",
+          "them_thit_chan_gio",
+          "them_dau_ran"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 7524.8,
+        "usage": {
+          "input_tokens": 5043,
+          "output_tokens": 978
+        },
+        "cost_usd": 0.0009933,
+        "dish_id": "bun_dau_mam_tom",
+        "dish_name": "Bún đậu mắm tôm thập cẩm",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.91,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-017",
+      "image_name": "mi_xao_bo_01.jpg",
+      "true_dish_id": "mi_xao_bo",
+      "true_portion": "standard",
+      "true_toppings": [],
+      "true_calories": 610,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 576,
+        "height": 432,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 273.7,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3430,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.00014406,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.91,
+        "quality_probs": {
+          "usable": 0.91,
+          "blurry": 0.04,
+          "dark": 0.02,
+          "multiple_dishes": 0.03
+        },
+        "dish": "mi_xao_bo",
+        "dish_confidence": 0.96,
+        "dish_probs": {
+          "mi_xao_bo": 0.96,
+          "other": 0.03,
+          "mi_quang": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0
+        },
+        "alternatives": [
+          "mi_quang",
+          "com_tam_suon",
+          "com_tam_suon_bi_cha"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 287.3,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1199,
+          "output_tokens": 110
+        },
+        "cost_usd": 5.0358e-05,
+        "portion": "standard",
+        "portion_confidence": 0.35,
+        "portion_probs": {
+          "small": 0.17,
+          "standard": 0.57,
+          "large": 0.26
+        },
+        "topping_probs": {
+          "them_thit_bo": 0.56,
+          "them_trung_op_la": 0.03,
+          "them_vat_mi": 0.48
+        },
+        "toppings": [
+          "them_thit_bo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 4404.2,
+        "usage": {
+          "input_tokens": 4775,
+          "output_tokens": 554
+        },
+        "cost_usd": 0.0007545,
+        "dish_id": "mi_xao_bo",
+        "dish_name": "Mì xào bò rau cải",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.91,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-020",
+      "image_name": "hu_tieu_kho_02.jpg",
+      "true_dish_id": "hu_tieu_kho",
+      "true_portion": "large",
+      "true_toppings": [],
+      "true_calories": 754,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 960,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 302.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4581,
+          "output_tokens": 433
+        },
+        "cost_usd": 0.00019240200000000002,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "mi_quang",
+        "dish_confidence": 0.43,
+        "dish_probs": {
+          "mi_quang": 0.45,
+          "hu_tieu_kho": 0.22,
+          "other": 0.12,
+          "pho_ga": 0.09,
+          "hu_tieu_nam_vang": 0.06,
+          "com_tam_suon_bi_cha": 0.02,
+          "banh_trang_tron": 0.02,
+          "bun_thit_nuong": 0.01,
+          "banh_xeo": 0.01,
+          "com_tam_suon": 0.0
+        },
+        "alternatives": [
+          "hu_tieu_kho",
+          "pho_ga",
+          "hu_tieu_nam_vang"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.0,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2429,
+          "output_tokens": 136
+        },
+        "cost_usd": 0.000102018,
+        "portion": "standard",
+        "portion_confidence": 0.42,
+        "portion_probs": {
+          "small": 0.35,
+          "standard": 0.61,
+          "large": 0.04
+        },
+        "topping_probs": {
+          "them_banh_trang_me": 0.63,
+          "them_dau_phong": 0.38,
+          "them_thit_ba_chi": 0.39,
+          "them_tom": 0.48
+        },
+        "toppings": [
+          "them_banh_trang_me"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6349.9,
+        "usage": {
+          "input_tokens": 5301,
+          "output_tokens": 873
+        },
+        "cost_usd": 0.0009666000000000001,
+        "dish_id": "hu_tieu_kho",
+        "dish_name": "Hủ tiếu khô thập cẩm",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-021",
+      "image_name": "banh_mi_thit_01.jpg",
+      "true_dish_id": "banh_mi_thit",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_trung_op_la"
+      ],
+      "true_calories": 570,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 302.7,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5498,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.00023091600000000004,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.62,
+        "quality_probs": {
+          "usable": 0.62,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.38
+        },
+        "dish": "banh_mi_thit",
+        "dish_confidence": 0.68,
+        "dish_probs": {
+          "banh_mi_thit": 0.69,
+          "banh_mi_chao": 0.25,
+          "other": 0.06,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0
+        },
+        "alternatives": [
+          "banh_mi_chao",
+          "com_tam_suon",
+          "com_tam_suon_bi_cha"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3283,
+          "output_tokens": 109
+        },
+        "cost_usd": 0.000137886,
+        "portion": "large",
+        "portion_confidence": 0.2,
+        "portion_probs": {
+          "small": 0.12,
+          "standard": 0.41,
+          "large": 0.47
+        },
+        "topping_probs": {
+          "them_trung_op_la": 0.54,
+          "them_pate": 0.45,
+          "them_cha_lua": 0.47
+        },
+        "toppings": [
+          "them_trung_op_la"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6554.5,
+        "usage": {
+          "input_tokens": 5701,
+          "output_tokens": 919
+        },
+        "cost_usd": 0.0010295999999999999,
+        "dish_id": "banh_mi_thit",
+        "dish_name": "Bánh mì thịt pate chả lụa",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [
+          "them_trung_op_la"
+        ],
+        "toppings": [
+          "them_trung_op_la"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-024",
+      "image_name": "banh_mi_chao_02.jpg",
+      "true_dish_id": "banh_mi_chao",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_banh_mi"
+      ],
+      "true_calories": 995,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1388,
+        "height": 1041,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 405.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 6560,
+          "output_tokens": 439
+        },
+        "cost_usd": 0.00027552,
+        "is_food": 0.99,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.08,
+        "quality_probs": {
+          "usable": 0.08,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.92
+        },
+        "dish": "banh_mi_chao",
+        "dish_confidence": 0.88,
+        "dish_probs": {
+          "banh_mi_chao": 0.88,
+          "com_suon_trung_op_la": 0.08,
+          "other": 0.04,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0
+        },
+        "alternatives": [
+          "com_suon_trung_op_la",
+          "com_tam_suon",
+          "com_tam_suon_bi_cha"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 390.3,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4353,
+          "output_tokens": 111
+        },
+        "cost_usd": 0.00018282600000000003,
+        "portion": "large",
+        "portion_confidence": 0.8,
+        "portion_probs": {
+          "small": 0.03,
+          "standard": 0.1,
+          "large": 0.87
+        },
+        "topping_probs": {
+          "them_pho_mai": 0.11,
+          "them_xuc_xich": 0.37,
+          "them_banh_mi": 0.8
+        },
+        "toppings": [
+          "them_banh_mi"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6164.3,
+        "usage": {
+          "input_tokens": 6215,
+          "output_tokens": 845
+        },
+        "cost_usd": 0.001044,
+        "dish_id": "banh_mi_chao",
+        "dish_name": "Bánh mì chảo thập cẩm",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.94,
+        "modifiers_detected": [
+          "them_trung_op_la"
+        ],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-025",
+      "image_name": "banh_xeo_01.jpg",
+      "true_dish_id": "banh_xeo",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_tom_thit"
+      ],
+      "true_calories": 640,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1080,
+        "height": 1080,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 302.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5800,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.0002436,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.52,
+        "quality_probs": {
+          "usable": 0.52,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.48
+        },
+        "dish": "banh_xeo",
+        "dish_confidence": 0.77,
+        "dish_probs": {
+          "banh_xeo": 0.78,
+          "banh_cuon_thit": 0.11,
+          "nem_ran_ha_noi": 0.07,
+          "other": 0.03,
+          "goi_cuon_tom_thit": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0
+        },
+        "alternatives": [
+          "banh_cuon_thit",
+          "nem_ran_ha_noi",
+          "goi_cuon_tom_thit"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3554,
+          "output_tokens": 85
+        },
+        "cost_usd": 0.000149268,
+        "portion": "standard",
+        "portion_confidence": 0.2,
+        "portion_probs": {
+          "small": 0.34,
+          "standard": 0.47,
+          "large": 0.19
+        },
+        "topping_probs": {
+          "them_tom_thit": 0.6,
+          "them_trung": 0.74
+        },
+        "toppings": [
+          "them_tom_thit",
+          "them_trung"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6247.0,
+        "usage": {
+          "input_tokens": 5860,
+          "output_tokens": 645
+        },
+        "cost_usd": 0.0009085,
+        "dish_id": "banh_xeo",
+        "dish_name": "Bánh xèo miền Tây tôm thịt",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.85,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-028",
+      "image_name": "banh_cuon_thit_02.jpg",
+      "true_dish_id": "banh_cuon_thit",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_cha_que",
+        "them_trung_hap"
+      ],
+      "true_calories": 724,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 1080,
+        "height": 1350,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 406.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 6583,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.000276486,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.99,
+        "quality_probs": {
+          "usable": 0.99,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.01
+        },
+        "dish": "banh_cuon_thit",
+        "dish_confidence": 1.0,
+        "dish_probs": {
+          "banh_cuon_thit": 1.0,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon",
+          "com_tam_suon_bi_cha",
+          "com_ga_xoi_mo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.0,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4376,
+          "output_tokens": 111
+        },
+        "cost_usd": 0.000183792,
+        "portion": "large",
+        "portion_confidence": 0.25,
+        "portion_probs": {
+          "small": 0.08,
+          "standard": 0.42,
+          "large": 0.5
+        },
+        "topping_probs": {
+          "them_cha_que": 0.71,
+          "them_trung_hap": 0.06,
+          "them_nem_chua": 0.08
+        },
+        "toppings": [
+          "them_cha_que"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5326.1,
+        "usage": {
+          "input_tokens": 6227,
+          "output_tokens": 578
+        },
+        "cost_usd": 0.0009117000000000001,
+        "dish_id": "banh_cuon_thit",
+        "dish_name": "Bánh cuốn nhân thịt chả quế",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.9,
+        "modifiers_detected": [
+          "them_hanh_phi"
+        ],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-029",
+      "image_name": "xoi_xeo_01.jpg",
+      "true_dish_id": "xoi_xeo",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_cha_lua"
+      ],
+      "true_calories": 590,
+      "dish_type": "dry_dish",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 291.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3451,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.000144942,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.98,
+        "quality_probs": {
+          "usable": 0.98,
+          "blurry": 0.02,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "xoi_xeo",
+        "dish_confidence": 0.75,
+        "dish_probs": {
+          "xoi_xeo": 0.76,
+          "other": 0.18,
+          "com_tam_suon_bi_cha": 0.03,
+          "com_ga_xoi_mo": 0.02,
+          "com_suon_trung_op_la": 0.01,
+          "com_tam_suon": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon_bi_cha",
+          "com_ga_xoi_mo",
+          "com_suon_trung_op_la"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 213.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1270,
+          "output_tokens": 135
+        },
+        "cost_usd": 5.334e-05,
+        "portion": "standard",
+        "portion_confidence": 0.43,
+        "portion_probs": {
+          "small": 0.22,
+          "standard": 0.62,
+          "large": 0.16
+        },
+        "topping_probs": {
+          "them_cha_lua": 0.13,
+          "them_thit_kho": 0.07,
+          "them_trung_kho": 0.21,
+          "them_ruoc_thit": 0.69
+        },
+        "toppings": [
+          "them_ruoc_thit"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5316.8,
+        "usage": {
+          "input_tokens": 4785,
+          "output_tokens": 700
+        },
+        "cost_usd": 0.0008285,
+        "dish_id": "xoi_xeo",
+        "dish_name": "Xôi xéo đậu xanh hành phi",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.86,
+        "modifiers_detected": [
+          "them_ruoc_thit",
+          "them_hanh_phi"
+        ],
+        "toppings": [
+          "them_ruoc_thit"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-032",
+      "image_name": "pho_bo_tai_02.jpg",
+      "true_dish_id": "pho_bo_tai",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_trung_tran",
+        "them_bo_vien"
+      ],
+      "true_calories": 818,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 600,
+        "height": 400,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 404.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3420,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.00014364000000000003,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.83,
+        "quality_probs": {
+          "usable": 0.83,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.17
+        },
+        "dish": "pho_bo_chin",
+        "dish_confidence": 0.32,
+        "dish_probs": {
+          "pho_bo_chin": 0.34,
+          "bun_moc": 0.19,
+          "hu_tieu_nam_vang": 0.19,
+          "pho_bo_tai": 0.17,
+          "bun_bo_hue": 0.05,
+          "bun_cha_ha_noi": 0.02,
+          "banh_canh_gio_heo": 0.02,
+          "banh_mi_thit": 0.01,
+          "other": 0.01,
+          "com_tam_suon": 0.0
+        },
+        "alternatives": [
+          "bun_moc",
+          "hu_tieu_nam_vang",
+          "pho_bo_tai"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.5,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1214,
+          "output_tokens": 131
+        },
+        "cost_usd": 5.098800000000001e-05,
+        "portion": "standard",
+        "portion_confidence": 0.4,
+        "portion_probs": {
+          "small": 0.26,
+          "standard": 0.6,
+          "large": 0.14
+        },
+        "topping_probs": {
+          "them_trung_tran": 0.2,
+          "them_bo_vien": 0.61,
+          "them_gau_bo": 0.61,
+          "them_quay": 0.1
+        },
+        "toppings": [
+          "them_bo_vien",
+          "them_gau_bo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6861.3,
+        "usage": {
+          "input_tokens": 4769,
+          "output_tokens": 1011
+        },
+        "cost_usd": 0.0009824,
+        "dish_id": "bun_moc",
+        "dish_name": "Bún mọc sườn sụn",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.79,
+        "modifiers_detected": [
+          "them_moc"
+        ],
+        "toppings": [
+          "them_moc"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-033",
+      "image_name": "pho_bo_chin_01.jpg",
+      "true_dish_id": "pho_bo_chin",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_trung_tran"
+      ],
+      "true_calories": 615,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 660,
+        "height": 412,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 297.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3476,
+          "output_tokens": 432
+        },
+        "cost_usd": 0.000145992,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.88,
+        "quality_probs": {
+          "usable": 0.88,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.12
+        },
+        "dish": "pho_ga",
+        "dish_confidence": 0.66,
+        "dish_probs": {
+          "pho_ga": 0.67,
+          "pho_bo_chin": 0.23,
+          "pho_bo_tai": 0.09,
+          "other": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0
+        },
+        "alternatives": [
+          "pho_bo_chin",
+          "pho_bo_tai",
+          "com_tam_suon"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 311.9,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1297,
+          "output_tokens": 130
+        },
+        "cost_usd": 5.4474e-05,
+        "portion": "standard",
+        "portion_confidence": 0.43,
+        "portion_probs": {
+          "small": 0.26,
+          "standard": 0.62,
+          "large": 0.12
+        },
+        "topping_probs": {
+          "them_trung_non": 0.07,
+          "them_thit_ga": 0.35,
+          "them_tiet_ga": 0.14,
+          "them_quay": 0.04
+        },
+        "toppings": []
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5735.9,
+        "usage": {
+          "input_tokens": 4800,
+          "output_tokens": 745
+        },
+        "cost_usd": 0.0008525,
+        "dish_id": "pho_bo_chin",
+        "dish_name": "Phở bò chín",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.84,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-036",
+      "image_name": "pho_ga_02.jpg",
+      "true_dish_id": "pho_ga",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_thit_ga"
+      ],
+      "true_calories": 719,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 1070,
+        "height": 1070,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 300.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5800,
+          "output_tokens": 432
+        },
+        "cost_usd": 0.0002436,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "pho_ga",
+        "dish_confidence": 0.64,
+        "dish_probs": {
+          "pho_ga": 0.65,
+          "hu_tieu_nam_vang": 0.18,
+          "other": 0.06,
+          "bun_moc": 0.03,
+          "mi_quang": 0.02,
+          "canh_chua_ca_loc": 0.02,
+          "hu_tieu_kho": 0.01,
+          "bun_ca": 0.01,
+          "banh_canh_cua": 0.01,
+          "banh_canh_gio_heo": 0.01
+        },
+        "alternatives": [
+          "hu_tieu_nam_vang",
+          "bun_moc",
+          "mi_quang"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.5,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3620,
+          "output_tokens": 130
+        },
+        "cost_usd": 0.00015204000000000001,
+        "portion": "standard",
+        "portion_confidence": 0.44,
+        "portion_probs": {
+          "small": 0.32,
+          "standard": 0.63,
+          "large": 0.05
+        },
+        "topping_probs": {
+          "them_trung_non": 0.19,
+          "them_thit_ga": 0.42,
+          "them_tiet_ga": 0.12,
+          "them_quay": 0.11
+        },
+        "toppings": []
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6554.9,
+        "usage": {
+          "input_tokens": 5860,
+          "output_tokens": 955
+        },
+        "cost_usd": 0.0010635,
+        "dish_id": "banh_canh_ga",
+        "dish_name": "Bánh canh gà",
+        "in_catalogue": false,
+        "portion": "standard",
+        "confidence": 0.73,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-037",
+      "image_name": "bun_bo_hue_01.jpg",
+      "true_dish_id": "bun_bo_hue",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_cha_cua"
+      ],
+      "true_calories": 705,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 800,
+        "height": 1066,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5023,
+          "output_tokens": 440
+        },
+        "cost_usd": 0.000210966,
+        "is_food": 0.98,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.06,
+        "quality_probs": {
+          "usable": 0.06,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.94
+        },
+        "dish": "hu_tieu_nam_vang",
+        "dish_confidence": 0.4,
+        "dish_probs": {
+          "hu_tieu_nam_vang": 0.42,
+          "bun_bo_hue": 0.29,
+          "bun_rieu_cua": 0.13,
+          "mi_quang": 0.05,
+          "pho_ga": 0.03,
+          "other": 0.03,
+          "banh_canh_gio_heo": 0.02,
+          "pho_bo_tai": 0.01,
+          "pho_bo_chin": 0.01,
+          "bun_moc": 0.01
+        },
+        "alternatives": [
+          "bun_bo_hue",
+          "bun_rieu_cua",
+          "mi_quang"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.5,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2840,
+          "output_tokens": 132
+        },
+        "cost_usd": 0.00011928,
+        "portion": "large",
+        "portion_confidence": 0.16,
+        "portion_probs": {
+          "small": 0.2,
+          "standard": 0.36,
+          "large": 0.44
+        },
+        "topping_probs": {
+          "them_tom": 0.17,
+          "them_gan_heo": 0.77,
+          "them_thit_bam": 0.29,
+          "them_top_mo": 0.42
+        },
+        "toppings": [
+          "them_gan_heo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6759.6,
+        "usage": {
+          "input_tokens": 5493,
+          "output_tokens": 913
+        },
+        "cost_usd": 0.0010058,
+        "dish_id": "bun_bo_hue",
+        "dish_name": "Bún bò Huế giò chả",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.88,
+        "modifiers_detected": [
+          "them_cha_cua",
+          "them_mong_gio"
+        ],
+        "toppings": [
+          "them_cha_cua",
+          "them_mong_gio"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-040",
+      "image_name": "bun_rieu_cua_02.jpg",
+      "true_dish_id": "bun_rieu_cua",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_dau_ran",
+        "them_gio_heo"
+      ],
+      "true_calories": 839,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 1080,
+        "height": 1080,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 402.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5803,
+          "output_tokens": 438
+        },
+        "cost_usd": 0.00024372600000000002,
+        "is_food": 0.98,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.22,
+        "quality_probs": {
+          "usable": 0.22,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.78
+        },
+        "dish": "bun_rieu_cua",
+        "dish_confidence": 0.27,
+        "dish_probs": {
+          "bun_rieu_cua": 0.29,
+          "bun_dau_mam_tom": 0.23,
+          "bun_bo_hue": 0.17,
+          "banh_canh_gio_heo": 0.13,
+          "bun_moc": 0.06,
+          "other": 0.06,
+          "hu_tieu_nam_vang": 0.02,
+          "bun_cha_ha_noi": 0.01,
+          "bun_ca": 0.01,
+          "banh_canh_cua": 0.01
+        },
+        "alternatives": [
+          "bun_dau_mam_tom",
+          "bun_bo_hue",
+          "banh_canh_gio_heo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.0,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3629,
+          "output_tokens": 131
+        },
+        "cost_usd": 0.000152418,
+        "portion": "standard",
+        "portion_confidence": 0.35,
+        "portion_probs": {
+          "small": 0.22,
+          "standard": 0.57,
+          "large": 0.21
+        },
+        "topping_probs": {
+          "them_dau_ran": 0.85,
+          "them_gio_heo": 0.84,
+          "them_oc": 0.24,
+          "them_huyet": 0.26
+        },
+        "toppings": [
+          "them_dau_ran",
+          "them_gio_heo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6554.8,
+        "usage": {
+          "input_tokens": 5860,
+          "output_tokens": 894
+        },
+        "cost_usd": 0.001033,
+        "dish_id": "bun_rieu_cua",
+        "dish_name": "Bún riêu cua giò đậu chả",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [
+          "them_cha_cua"
+        ],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-041",
+      "image_name": "bun_moc_01.jpg",
+      "true_dish_id": "bun_moc",
+      "true_portion": "standard",
+      "true_toppings": [],
+      "true_calories": 510,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 960,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.9,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4579,
+          "output_tokens": 433
+        },
+        "cost_usd": 0.00019231800000000002,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "bun_moc",
+        "dish_confidence": 0.9,
+        "dish_probs": {
+          "bun_moc": 0.9,
+          "hu_tieu_nam_vang": 0.05,
+          "other": 0.02,
+          "hu_tieu_kho": 0.01,
+          "pho_bo_chin": 0.01,
+          "pho_ga": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0
+        },
+        "alternatives": [
+          "hu_tieu_nam_vang",
+          "hu_tieu_kho",
+          "pho_bo_chin"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.7,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2376,
+          "output_tokens": 107
+        },
+        "cost_usd": 9.9792e-05,
+        "portion": "standard",
+        "portion_confidence": 0.49,
+        "portion_probs": {
+          "small": 0.26,
+          "standard": 0.66,
+          "large": 0.08
+        },
+        "topping_probs": {
+          "them_suon": 0.72,
+          "them_moc": 0.85,
+          "them_cha_que": 0.12
+        },
+        "toppings": [
+          "them_suon",
+          "them_moc"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5120.6,
+        "usage": {
+          "input_tokens": 5301,
+          "output_tokens": 690
+        },
+        "cost_usd": 0.0008751000000000001,
+        "dish_id": "bun_moc",
+        "dish_name": "Bún mọc sườn sụn",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.88,
+        "modifiers_detected": [
+          "them_moc"
+        ],
+        "toppings": [
+          "them_moc"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-044",
+      "image_name": "bun_ca_02.jpg",
+      "true_dish_id": "bun_ca",
+      "true_portion": "large",
+      "true_toppings": [],
+      "true_calories": 598,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 960,
+        "height": 1280,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 403.7,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5980,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.00025116,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "bun_bo_hue",
+        "dish_confidence": 0.39,
+        "dish_probs": {
+          "bun_bo_hue": 0.41,
+          "other": 0.18,
+          "hu_tieu_nam_vang": 0.1,
+          "mi_quang": 0.07,
+          "pho_ga": 0.05,
+          "bun_thit_nuong": 0.03,
+          "bun_cha_ha_noi": 0.03,
+          "bun_dau_mam_tom": 0.03,
+          "bun_ca": 0.02,
+          "banh_canh_gio_heo": 0.02
+        },
+        "alternatives": [
+          "hu_tieu_nam_vang",
+          "mi_quang",
+          "pho_ga"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3787,
+          "output_tokens": 133
+        },
+        "cost_usd": 0.000159054,
+        "portion": "standard",
+        "portion_confidence": 0.49,
+        "portion_probs": {
+          "small": 0.24,
+          "standard": 0.66,
+          "large": 0.1
+        },
+        "topping_probs": {
+          "them_cha_cua": 0.57,
+          "them_mong_gio": 0.59,
+          "them_cha_bo": 0.62,
+          "them_huyet": 0.54
+        },
+        "toppings": [
+          "them_cha_cua",
+          "them_mong_gio",
+          "them_cha_bo",
+          "them_huyet"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6656.9,
+        "usage": {
+          "input_tokens": 5913,
+          "output_tokens": 906
+        },
+        "cost_usd": 0.0010443000000000002,
+        "dish_id": "bun_rieu_cua",
+        "dish_name": "Bún riêu cua giò đậu chả",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [
+          "them_cha_cua"
+        ],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-045",
+      "image_name": "hu_tieu_nam_vang_01.jpg",
+      "true_dish_id": "hu_tieu_nam_vang",
+      "true_portion": "standard",
+      "true_toppings": [],
+      "true_calories": 540,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 960,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4582,
+          "output_tokens": 437
+        },
+        "cost_usd": 0.00019244400000000003,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.98,
+        "quality_probs": {
+          "usable": 0.98,
+          "blurry": 0.02,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "hu_tieu_nam_vang",
+        "dish_confidence": 0.76,
+        "dish_probs": {
+          "hu_tieu_nam_vang": 0.77,
+          "pho_bo_chin": 0.06,
+          "banh_canh_cua": 0.06,
+          "pho_bo_tai": 0.04,
+          "bun_moc": 0.03,
+          "hu_tieu_kho": 0.01,
+          "bun_rieu_cua": 0.01,
+          "mi_quang": 0.01,
+          "other": 0.01,
+          "com_tam_suon": 0.0
+        },
+        "alternatives": [
+          "pho_bo_chin",
+          "banh_canh_cua",
+          "pho_bo_tai"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2400,
+          "output_tokens": 132
+        },
+        "cost_usd": 0.00010080000000000001,
+        "portion": "standard",
+        "portion_confidence": 0.46,
+        "portion_probs": {
+          "small": 0.29,
+          "standard": 0.64,
+          "large": 0.07
+        },
+        "topping_probs": {
+          "them_tom": 0.71,
+          "them_gan_heo": 0.4,
+          "them_thit_bam": 0.76,
+          "them_top_mo": 0.89
+        },
+        "toppings": [
+          "them_tom",
+          "them_thit_bam",
+          "them_top_mo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 4608.8,
+        "usage": {
+          "input_tokens": 5301,
+          "output_tokens": 609
+        },
+        "cost_usd": 0.0008346,
+        "dish_id": "hu_tieu_nam_vang",
+        "dish_name": "Hủ tiếu Nam Vang nước",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-048",
+      "image_name": "banh_canh_cua_02.jpg",
+      "true_dish_id": "banh_canh_cua",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_thit_cua",
+        "them_cha_ca"
+      ],
+      "true_calories": 782,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 1200,
+        "height": 630,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 300.5,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4738,
+          "output_tokens": 434
+        },
+        "cost_usd": 0.000198996,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.99,
+        "quality_probs": {
+          "usable": 0.99,
+          "blurry": 0.01,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "bun_bo_hue",
+        "dish_confidence": 0.36,
+        "dish_probs": {
+          "bun_bo_hue": 0.38,
+          "hu_tieu_nam_vang": 0.33,
+          "bun_moc": 0.08,
+          "banh_canh_gio_heo": 0.07,
+          "bun_cha_ha_noi": 0.05,
+          "pho_bo_chin": 0.03,
+          "other": 0.03,
+          "mi_quang": 0.02,
+          "hu_tieu_kho": 0.01,
+          "com_tam_suon": 0.0
+        },
+        "alternatives": [
+          "hu_tieu_nam_vang",
+          "bun_moc",
+          "banh_canh_gio_heo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2543,
+          "output_tokens": 133
+        },
+        "cost_usd": 0.00010680600000000001,
+        "portion": "standard",
+        "portion_confidence": 0.42,
+        "portion_probs": {
+          "small": 0.29,
+          "standard": 0.61,
+          "large": 0.1
+        },
+        "topping_probs": {
+          "them_cha_cua": 0.4,
+          "them_mong_gio": 0.64,
+          "them_cha_bo": 0.72,
+          "them_huyet": 0.43
+        },
+        "toppings": [
+          "them_mong_gio",
+          "them_cha_bo"
+        ]
+      },
+      "vlm": {
+        "ok": false,
+        "error": "VLMEngineError: All VLM providers failed. Primary:  | Fallback: fallback timed out after 12.0s",
+        "latency_ms": 22003.3
+      }
+    },
+    {
+      "sample_id": "SMP-049",
+      "image_name": "banh_canh_gio_heo_01.jpg",
+      "true_dish_id": "banh_canh_gio_heo",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_cha_lua"
+      ],
+      "true_calories": 650,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 400,
+        "height": 400,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 314.0,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3211,
+          "output_tokens": 437
+        },
+        "cost_usd": 0.000134862,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.95,
+        "quality_probs": {
+          "usable": 0.95,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.05
+        },
+        "dish": "hu_tieu_nam_vang",
+        "dish_confidence": 0.3,
+        "dish_probs": {
+          "hu_tieu_nam_vang": 0.32,
+          "bun_bo_hue": 0.31,
+          "bun_moc": 0.18,
+          "banh_canh_gio_heo": 0.16,
+          "hu_tieu_kho": 0.01,
+          "pho_bo_chin": 0.01,
+          "other": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0
+        },
+        "alternatives": [
+          "bun_bo_hue",
+          "bun_moc",
+          "banh_canh_gio_heo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 1032,
+          "output_tokens": 132
+        },
+        "cost_usd": 4.3344000000000004e-05,
+        "portion": "standard",
+        "portion_confidence": 0.4,
+        "portion_probs": {
+          "small": 0.34,
+          "standard": 0.6,
+          "large": 0.06
+        },
+        "topping_probs": {
+          "them_tom": 0.18,
+          "them_gan_heo": 0.79,
+          "them_thit_bam": 0.38,
+          "them_top_mo": 0.73
+        },
+        "toppings": [
+          "them_gan_heo",
+          "them_top_mo"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6412.7,
+        "usage": {
+          "input_tokens": 4675,
+          "output_tokens": 849
+        },
+        "cost_usd": 0.000892,
+        "dish_id": "banh_canh_gio_heo",
+        "dish_name": "Bánh canh giò heo huyết",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.84,
+        "modifiers_detected": [
+          "them_mong_gio"
+        ],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-052",
+      "image_name": "mi_quang_02.jpg",
+      "true_dish_id": "mi_quang",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_banh_trang_me",
+        "them_dau_phong"
+      ],
+      "true_calories": 825,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 1280,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 319.6,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5151,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.000216342,
+        "is_food": 0.99,
+        "photo_quality": "multiple_dishes",
+        "usable_prob": 0.29,
+        "quality_probs": {
+          "usable": 0.29,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.71
+        },
+        "dish": "mi_quang",
+        "dish_confidence": 0.9,
+        "dish_probs": {
+          "mi_quang": 0.9,
+          "other": 0.03,
+          "hu_tieu_nam_vang": 0.02,
+          "bun_thit_nuong": 0.01,
+          "hu_tieu_kho": 0.01,
+          "bun_bo_hue": 0.01,
+          "banh_canh_cua": 0.01,
+          "banh_canh_gio_heo": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0
+        },
+        "alternatives": [
+          "hu_tieu_nam_vang",
+          "bun_thit_nuong",
+          "hu_tieu_kho"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 306.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2999,
+          "output_tokens": 136
+        },
+        "cost_usd": 0.00012595800000000002,
+        "portion": "large",
+        "portion_confidence": 0.24,
+        "portion_probs": {
+          "small": 0.1,
+          "standard": 0.41,
+          "large": 0.49
+        },
+        "topping_probs": {
+          "them_banh_trang_me": 0.91,
+          "them_dau_phong": 0.9,
+          "them_thit_ba_chi": 0.74,
+          "them_tom": 0.76
+        },
+        "toppings": [
+          "them_banh_trang_me",
+          "them_dau_phong",
+          "them_thit_ba_chi",
+          "them_tom"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 6554.3,
+        "usage": {
+          "input_tokens": 5577,
+          "output_tokens": 824
+        },
+        "cost_usd": 0.0009697000000000001,
+        "dish_id": "mi_quang",
+        "dish_name": "Mì Quảng tôm thịt trứng cút",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.88,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-053",
+      "image_name": "canh_chua_ca_loc_01.jpg",
+      "true_dish_id": "canh_chua_ca_loc",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_ca_loc"
+      ],
+      "true_calories": 600,
+      "dish_type": "soup_dish",
+      "image": {
+        "width": 640,
+        "height": 480,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3587,
+          "output_tokens": 431
+        },
+        "cost_usd": 0.00015065399999999998,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.99,
+        "quality_probs": {
+          "usable": 0.99,
+          "blurry": 0.01,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "other",
+        "dish_confidence": 0.33,
+        "dish_probs": {
+          "other": 0.35,
+          "bun_rieu_cua": 0.12,
+          "canh_chua_ca_loc": 0.12,
+          "bun_moc": 0.09,
+          "bun_ca": 0.06,
+          "hu_tieu_nam_vang": 0.06,
+          "banh_canh_gio_heo": 0.05,
+          "pho_ga": 0.04,
+          "banh_canh_cua": 0.03,
+          "com_suon_trung_op_la": 0.02
+        },
+        "alternatives": [
+          "bun_rieu_cua",
+          "canh_chua_ca_loc",
+          "bun_moc"
+        ]
+      },
+      "jev_call2": null,
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 8398.1,
+        "usage": {
+          "input_tokens": 4833,
+          "output_tokens": 1115
+        },
+        "cost_usd": 0.0010408,
+        "dish_id": "canh_ca_thi_la",
+        "dish_name": "Canh cá nấu thì là cà chua",
+        "in_catalogue": false,
+        "portion": "standard",
+        "confidence": 0.76,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-056",
+      "image_name": "goi_cuon_tom_thit_02.jpg",
+      "true_dish_id": "goi_cuon_tom_thit",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_1_cuon",
+        "them_sot_tuong_den"
+      ],
+      "true_calories": 566,
+      "dish_type": "snack",
+      "image": {
+        "width": 1024,
+        "height": 1024,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 299.9,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5499,
+          "output_tokens": 438
+        },
+        "cost_usd": 0.00023095800000000002,
+        "is_food": 0.98,
+        "photo_quality": "usable",
+        "usable_prob": 0.98,
+        "quality_probs": {
+          "usable": 0.98,
+          "blurry": 0.0,
+          "dark": 0.02,
+          "multiple_dishes": 0.0
+        },
+        "dish": "goi_cuon_tom_thit",
+        "dish_confidence": 1.0,
+        "dish_probs": {
+          "goi_cuon_tom_thit": 1.0,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0,
+          "bun_cha_ha_noi": 0.0,
+          "bun_dau_mam_tom": 0.0,
+          "mi_xao_bo": 0.0
+        },
+        "alternatives": [
+          "com_tam_suon",
+          "com_tam_suon_bi_cha",
+          "com_ga_xoi_mo"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3254,
+          "output_tokens": 89
+        },
+        "cost_usd": 0.000136668,
+        "portion": "small",
+        "portion_confidence": 0.68,
+        "portion_probs": {
+          "small": 0.79,
+          "standard": 0.18,
+          "large": 0.03
+        },
+        "topping_probs": {
+          "them_1_cuon": 0.64,
+          "them_sot_tuong_den": 0.12
+        },
+        "toppings": [
+          "them_1_cuon"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 4096.8,
+        "usage": {
+          "input_tokens": 5701,
+          "output_tokens": 496
+        },
+        "cost_usd": 0.0008181,
+        "dish_id": "goi_cuon_tom_thit",
+        "dish_name": "Gỏi cuốn tôm thịt",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.91,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-057",
+      "image_name": "nem_ran_ha_noi_01.jpg",
+      "true_dish_id": "nem_ran_ha_noi",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_1_nem"
+      ],
+      "true_calories": 565,
+      "dish_type": "snack",
+      "image": {
+        "width": 800,
+        "height": 829,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 300.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4499,
+          "output_tokens": 437
+        },
+        "cost_usd": 0.000188958,
+        "is_food": 0.99,
+        "photo_quality": "usable",
+        "usable_prob": 0.98,
+        "quality_probs": {
+          "usable": 0.98,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.02
+        },
+        "dish": "nem_ran_ha_noi",
+        "dish_confidence": 0.95,
+        "dish_probs": {
+          "nem_ran_ha_noi": 0.95,
+          "other": 0.02,
+          "banh_xeo": 0.01,
+          "banh_cuon_thit": 0.01,
+          "goi_cuon_tom_thit": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0
+        },
+        "alternatives": [
+          "banh_xeo",
+          "banh_cuon_thit",
+          "goi_cuon_tom_thit"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 241.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2247,
+          "output_tokens": 87
+        },
+        "cost_usd": 9.437400000000001e-05,
+        "portion": "standard",
+        "portion_confidence": 0.19,
+        "portion_probs": {
+          "small": 0.17,
+          "standard": 0.46,
+          "large": 0.37
+        },
+        "topping_probs": {
+          "them_1_nem": 0.63,
+          "them_bun_dia": 0.18
+        },
+        "toppings": [
+          "them_1_nem"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 3446.9,
+        "usage": {
+          "input_tokens": 5253,
+          "output_tokens": 398
+        },
+        "cost_usd": 0.0007243000000000001,
+        "dish_id": "nem_ran_ha_noi",
+        "dish_name": "Nem rán Hà Nội / Chả giò",
+        "in_catalogue": true,
+        "portion": "large",
+        "confidence": 0.96,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    },
+    {
+      "sample_id": "SMP-060",
+      "image_name": "banh_trang_tron_02.jpg",
+      "true_dish_id": "banh_trang_tron",
+      "true_portion": "large",
+      "true_toppings": [],
+      "true_calories": 494,
+      "dish_type": "snack",
+      "image": {
+        "width": 960,
+        "height": 720,
+        "resized": false
+      },
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 297.2,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4580,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.00019236,
+        "is_food": 0.97,
+        "photo_quality": "usable",
+        "usable_prob": 1.0,
+        "quality_probs": {
+          "usable": 1.0,
+          "blurry": 0.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "banh_trang_tron",
+        "dish_confidence": 0.92,
+        "dish_probs": {
+          "banh_trang_tron": 0.92,
+          "mi_quang": 0.05,
+          "hu_tieu_kho": 0.02,
+          "other": 0.01,
+          "com_tam_suon": 0.0,
+          "com_tam_suon_bi_cha": 0.0,
+          "com_ga_xoi_mo": 0.0,
+          "com_rang_dua_bo": 0.0,
+          "com_suon_trung_op_la": 0.0,
+          "bun_thit_nuong": 0.0
+        },
+        "alternatives": [
+          "mi_quang",
+          "hu_tieu_kho",
+          "com_tam_suon"
+        ]
+      },
+      "jev_call2": {
+        "ok": true,
+        "latency_ms": 307.6,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 2385,
+          "output_tokens": 109
+        },
+        "cost_usd": 0.00010017,
+        "portion": "standard",
+        "portion_confidence": 0.2,
+        "portion_probs": {
+          "small": 0.11,
+          "standard": 0.47,
+          "large": 0.42
+        },
+        "topping_probs": {
+          "them_trung_cut": 0.16,
+          "them_bo_kho": 0.76,
+          "them_dau_phong": 0.84
+        },
+        "toppings": [
+          "them_bo_kho",
+          "them_dau_phong"
+        ]
+      },
+      "vlm": {
+        "ok": true,
+        "provider_used": "openai:gpt-6-luna",
+        "is_fallback": false,
+        "latency_ms": 5223.8,
+        "usage": {
+          "input_tokens": 5301,
+          "output_tokens": 696
+        },
+        "cost_usd": 0.0008781,
+        "dish_id": "banh_trang_tron",
+        "dish_name": "Bánh tráng trộn khô bò mực rim",
+        "in_catalogue": true,
+        "portion": "standard",
+        "confidence": 0.91,
+        "modifiers_detected": [],
+        "toppings": []
+      }
+    }
+  ],
+  "extras": [
+    {
+      "extra_id": "EXTRA-BLURRY-SMP-001",
+      "expected": "blurry",
+      "source": "synthetic blurry copy of com_tam_suon_01.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 297.8,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3451,
+          "output_tokens": 438
+        },
+        "cost_usd": 0.000144942,
+        "is_food": 0.94,
+        "photo_quality": "blurry",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 1.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "com_suon_trung_op_la",
+        "dish_confidence": 0.33,
+        "dish_probs": {
+          "com_suon_trung_op_la": 0.35,
+          "com_tam_suon": 0.15,
+          "com_tam_suon_bi_cha": 0.14,
+          "other": 0.13,
+          "banh_mi_chao": 0.1,
+          "mi_quang": 0.05,
+          "bun_cha_ha_noi": 0.02,
+          "com_ga_xoi_mo": 0.01,
+          "bun_thit_nuong": 0.01,
+          "bun_dau_mam_tom": 0.01
+        },
+        "alternatives": [
+          "com_tam_suon",
+          "com_tam_suon_bi_cha",
+          "banh_mi_chao"
+        ]
+      }
+    },
+    {
+      "extra_id": "EXTRA-BLURRY-SMP-004",
+      "expected": "blurry",
+      "source": "synthetic blurry copy of com_tam_suon_bi_cha_02.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.3,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 4790,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.00020118,
+        "is_food": 0.91,
+        "photo_quality": "blurry",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 1.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.21,
+        "dish_probs": {
+          "com_tam_suon": 0.24,
+          "other": 0.21,
+          "bun_dau_mam_tom": 0.13,
+          "com_tam_suon_bi_cha": 0.07,
+          "bun_cha_ha_noi": 0.05,
+          "com_suon_trung_op_la": 0.04,
+          "bun_thit_nuong": 0.04,
+          "banh_xeo": 0.04,
+          "banh_mi_chao": 0.03,
+          "mi_quang": 0.03
+        },
+        "alternatives": [
+          "bun_dau_mam_tom",
+          "com_tam_suon_bi_cha",
+          "bun_cha_ha_noi"
+        ]
+      }
+    },
+    {
+      "extra_id": "EXTRA-BLURRY-SMP-005",
+      "expected": "blurry",
+      "source": "synthetic blurry copy of com_ga_xoi_mo_01.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 300.4,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 7014,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.00029458800000000003,
+        "is_food": 0.87,
+        "photo_quality": "blurry",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 1.0,
+          "dark": 0.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.27,
+        "dish_probs": {
+          "com_tam_suon": 0.29,
+          "banh_mi_chao": 0.15,
+          "other": 0.12,
+          "mi_quang": 0.09,
+          "com_tam_suon_bi_cha": 0.08,
+          "banh_xeo": 0.08,
+          "com_suon_trung_op_la": 0.05,
+          "banh_trang_tron": 0.04,
+          "xoi_xeo": 0.03,
+          "bun_cha_ha_noi": 0.02
+        },
+        "alternatives": [
+          "banh_mi_chao",
+          "mi_quang",
+          "com_tam_suon_bi_cha"
+        ]
+      }
+    },
+    {
+      "extra_id": "EXTRA-DARK-SMP-008",
+      "expected": "dark",
+      "source": "synthetic dark copy of com_rang_dua_bo_02.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 301.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 3574,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.000150108,
+        "is_food": 0.95,
+        "photo_quality": "dark",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 0.0,
+          "dark": 0.73,
+          "multiple_dishes": 0.27
+        },
+        "dish": "com_rang_dua_bo",
+        "dish_confidence": 0.2,
+        "dish_probs": {
+          "com_rang_dua_bo": 0.23,
+          "other": 0.22,
+          "banh_trang_tron": 0.19,
+          "com_tam_suon": 0.11,
+          "com_tam_suon_bi_cha": 0.1,
+          "bun_cha_ha_noi": 0.03,
+          "banh_xeo": 0.03,
+          "bun_thit_nuong": 0.02,
+          "mi_quang": 0.02,
+          "bun_dau_mam_tom": 0.01
+        },
+        "alternatives": [
+          "banh_trang_tron",
+          "com_tam_suon",
+          "com_tam_suon_bi_cha"
+        ]
+      }
+    },
+    {
+      "extra_id": "EXTRA-DARK-SMP-009",
+      "expected": "dark",
+      "source": "synthetic dark copy of com_suon_trung_op_la_01.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 300.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 6460,
+          "output_tokens": 435
+        },
+        "cost_usd": 0.00027131999999999997,
+        "is_food": 0.96,
+        "photo_quality": "dark",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 0.0,
+          "dark": 0.88,
+          "multiple_dishes": 0.12
+        },
+        "dish": "com_tam_suon",
+        "dish_confidence": 0.4,
+        "dish_probs": {
+          "com_tam_suon": 0.42,
+          "other": 0.18,
+          "com_tam_suon_bi_cha": 0.11,
+          "bun_cha_ha_noi": 0.05,
+          "banh_xeo": 0.04,
+          "com_suon_trung_op_la": 0.03,
+          "bun_thit_nuong": 0.03,
+          "mi_quang": 0.03,
+          "bun_dau_mam_tom": 0.02,
+          "nem_ran_ha_noi": 0.02
+        },
+        "alternatives": [
+          "com_tam_suon_bi_cha",
+          "bun_cha_ha_noi",
+          "banh_xeo"
+        ]
+      }
+    },
+    {
+      "extra_id": "EXTRA-DARK-SMP-012",
+      "expected": "dark",
+      "source": "synthetic dark copy of bun_thit_nuong_02.jpg",
+      "jev_call1": {
+        "ok": true,
+        "latency_ms": 402.1,
+        "model": "jev-1.14.0",
+        "usage": {
+          "input_tokens": 5800,
+          "output_tokens": 436
+        },
+        "cost_usd": 0.0002436,
+        "is_food": 0.91,
+        "photo_quality": "dark",
+        "usable_prob": 0.0,
+        "quality_probs": {
+          "usable": 0.0,
+          "blurry": 0.0,
+          "dark": 1.0,
+          "multiple_dishes": 0.0
+        },
+        "dish": "banh_trang_tron",
+        "dish_confidence": 0.44,
+        "dish_probs": {
+          "banh_trang_tron": 0.46,
+          "bun_cha_ha_noi": 0.13,
+          "bun_thit_nuong": 0.08,
+          "other": 0.08,
+          "bun_bo_hue": 0.06,
+          "mi_quang": 0.06,
+          "bun_dau_mam_tom": 0.03,
+          "mi_xao_bo": 0.02,
+          "hu_tieu_kho": 0.02,
+          "com_tam_suon": 0.01
+        },
+        "alternatives": [
+          "bun_cha_ha_noi",
+          "bun_thit_nuong",
+          "bun_bo_hue"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "vlm_only": {
+      "n": 30,
+      "dish_accuracy": 0.8,
+      "portion_accuracy": 0.5,
+      "topping_precision": 0.2222222222222222,
+      "topping_recall": 0.06451612903225806,
+      "calorie_mae": 148.55555555555554,
+      "calorie_mape": 18.369365525821927,
+      "calorie_mape_by_type": {
+        "dry_dish": 16.797149484829728,
+        "snack": 24.893804507926273,
+        "soup_dish": 18.814912600107476
+      },
+      "no_estimate": 3,
+      "handoff_rate": 1.0,
+      "confident_wrong_rate": 0.0,
+      "failures": 1,
+      "latency_p50_ms": 6205.65,
+      "latency_p95_ms": 8679.480000000001,
+      "cost_per_scan_mean_usd": null,
+      "parse_failures": 1
+    },
+    "jev_raw": {
+      "n": 30,
+      "call1_errors": 0,
+      "call2_errors": 0,
+      "dish_top1_accuracy": 0.6666666666666666,
+      "dish_top3_accuracy": 0.8666666666666667,
+      "answered_other": 1,
+      "not_food_flags": 0,
+      "call1_latency_p50_ms": 303.0,
+      "call1_latency_p95_ms": 406.13,
+      "call2_latency_p50_ms": 307.0,
+      "call2_latency_p95_ms": 463.5600000000002,
+      "models_seen": [
+        "jev-1.14.0"
+      ]
+    },
+    "dish_threshold_sweep": [
+      {
+        "threshold": 0.0,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.05,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.1,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.15,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.2,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.25,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.3111111111111111,
+        "topping_recall": 0.45161290322580644,
+        "calorie_mae": 135.79310344827587,
+        "calorie_mape": 18.704433787371965,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.17633702373192
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.03333333333333333,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 931.0999999999999,
+        "cost_per_scan_mean_usd": 0.0003479335333333333
+      },
+      {
+        "threshold": 0.3,
+        "n": 30,
+        "dish_accuracy": 0.6666666666666666,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.27906976744186046,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 140.9655172413793,
+        "calorie_mape": 19.32093125973233,
+        "calorie_mape_by_type": {
+          "dry_dish": 16.318230718403463,
+          "snack": 14.238470598894628,
+          "soup_dish": 24.801648541772877
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.06666666666666667,
+        "confident_wrong_rate": 0.3,
+        "failures": 0,
+        "latency_p50_ms": 610.0999999999999,
+        "latency_p95_ms": 4248.530000000004,
+        "cost_per_scan_mean_usd": 0.0003772862666666667
+      },
+      {
+        "threshold": 0.35,
+        "n": 30,
+        "dish_accuracy": 0.7,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.2894736842105263,
+        "topping_recall": 0.3548387096774194,
+        "calorie_mae": 140.79310344827587,
+        "calorie_mape": 19.07706846775169,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.060166202274432,
+          "snack": 14.238470598894628,
+          "soup_dish": 27.23791643036351
+        },
+        "no_estimate": 1,
+        "handoff_rate": 0.16666666666666666,
+        "confident_wrong_rate": 0.23333333333333334,
+        "failures": 0,
+        "latency_p50_ms": 610.2,
+        "latency_p95_ms": 7126.960000000001,
+        "cost_per_scan_mean_usd": 0.00046137373333333335
+      },
+      {
+        "threshold": 0.4,
+        "n": 30,
+        "dish_accuracy": 0.7,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.34375,
+        "topping_recall": 0.3548387096774194,
+        "calorie_mae": 132.35714285714286,
+        "calorie_mape": 17.602396163864654,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.060166202274432,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.924918775740995
+        },
+        "no_estimate": 2,
+        "handoff_rate": 0.23333333333333334,
+        "confident_wrong_rate": 0.16666666666666666,
+        "failures": 1,
+        "latency_p50_ms": 610.75,
+        "latency_p95_ms": 8054.470000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.45,
+        "n": 30,
+        "dish_accuracy": 0.7666666666666667,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.375,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 136.92857142857142,
+        "calorie_mape": 18.24094934460419,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.325418191664353,
+          "snack": 14.238470598894628,
+          "soup_dish": 25.31498969772681
+        },
+        "no_estimate": 2,
+        "handoff_rate": 0.3,
+        "confident_wrong_rate": 0.1,
+        "failures": 1,
+        "latency_p50_ms": 620.5,
+        "latency_p95_ms": 8054.470000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.5,
+        "n": 30,
+        "dish_accuracy": 0.7666666666666667,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.375,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 136.92857142857142,
+        "calorie_mape": 18.24094934460419,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.325418191664353,
+          "snack": 14.238470598894628,
+          "soup_dish": 25.31498969772681
+        },
+        "no_estimate": 2,
+        "handoff_rate": 0.3,
+        "confident_wrong_rate": 0.1,
+        "failures": 1,
+        "latency_p50_ms": 620.5,
+        "latency_p95_ms": 8054.470000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.55,
+        "n": 30,
+        "dish_accuracy": 0.7666666666666667,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.3870967741935484,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 139.78571428571428,
+        "calorie_mape": 18.463468258711888,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.740786831332057,
+          "snack": 14.238470598894628,
+          "soup_dish": 25.31498969772681
+        },
+        "no_estimate": 2,
+        "handoff_rate": 0.3333333333333333,
+        "confident_wrong_rate": 0.06666666666666667,
+        "failures": 1,
+        "latency_p50_ms": 669.2,
+        "latency_p95_ms": 8054.470000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.6,
+        "n": 30,
+        "dish_accuracy": 0.7666666666666667,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.3870967741935484,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 139.78571428571428,
+        "calorie_mape": 18.463468258711888,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.740786831332057,
+          "snack": 14.238470598894628,
+          "soup_dish": 25.31498969772681
+        },
+        "no_estimate": 2,
+        "handoff_rate": 0.36666666666666664,
+        "confident_wrong_rate": 0.06666666666666667,
+        "failures": 1,
+        "latency_p50_ms": 712.7,
+        "latency_p95_ms": 8424.325,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.65,
+        "n": 30,
+        "dish_accuracy": 0.7333333333333333,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.3870967741935484,
+        "topping_recall": 0.3870967741935484,
+        "calorie_mae": 136.11111111111111,
+        "calorie_mape": 17.916166640106514,
+        "calorie_mape_by_type": {
+          "dry_dish": 14.740786831332057,
+          "snack": 14.238470598894628,
+          "soup_dish": 24.43436500180123
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.4,
+        "confident_wrong_rate": 0.06666666666666667,
+        "failures": 1,
+        "latency_p50_ms": 754.35,
+        "latency_p95_ms": 8424.325,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.7,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.6333333333333333,
+        "topping_precision": 0.3793103448275862,
+        "topping_recall": 0.3548387096774194,
+        "calorie_mae": 125.22222222222223,
+        "calorie_mape": 16.218322406187397,
+        "calorie_mape_by_type": {
+          "dry_dish": 12.335073714342693,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.35035416169283
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.5333333333333333,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 5729.450000000001,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.75,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.6333333333333333,
+        "topping_precision": 0.3793103448275862,
+        "topping_recall": 0.3548387096774194,
+        "calorie_mae": 125.22222222222223,
+        "calorie_mape": 16.218322406187397,
+        "calorie_mape_by_type": {
+          "dry_dish": 12.335073714342693,
+          "snack": 14.238470598894628,
+          "soup_dish": 23.35035416169283
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.5333333333333333,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 5729.450000000001,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.8,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.4166666666666667,
+        "topping_recall": 0.3225806451612903,
+        "calorie_mae": 118.18518518518519,
+        "calorie_mape": 14.920525766955574,
+        "calorie_mape_by_type": {
+          "dry_dish": 12.28299038100936,
+          "snack": 14.238470598894628,
+          "soup_dish": 19.543769799552912
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.6333333333333333,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 5934.1,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.85,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.4166666666666667,
+        "topping_recall": 0.3225806451612903,
+        "calorie_mae": 118.18518518518519,
+        "calorie_mape": 14.920525766955574,
+        "calorie_mape_by_type": {
+          "dry_dish": 12.28299038100936,
+          "snack": 14.238470598894628,
+          "soup_dish": 19.543769799552912
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.6333333333333333,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 5934.1,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.9,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.6,
+        "topping_precision": 0.391304347826087,
+        "topping_recall": 0.2903225806451613,
+        "calorie_mae": 124.11111111111111,
+        "calorie_mape": 15.531037899868442,
+        "calorie_mape_by_type": {
+          "dry_dish": 13.381912220252525,
+          "snack": 14.238470598894628,
+          "soup_dish": 19.543769799552912
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.7,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 6242.449999999999,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      },
+      {
+        "threshold": 0.95,
+        "n": 30,
+        "dish_accuracy": 0.8,
+        "portion_accuracy": 0.5666666666666667,
+        "topping_precision": 0.4375,
+        "topping_recall": 0.22580645161290322,
+        "calorie_mae": 128.37037037037038,
+        "calorie_mape": 16.00033621230401,
+        "calorie_mape_by_type": {
+          "dry_dish": 13.381912220252525,
+          "snack": 20.648727009151035,
+          "soup_dish": 18.814912600107476
+        },
+        "no_estimate": 3,
+        "handoff_rate": 0.8333333333333334,
+        "confident_wrong_rate": 0.0,
+        "failures": 1,
+        "latency_p50_ms": 6500.5,
+        "latency_p95_ms": 9038.300000000001,
+        "cost_per_scan_mean_usd": null
+      }
+    ],
+    "suggested_dish_threshold": {
+      "threshold": 0.7,
+      "n": 30,
+      "dish_accuracy": 0.8,
+      "portion_accuracy": 0.6333333333333333,
+      "topping_precision": 0.3793103448275862,
+      "topping_recall": 0.3548387096774194,
+      "calorie_mae": 125.22222222222223,
+      "calorie_mape": 16.218322406187397,
+      "calorie_mape_by_type": {
+        "dry_dish": 12.335073714342693,
+        "snack": 14.238470598894628,
+        "soup_dish": 23.35035416169283
+      },
+      "no_estimate": 3,
+      "handoff_rate": 0.5333333333333333,
+      "confident_wrong_rate": 0.0,
+      "failures": 1,
+      "latency_p50_ms": 5729.450000000001,
+      "latency_p95_ms": 9038.300000000001,
+      "cost_per_scan_mean_usd": null
+    },
+    "image_threshold": {
+      "real_usable_prob": {
+        "n": 30,
+        "min": 0.02,
+        "p50": 0.98
+      },
+      "bad_usable_prob": {
+        "n": 6,
+        "max": 0.0,
+        "p50": 0.0
+      },
+      "not_food_is_food_prob": [],
+      "rows": [
+        {
+          "threshold": 0.05,
+          "false_retake_rate": 0.03333333333333333,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.1,
+          "false_retake_rate": 0.1,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.15,
+          "false_retake_rate": 0.1,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.2,
+          "false_retake_rate": 0.1,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.25,
+          "false_retake_rate": 0.13333333333333333,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.3,
+          "false_retake_rate": 0.16666666666666666,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.35,
+          "false_retake_rate": 0.16666666666666666,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.4,
+          "false_retake_rate": 0.16666666666666666,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.45,
+          "false_retake_rate": 0.2,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.5,
+          "false_retake_rate": 0.2,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.55,
+          "false_retake_rate": 0.23333333333333334,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.6,
+          "false_retake_rate": 0.23333333333333334,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.65,
+          "false_retake_rate": 0.3,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.7,
+          "false_retake_rate": 0.3,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.75,
+          "false_retake_rate": 0.3,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.8,
+          "false_retake_rate": 0.3,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.85,
+          "false_retake_rate": 0.3333333333333333,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.9,
+          "false_retake_rate": 0.36666666666666664,
+          "bad_caught_rate": 1.0
+        },
+        {
+          "threshold": 0.95,
+          "false_retake_rate": 0.43333333333333335,
+          "bad_caught_rate": 1.0
+        }
+      ],
+      "suggested": {
+        "threshold": 0.05,
+        "false_retake_rate": 0.03333333333333333,
+        "bad_caught_rate": 1.0
+      }
+    }
+  }
+}

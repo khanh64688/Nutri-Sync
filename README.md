@@ -46,7 +46,7 @@ just test              # chạy test offline (không gọi API)
 just                   # xem toàn bộ lệnh
 ```
 
-VLM dùng Qwen3.8 Flash trước và chuyển sang OpenAI GPT-6 Luna khi gặp lỗi hoặc quá thời gian chờ. `DASHSCOPE_BASE_URL` mặc định trỏ tới Singapore. Nếu khóa Model Studio thuộc vùng khác hoặc dùng địa chỉ riêng của workspace, hãy điền base URL ở mục OpenAI-Compatible trong Model Studio. [Tài liệu Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
+VLM gọi OpenAI GPT-6 Luna trước, với thời gian chờ 10 giây. Khi lượt đầu gặp lỗi hoặc hết thời gian chờ, hệ thống gọi Qwen3.8 Flash với thời gian chờ riêng 12 giây. `DASHSCOPE_BASE_URL` mặc định trỏ tới Singapore. Nếu khóa Model Studio thuộc vùng khác hoặc dùng địa chỉ riêng của workspace, hãy điền base URL ở mục OpenAI-Compatible trong Model Studio. [Tài liệu Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
 
 - `just test-live`: chạy test gọi API thật (**tính phí**).
 - `just vlm-config`: xem model chính / dự phòng đang dùng.

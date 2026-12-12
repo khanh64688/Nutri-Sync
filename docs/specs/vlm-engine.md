@@ -1,10 +1,11 @@
 # Spec: VLM engine and prompts
 
-- **Status:** Implemented, including the Qwen primary adapter (ADR 0009). A live API check is
-  tracked in TASK-1.4 (`just eval-vlm`).
+- **Status:** Implemented with GPT-6 Luna primary and Qwen3.8 Flash fallback (ADR 0012).
+  TASK-1.4 passed on ten tuning photos from benchmark `2.2.0` (ADR 0015).
 - **Location:** `backend/app/services/vlm_engine.py`, `backend/app/core/prompts.py`
 - **Tests:** `backend/tests/test_vlm_engine.py`, `backend/tests/test_prompts.py`
-- **Decisions:** [ADR 0009](../adr/0009-qwen-primary-openai-fallback.md),
+- **Decisions:** [ADR 0012](../adr/0012-luna-primary-qwen-fallback.md),
+  [Qwen adapter](../adr/0009-qwen-primary-openai-fallback.md),
   [ADR 0003](../adr/0003-per-slot-vlm-configuration.md); role in the pipeline:
   [ADR 0005](../adr/0005-jev-first-recognition-pipeline.md)
 
@@ -19,7 +20,7 @@ calories.
 ```python
 result: VLMInferenceResult = await vlm_engine.analyze_meal_image(
     image_bytes, mime_type="image/jpeg", context_notes=None)
-# VLMInferenceResult: analysis (VLMMealAnalysis), provider_used ("qwen:qwen3.8-flash"),
+# VLMInferenceResult: analysis (VLMMealAnalysis), provider_used ("openai:gpt-6-luna"),
 #                     latency_ms (total), is_fallback (bool),
 #                     usage (TokenUsage | None: input_tokens, output_tokens of the call that answered)
 ```
@@ -52,16 +53,16 @@ and a registry entry. `build_provider()` / `build_default_providers()` create th
 
 ## Behaviour
 
-1. Call the primary (default Qwen3.8 Flash) with `asyncio.wait_for(..., VLM_PRIMARY_TIMEOUT_SECONDS)`.
+1. Call the primary (default GPT-6 Luna) with `asyncio.wait_for(..., VLM_PRIMARY_TIMEOUT_SECONDS)`.
 2. On success → result with `is_fallback=False`.
 3. On timeout or any exception: if fallback disabled → `VLMEngineError("...fallback is
    disabled...")`; if the fallback has no API key → `VLMEngineError`.
-4. Call the fallback (default OpenAI GPT-6 Luna) with its own `VLM_FALLBACK_TIMEOUT_SECONDS` timer.
+4. Call the fallback (default Qwen3.8 Flash) with its own `VLM_FALLBACK_TIMEOUT_SECONDS` timer.
 5. On success → `is_fallback=True`, `latency_ms` = total since step 1.
 6. Both fail → `VLMEngineError("All VLM providers failed. Primary: … | Fallback: …")`; a
    fallback timeout reads "fallback timed out after N s".
 
-Worst-case latency = primary + fallback timeout (default 7.5s).
+The model calls have a combined timeout budget of 22 s (10 s primary + 12 s fallback).
 
 ## Prompts (`prompts.py`)
 
