@@ -52,7 +52,7 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 │   ├─► Image service (WebP ≤1024px ≤300KB)                             │
 │   ├─► Scan pipeline ──► Jev service ──► TypeSafe Jev API              │
 │   │         │                                                         │
-│   │         └─(hand-off)─► VLM engine ─► Qwen3.8 Flash ─► GPT-6 Luna  │
+│   │         └─(hand-off)─► VLM engine ─► GPT-6 Luna ─► Qwen3.8 Flash  │
 │   ├─► Nutrition resolver ◄── catalogue (nutrition_ref.json)           │
 │   └─► Persistence (meal_logs, daily_summaries, scan_sessions)         │
 └───────────────────────────────────────────────────────────────────────┘
@@ -82,10 +82,10 @@ Routing rules in full: [scan-pipeline spec](specs/scan-pipeline.md).
 
 ### VLM engine internals (✅)
 
-Primary slot (default `qwen:qwen3.8-flash`, 3.5s) → on error or timeout → fallback slot
-(default `openai:gpt-6-luna`, its own 4.0s timer) → both fail → `VLMEngineError`.
-Worst case 7.5s; acceptable only because the VLM path is the exception. See
-[ADR 0009](adr/0009-qwen-primary-openai-fallback.md),
+Primary slot (default `openai:gpt-6-luna`, 10 s) → on error or timeout → fallback slot
+(default `qwen:qwen3.8-flash`, its own 12 s timer) → both fail → `VLMEngineError`.
+The two model calls have a 22 s combined timeout budget. See
+[ADR 0012](adr/0012-luna-primary-qwen-fallback.md) and
 [ADR 0003](adr/0003-per-slot-vlm-configuration.md).
 
 ## 5. Data
@@ -123,8 +123,8 @@ planned Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEO
 | Path | Calls | Expected cost | Expected latency |
 | --- | --- | --- | --- |
 | Jev-only (ordinary photo) | 2 Jev | ≈ $0 (Jev input ~$0.042/1M tokens, output free) | 2 round trips; image latency unpublished |
-| Jev → VLM hand-off | 1–2 Jev + Qwen3.8 Flash | Depends on token usage and deployment | Jev + up to 3.5s (Qwen) |
-| VLM fallback slot | + GPT-6 Luna | ~$0.0003–0.0007 for the fallback call | up to +4.0s |
+| Jev → VLM hand-off | 1–2 Jev + GPT-6 Luna | Depends on token usage | Jev + up to 10 s for Luna |
+| VLM fallback slot | + Qwen3.8 Flash | Depends on token usage and deployment | Up to another 12 s |
 
 ## 9. Tooling
 
@@ -142,4 +142,5 @@ See [ADR 0004](adr/0004-uv-just-tooling-and-agents-guide.md).
 | [0004](adr/0004-uv-just-tooling-and-agents-guide.md) | uv + just, AGENTS.md |
 | [0005](adr/0005-jev-first-recognition-pipeline.md) | Jev-first recognition, VLM fallback, name-only for unknown dishes |
 | [0006](adr/0006-architecture-specs-and-todo.md) | Architecture doc, specs, TODO.md |
-| [0009](adr/0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary, OpenAI GPT-6 Luna fallback |
+| [0009](adr/0009-qwen-primary-openai-fallback.md) | Qwen adapter and initial Qwen-first order (slot defaults superseded by ADR 0012) |
+| [0012](adr/0012-luna-primary-qwen-fallback.md) | GPT-6 Luna primary with Qwen3.8 Flash fallback |

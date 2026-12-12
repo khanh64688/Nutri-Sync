@@ -1,7 +1,8 @@
 # Spec: Configuration
 
-- **Status:** Partially implemented — server, VLM (including Qwen, ADR 0009), path settings and
-  `TYPESAFE_API_KEY` / `JEV_MODEL` (ADR 0008) exist. Other Jev and database settings are planned.
+- **Status:** Partially implemented. Server, Luna-first VLM settings ([ADR 0012](../adr/0012-luna-primary-qwen-fallback.md)),
+  paths, Jev credentials, model, and score thresholds ([ADR 0014](../adr/0014-save-jev-threshold-defaults.md)) are available.
+  Jev enablement, timeouts, and database settings are planned.
 - **Location:** `backend/app/core/config.py` (single `settings` object), values from `.env`
   (template `.env.example`)
 
@@ -28,13 +29,13 @@
 | `OPENAI_API_KEY` | — | ✅ | Secret, shared by any slot using OpenAI |
 | `OPENAI_REASONING_EFFORT` | empty | ✅ | Optional (`minimal`, `low`, …); sent only if set |
 | `GEMINI_API_KEY` | — | ✅ | Secret, shared by any slot using Gemini |
-| `VLM_PRIMARY_PROVIDER` | `qwen` | ✅ | `qwen` \| `openai` \| `gemini` |
-| `VLM_PRIMARY_MODEL` | `qwen3.8-flash` | ✅ | Model for the primary slot |
-| `VLM_PRIMARY_TIMEOUT_SECONDS` | `3.5` | ✅ | Limit for the primary call only |
+| `VLM_PRIMARY_PROVIDER` | `openai` | ✅ | `qwen` \| `openai` \| `gemini` |
+| `VLM_PRIMARY_MODEL` | `gpt-6-luna` | ✅ | Model for the primary slot |
+| `VLM_PRIMARY_TIMEOUT_SECONDS` | `10` | ✅ | Limit for the primary call only |
 | `VLM_FALLBACK_ENABLED` | `true` | ✅ | Use the fallback slot on primary failure |
-| `VLM_FALLBACK_PROVIDER` | `openai` | ✅ | `qwen` \| `openai` \| `gemini` |
-| `VLM_FALLBACK_MODEL` | `gpt-6-luna` | ✅ | Model for the fallback slot |
-| `VLM_FALLBACK_TIMEOUT_SECONDS` | `4.0` | ✅ | Limit for the fallback call; starts when it starts |
+| `VLM_FALLBACK_PROVIDER` | `qwen` | ✅ | `qwen` \| `openai` \| `gemini` |
+| `VLM_FALLBACK_MODEL` | `qwen3.8-flash` | ✅ | Model for the fallback slot |
+| `VLM_FALLBACK_TIMEOUT_SECONDS` | `12` | ✅ | Timer starts when the fallback call starts |
 | `NUTRITION_REF_PATH` | `backend/app/data/nutrition_ref.json` | ✅ | Catalogue location |
 | `UPLOAD_DIR` | `backend/app/uploads` | ✅ | Stored images (git-ignored) |
 | `DATABASE_URL` | `sqlite:///./backend/app/data/nutrisync.db` | ⬜ in `.env.example` only | Read by the persistence layer (TASK-2.4) |
@@ -42,14 +43,16 @@
 | `JEV_ENABLED` | `true` | ⬜ | `false` = VLM-only pipeline (also used by the benchmark) |
 | `JEV_MODEL` | `jev-latest` | ✅ | Jev model alias: `jev-latest` (stable) or `jev-preview`. TypeSafe offers no pinned version, so the version that answered is recorded from each response (ADR 0008). The TASK-1.5 script checks the name against the account's model list before any paid call |
 | `JEV_TIMEOUT_SECONDS` | TBD (TASK-1.5) | ⬜ | Limit per Jev call |
-| `JEV_DISH_MIN_SCORE` | TBD (TASK-1.5) | ⬜ | Below this, hand off to the VLM |
-| `JEV_IMAGE_MIN_SCORE` | TBD (TASK-1.5) | ⬜ | Below this, ask the user to retake |
+| `JEV_DISH_MIN_SCORE` | `0.70` | ✅ | Planned scan pipeline hands off to the VLM below this score |
+| `JEV_IMAGE_MIN_SCORE` | `0.05` | ✅ | Planned scan pipeline requests a retake below this usability score |
 | `SCAN_SESSION_TTL_MINUTES` | TBD | ⬜ | How long a scan's image is kept for "wrong dish" re-scans |
 
-## Validation (implemented for VLM slots)
+## Validation
 
 - Unknown provider → `ValueError` naming `VLM_PRIMARY_PROVIDER` / `VLM_FALLBACK_PROVIDER`.
 - Empty model → `ValueError` naming `VLM_*_MODEL`.
 - Fallback identical to primary (same provider and model) while `VLM_FALLBACK_ENABLED=true`
   → `ValueError`.
-- Planned: Jev thresholds must be in 0.0–1.0; `JEV_MODEL` must be set when `JEV_ENABLED=true`.
+- Jev score thresholds outside the inclusive range 0.0–1.0 or with invalid numeric syntax raise
+  `ValueError` naming the setting.
+- Planned: require `JEV_MODEL` when `JEV_ENABLED=true`.

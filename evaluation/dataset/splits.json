@@ -1,6 +1,6 @@
 {
   "description": "Disjoint tune/test split of ground_truth.json, one image per dish per set (ADR 0007).",
-  "rule": "Dish pairs in ground_truth.json order; odd pairs (1st, 3rd, ...) put the 45-degree/standard image in tune, even pairs put the 90-degree/large image in tune; the other image goes to test.",
+  "rule": "Dish pairs in ground_truth.json order. The original assignment puts the standard portion in tune for odd pairs and the large portion in tune for even pairs. Membership is fixed by sample ID. View angles are annotated from each photo.",
   "usage": {
     "tune": "TASK-1.5 Jev validation and threshold tuning",
     "test": "TASK-4.1 final benchmark; never used for tuning"

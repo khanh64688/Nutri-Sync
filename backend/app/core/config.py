@@ -16,6 +16,17 @@ else:
     load_dotenv()
 
 
+def _score_threshold(name: str, default: str) -> float:
+    error = f"{name} must be a number between 0.0 and 1.0."
+    try:
+        score = float(os.getenv(name, default))
+    except ValueError:
+        raise ValueError(error) from None
+    if not 0.0 <= score <= 1.0:
+        raise ValueError(error)
+    return score
+
+
 class Settings:
     """NutriSync central settings."""
 
@@ -46,10 +57,10 @@ class Settings:
     OPENAI_REASONING_EFFORT: str = os.getenv("OPENAI_REASONING_EFFORT", "").strip()
 
     # Primary slot: provider ("qwen" | "openai" | "gemini"), model, per-call timeout.
-    VLM_PRIMARY_PROVIDER: str = os.getenv("VLM_PRIMARY_PROVIDER", "qwen").strip().lower()
-    VLM_PRIMARY_MODEL: str = os.getenv("VLM_PRIMARY_MODEL", "qwen3.8-flash").strip()
+    VLM_PRIMARY_PROVIDER: str = os.getenv("VLM_PRIMARY_PROVIDER", "openai").strip().lower()
+    VLM_PRIMARY_MODEL: str = os.getenv("VLM_PRIMARY_MODEL", "gpt-6-luna").strip()
     VLM_PRIMARY_TIMEOUT_SECONDS: float = float(
-        os.getenv("VLM_PRIMARY_TIMEOUT_SECONDS", "3.5")
+        os.getenv("VLM_PRIMARY_TIMEOUT_SECONDS", "10")
     )
 
     # Fallback slot: used only after the primary fails or times out.
@@ -59,10 +70,10 @@ class Settings:
         "1",
         "yes",
     )
-    VLM_FALLBACK_PROVIDER: str = os.getenv("VLM_FALLBACK_PROVIDER", "openai").strip().lower()
-    VLM_FALLBACK_MODEL: str = os.getenv("VLM_FALLBACK_MODEL", "gpt-6-luna").strip()
+    VLM_FALLBACK_PROVIDER: str = os.getenv("VLM_FALLBACK_PROVIDER", "qwen").strip().lower()
+    VLM_FALLBACK_MODEL: str = os.getenv("VLM_FALLBACK_MODEL", "qwen3.8-flash").strip()
     VLM_FALLBACK_TIMEOUT_SECONDS: float = float(
-        os.getenv("VLM_FALLBACK_TIMEOUT_SECONDS", "4.0")
+        os.getenv("VLM_FALLBACK_TIMEOUT_SECONDS", "12")
     )
 
     # Jev (TypeSafe AI typed decision model) - ADR 0005 / ADR 0008.
@@ -70,6 +81,9 @@ class Settings:
     # TypeSafe offers only aliases (jev-latest, jev-preview), no pinned version (ADR 0008).
     # The version that actually answers is recorded per call from the API response.
     JEV_MODEL: str = os.getenv("JEV_MODEL", "jev-latest").strip()
+    # Initial cutoffs from the tuning set (ADR 0014).
+    JEV_DISH_MIN_SCORE: float = _score_threshold("JEV_DISH_MIN_SCORE", "0.70")
+    JEV_IMAGE_MIN_SCORE: float = _score_threshold("JEV_IMAGE_MIN_SCORE", "0.05")
 
     # Paths
     NUTRITION_REF_PATH: Path = (

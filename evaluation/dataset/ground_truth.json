@@ -1,17 +1,17 @@
 {
   "benchmark_name": "NutriSync Food Vision Ground Truth Benchmark (30VNFoods Edition)",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "total_samples": 60,
   "total_dishes": 30,
   "scientific_methodology": {
-    "image_source": "30VNFoods: A Dataset for Vietnamese Foods Recognition (IEEE 2021)",
+    "image_source": "30VNFoods (IEEE 2021), researcher-curated photos, attributed Wikimedia Commons and Flickr photos, and a user-supplied photo",
     "nutrition_source": "Vietnam Food Composition Tables (National Institute of Nutrition - Ministry of Health)",
     "portion_scales": {
       "small": 0.8,
       "standard": 1.0,
       "large": 1.3
     },
-    "provenance_note": "Hybrid authentic benchmark: 50 images extracted from 30VNFoods (IEEE 2021) and 10 images curated/replaced by researchers with authentic Vietnamese dish photos. All 60 samples have been individually verified against actual image contents for dish, portion size, and toppings."
+    "provenance_note": "Dish labels were reviewed against image content and the recorded source. Portion labels are benchmark assignments and nutrition references are catalogue-based estimates."
   },
   "samples": [
     {
@@ -338,20 +338,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_cha_vien"
-      ],
-      "true_calories": 720,
+      "true_toppings": [],
+      "true_calories": 620,
       "true_macronutrients": {
-        "protein_g": 39.0,
-        "carbs_g": 71.0,
-        "fat_g": 29.0
+        "protein_g": 30.0,
+        "carbs_g": 70.0,
+        "fat_g": 22.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun thit nuong/118.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bún chả with chili peppers and fresh garlic.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_with_chili_peppers_and_fresh_garlic.jpg",
+        "creator": "Kiraface",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies the dish at Bún Chả Ta Hanoi. Vermicelli and grilled pork in dipping sauce are served in separate bowls.",
+        "replaces_original_image_path": "validation/Bun thit nuong/118.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -364,21 +368,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_cha_vien",
-        "them_cha_mieng"
-      ],
-      "true_calories": 1016,
+      "true_toppings": [],
+      "true_calories": 806,
       "true_macronutrients": {
-        "protein_g": 56.0,
-        "carbs_g": 92.5,
-        "fat_g": 44.1
+        "protein_g": 39.0,
+        "carbs_g": 91.0,
+        "fat_g": 28.6
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun thit nuong/119.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bun cha Hanoi.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Bun_cha_Hanoi.jpg",
+        "creator": "Weetjesman",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bún chả with side dishes. The overhead photo shows vermicelli, grilled pork in dipping sauce, herbs and fried rolls.",
+        "replaces_original_image_path": "validation/Bun thit nuong/119.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -444,20 +451,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_thit_bo"
-      ],
-      "true_calories": 730,
+      "true_toppings": [],
+      "true_calories": 610,
       "true_macronutrients": {
-        "protein_g": 43.0,
-        "carbs_g": 76.0,
-        "fat_g": 26.5
+        "protein_g": 27.0,
+        "carbs_g": 75.0,
+        "fat_g": 21.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Mi quang/116.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Flickr",
+        "source_title": "Phó Xào Hoac Mì Bò Sa Tê",
+        "source_url": "https://www.flickr.com/photos/rosslarocco/161105594/",
+        "creator": "Ross LaRocco (rosslarocco)",
+        "license": "CC BY-NC-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "image_changes": "Source-provided preview retained without further editing.",
+        "label_evidence": "The title includes mì bò sa tế. Thin yellow noodles, sliced beef and leafy greens are visible in a stir-fry.",
+        "replaces_original_image_path": "validation/Mi quang/116.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -467,24 +478,24 @@
       "true_dish_id": "mi_xao_bo",
       "true_dish_name": "Mì xào bò rau cải",
       "dish_type": "dry_dish",
-      "view_angle": "90_degree",
+      "view_angle": "45_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_thit_bo",
-        "them_trung_op_la"
-      ],
-      "true_calories": 1003,
+      "true_toppings": [],
+      "true_calories": 793,
       "true_macronutrients": {
-        "protein_g": 57.6,
-        "carbs_g": 99.0,
-        "fat_g": 39.8
+        "protein_g": 35.1,
+        "carbs_g": 97.5,
+        "fat_g": 27.3
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Mi quang/129.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "User-provided benchmark photo",
+        "source_title": "Mì xào bò rau cải",
+        "source_permission": "Supplied by the user for this benchmark replacement.",
+        "image_changes": "Original attachment bytes retained.",
+        "label_evidence": "The user identifies mì xào bò. The oblique photo shows yellow noodles, sliced beef and leafy greens on a plate.",
+        "replaces_original_image_path": "validation/Mi quang/129.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -497,20 +508,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_tom"
-      ],
-      "true_calories": 625,
+      "true_toppings": [],
+      "true_calories": 580,
       "true_macronutrients": {
-        "protein_g": 35.5,
-        "carbs_g": 76.5,
-        "fat_g": 18.5
+        "protein_g": 26.0,
+        "carbs_g": 76.0,
+        "fat_g": 18.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Hu tieu/1.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Hủ tiếu khô.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_kh%C3%B4.jpg",
+        "creator": "Christopher",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "The source identifies hủ tiếu khô and describes seafood and meat mixed with vegetables. The noodle bowl is served dry.",
+        "replaces_original_image_path": "validation/Hu tieu/1.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -523,21 +538,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_tom",
-        "them_xa_xiu"
-      ],
-      "true_calories": 889,
+      "true_toppings": [],
+      "true_calories": 754,
       "true_macronutrients": {
-        "protein_g": 53.3,
-        "carbs_g": 101.3,
-        "fat_g": 28.4
+        "protein_g": 33.8,
+        "carbs_g": 98.8,
+        "fat_g": 23.4
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Hu tieu/101.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Hu-Tieu-Kho-2008.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Hu-Tieu-Kho-2008.jpg",
+        "creator": "Kham Tran - www.khamtran.com",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies dry rice noodles with pork, squid, prawn and quail egg, served at Phu-Vinh Noodle Shop.",
+        "replaces_original_image_path": "validation/Hu tieu/101.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1026,7 +1044,7 @@
       "true_dish_id": "bun_rieu_cua",
       "true_dish_name": "Bún riêu cua giò đậu chả",
       "dish_type": "soup_dish",
-      "view_angle": "45_degree",
+      "view_angle": "90_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
       "true_toppings": [
@@ -1042,7 +1060,8 @@
         "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
         "original_image_path": "validation/Bun rieu/1.jpg",
         "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables.",
+        "view_angle_review": "Overhead view confirmed during the benchmark label audit."
       }
     },
     {
@@ -1082,20 +1101,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_suon"
-      ],
-      "true_calories": 630,
+      "true_toppings": [],
+      "true_calories": 510,
       "true_macronutrients": {
-        "protein_g": 40.0,
-        "carbs_g": 63.5,
-        "fat_g": 23.0
+        "protein_g": 28.0,
+        "carbs_g": 63.0,
+        "fat_g": 15.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun rieu/1008.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bún mọc sườn.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BB%8Dc_s%C6%B0%E1%BB%9Dn.jpg",
+        "creator": "Viethavvh",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bún mọc sườn dọc mùng. Pork ribs and pork meatballs are visible in the noodle soup.",
+        "replaces_original_image_path": "validation/Bun rieu/1008.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1108,21 +1131,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_suon",
-        "them_moc"
-      ],
-      "true_calories": 863,
+      "true_toppings": [],
+      "true_calories": 663,
       "true_macronutrients": {
-        "protein_g": 54.9,
-        "carbs_g": 83.9,
-        "fat_g": 33.0
+        "protein_g": 36.4,
+        "carbs_g": 81.9,
+        "fat_g": 19.5
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun rieu/1010.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bún mọc sườn non (tháng 8 năm 2018) (1).jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BB%8Dc_s%C6%B0%E1%BB%9Dn_non_(th%C3%A1ng_8_n%C4%83m_2018)_(1).jpg",
+        "creator": "Phương Huy",
+        "license": "Public domain (author dedication)",
+        "license_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BB%8Dc_s%C6%B0%E1%BB%9Dn_non_(th%C3%A1ng_8_n%C4%83m_2018)_(1).jpg#Licensing",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bún mọc sườn non. Pork ribs, meatball and vermicelli are visible in a pale broth.",
+        "replaces_original_image_path": "validation/Bun rieu/1010.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1136,19 +1162,25 @@
       "true_portion": "standard",
       "portion_multiplier": 1.0,
       "true_toppings": [
-        "them_ca_chien"
+        "them_dau_ran"
       ],
-      "true_calories": 555,
+      "true_calories": 530,
       "true_macronutrients": {
-        "protein_g": 39.0,
-        "carbs_g": 65.0,
-        "fat_g": 14.5
+        "protein_g": 32.5,
+        "carbs_g": 64.5,
+        "fat_g": 15.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun rieu/1019.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bún cá.JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_c%C3%A1.JPG",
+        "creator": "Viethavvh",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies crispy fried perch noodle soup with tofu, meatballs and dọc mùng. The photo shows fried tofu.",
+        "replaces_original_image_path": "validation/Bun rieu/1019.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1161,21 +1193,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_ca_chien",
-        "them_cha_ca"
-      ],
-      "true_calories": 773,
+      "true_toppings": [],
+      "true_calories": 598,
       "true_macronutrients": {
-        "protein_g": 54.1,
-        "carbs_g": 86.9,
-        "fat_g": 22.0
+        "protein_g": 35.1,
+        "carbs_g": 81.9,
+        "fat_g": 13.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Bun rieu/1041.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Bún cá rô, ng14th8n2022 (3).jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_c%C3%A1_r%C3%B4,_ng14th8n2022_(3).jpg",
+        "creator": "Phương Huy",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bún cá rô. The bowl shows fried fish over rice vermicelli with soup and herbs.",
+        "replaces_original_image_path": "validation/Bun rieu/1041.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1188,20 +1223,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_tom"
-      ],
-      "true_calories": 585,
+      "true_toppings": [],
+      "true_calories": 540,
       "true_macronutrients": {
-        "protein_g": 37.5,
-        "carbs_g": 70.5,
-        "fat_g": 14.5
+        "protein_g": 28.0,
+        "carbs_g": 70.0,
+        "fat_g": 14.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Hu tieu/141.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Hủ tiếu Nam Vang.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_Nam_Vang.jpg",
+        "creator": "SauceSupreme",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies hủ tiếu Nam Vang with shrimp, squid, pork and fried garlic. Broth is visible in the bowl.",
+        "replaces_original_image_path": "validation/Hu tieu/141.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1214,21 +1253,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_tom",
-        "them_gan_heo"
-      ],
-      "true_calories": 802,
+      "true_toppings": [],
+      "true_calories": 702,
       "true_macronutrients": {
-        "protein_g": 53.9,
-        "carbs_g": 93.0,
-        "fat_g": 20.2
+        "protein_g": 36.4,
+        "carbs_g": 91.0,
+        "fat_g": 18.2
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Hu tieu/157.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Hủ tiếu Nam Vang (hủ tiếu tôm) ở quán Cầu trắng, Kênh Nước Đen, Bình Tân năm 2016.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_Nam_Vang_(h%E1%BB%A7_ti%E1%BA%BFu_t%C3%B4m)_%E1%BB%9F_qu%C3%A1n_C%E1%BA%A7u_tr%E1%BA%AFng,_K%C3%AAnh_N%C6%B0%E1%BB%9Bc_%C4%90en,_B%C3%ACnh_T%C3%A2n_n%C4%83m_2016.jpg",
+        "creator": "Phương Huy",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies hủ tiếu Nam Vang with shrimp from quán Cầu Trắng. The noodles are served in broth.",
+        "replaces_original_image_path": "validation/Hu tieu/157.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1560,20 +1602,24 @@
       "view_angle": "45_degree",
       "true_portion": "standard",
       "portion_multiplier": 1.0,
-      "true_toppings": [
-        "them_trung_cut"
-      ],
-      "true_calories": 420,
+      "true_toppings": [],
+      "true_calories": 380,
       "true_macronutrients": {
-        "protein_g": 15.0,
-        "carbs_g": 58.2,
-        "fat_g": 14.0
+        "protein_g": 12.0,
+        "carbs_g": 58.0,
+        "fat_g": 11.0
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Banh trang nuong/104.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Mixed rice paper.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Mixed_rice_paper.jpg",
+        "creator": "Khanh Ha, Tran",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bánh tráng trộn with green mango, dried beef, dried squid and quail eggs.",
+        "replaces_original_image_path": "validation/Banh trang nuong/104.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     },
     {
@@ -1586,21 +1632,24 @@
       "view_angle": "90_degree",
       "true_portion": "large",
       "portion_multiplier": 1.3,
-      "true_toppings": [
-        "them_trung_cut",
-        "them_bo_kho"
-      ],
-      "true_calories": 584,
+      "true_toppings": [],
+      "true_calories": 494,
       "true_macronutrients": {
-        "protein_g": 25.6,
-        "carbs_g": 78.1,
-        "fat_g": 18.3
+        "protein_g": 15.6,
+        "carbs_g": 75.4,
+        "fat_g": 14.3
       },
       "provenance": {
-        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
-        "original_image_path": "validation/Banh trang nuong/107.jpg",
-        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
-        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Vietnamese \"banh trang tron\".JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Vietnamese_%22banh_trang_tron%22.JPG",
+        "creator": "Memberofc1",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "Author identifies bánh tráng trộn sold in Ho Chi Minh City. The overhead photo shows tossed rice-paper strips and quail egg.",
+        "replaces_original_image_path": "validation/Banh trang nuong/107.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
       }
     }
   ]

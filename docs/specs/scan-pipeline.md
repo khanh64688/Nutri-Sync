@@ -1,6 +1,7 @@
 # Spec: Scan pipeline (orchestrator)
 
-- **Status:** Planned (TASK-1.7)
+- **Status:** Planned (TASK-1.7). VLM provider order follows ADR 0012. Jev thresholds are available
+  in central settings (ADR 0014).
 - **Location:** `backend/app/services/scan_pipeline.py`
 - **Tests:** `backend/tests/test_scan_pipeline.py` (fake Jev and VLM)
 - **Decision:** [ADR 0005](../adr/0005-jev-first-recognition-pipeline.md)
@@ -20,6 +21,9 @@ outcome = await scan_pipeline.rescan_after_reject(image_bytes, mime_type, reject
 ```
 
 ## Routing rules
+
+Read the cutoffs from [central settings](configuration.md). The tuning defaults are `0.70` for
+dish confidence and `0.05` for image usability.
 
 | # | Situation | Action | `source` |
 | --- | --- | --- | --- |
@@ -52,9 +56,9 @@ latency per stage, `provider_used` for VLM calls. These feed TASK-1.5 / 4.2 metr
 
 ## Latency budget
 
-Jev call 1 + Jev call 2 on the common path; VLM adds up to 3.5s (primary) or 7.5s (fallback).
-The PRD target (P50 ≤ 2.5s) is met only if the Jev path is fast and the hand-off rate is low —
-both measured in TASK-1.5.
+The common path makes two Jev calls. After a hand-off, the VLM has up to 10 s for the primary call
+and up to another 12 s if it uses the fallback. Measure the Jev latency and hand-off rate in
+TASK-1.5 to assess the end-to-end targets of P50 ≤ 2.5 s and P95 ≤ 4.5 s.
 
 ## Tests
 

@@ -6,8 +6,8 @@ Tests:
 - Per-slot provider/model selection (VLM_PRIMARY_* / VLM_FALLBACK_*), incl. same-provider
   fallback and rejection of an identical or invalid fallback
 - OpenAI request shape for reasoning models (no temperature, optional reasoning_effort)
-- Qwen request shape, response validation, token usage and OpenAI fallback
-- Automatic failover to secondary provider on timeout (> 3.5s), fallback timeout
+- Qwen request shape, response validation, token usage and fallback on invalid output
+- Automatic failover on primary timeout and error handling on fallback timeout
 - Automatic failover on network exception
 - Error propagation when both providers fail
 - Live API smoke test (optional if GEMINI_API_KEY is configured in .env)
@@ -18,14 +18,17 @@ Phase: 1 (Sprint 2 - TASK-1.3)
 import asyncio
 import json
 from pathlib import Path
+from runpy import run_path
 from types import SimpleNamespace
 from typing import Optional
 from unittest.mock import AsyncMock
 
 import httpx2
 import pytest
+from dotenv import dotenv_values
 from openai import AsyncOpenAI
 
+from backend.app.core import config
 from backend.app.core.config import settings
 from backend.app.models.schemas import DishTypeEnum, PortionSizeEnum, VLMMealAnalysis
 from backend.app.services.vlm_engine import (
@@ -263,6 +266,35 @@ class TestVLMEngineStrategyAndFallback:
 
 class TestProviderSelection:
     """Each slot gets its provider and model from VLM_PRIMARY_* / VLM_FALLBACK_*."""
+
+    @pytest.mark.parametrize("use_template", [False, True], ids=["defaults", "env-example"])
+    def test_luna_first_settings(self, monkeypatch, use_template):
+        template = dotenv_values(config.ROOT_DIR / ".env.example")
+        for name in (
+            "VLM_PRIMARY_PROVIDER",
+            "VLM_PRIMARY_MODEL",
+            "VLM_PRIMARY_TIMEOUT_SECONDS",
+            "VLM_FALLBACK_ENABLED",
+            "VLM_FALLBACK_PROVIDER",
+            "VLM_FALLBACK_MODEL",
+            "VLM_FALLBACK_TIMEOUT_SECONDS",
+            "OPENAI_REASONING_EFFORT",
+        ):
+            monkeypatch.delenv(name, raising=False)
+            if use_template:
+                monkeypatch.setenv(name, template[name])
+        monkeypatch.setattr("dotenv.load_dotenv", lambda *_: False)
+
+        resolved = run_path(config.__file__)["settings"]
+
+        assert resolved.VLM_PRIMARY_PROVIDER == "openai"
+        assert resolved.VLM_PRIMARY_MODEL == "gpt-6-luna"
+        assert resolved.VLM_PRIMARY_TIMEOUT_SECONDS == 10.0
+        assert resolved.VLM_FALLBACK_ENABLED is True
+        assert resolved.VLM_FALLBACK_PROVIDER == "qwen"
+        assert resolved.VLM_FALLBACK_MODEL == "qwen3.8-flash"
+        assert resolved.VLM_FALLBACK_TIMEOUT_SECONDS == 12.0
+        assert resolved.OPENAI_REASONING_EFFORT == ""
 
     def test_luna_primary_gemini_fallback(self):
         primary, fallback = build_default_providers(

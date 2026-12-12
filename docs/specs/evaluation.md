@@ -1,8 +1,9 @@
 # Spec: Benchmark and evaluation
 
-- **Status:** Partially implemented — dataset, tune/test split and their validation exist
-  (TASK-0.2, 0.3, ADR 0007); TASK-1.4 and 1.5 scripts implemented but not yet run (billed,
-  ADR 0008); single-request Jev check (ADR 0010); TASK-4.1–4.3 planned
+- **Status:** TASK-1.4 and TASK-1.5 are complete on benchmark `2.2.0`. The VLM check parsed
+  and correctly classified 10 of 10 photos. The Jev sweep set the initial thresholds.
+  [ADR 0015](../adr/0015-record-phase-one-evaluation-results.md) records the tuning results.
+  TASK-4.1–4.3 are planned.
 - **Location:** `evaluation/dataset/` (implemented), `evaluation/scripts/`,
   `evaluation/results/`, `evaluation/charts/` (planned)
 - **Tests:** `backend/tests/test_ground_truth.py`, `backend/tests/test_evaluation.py` (scripts,
@@ -11,11 +12,18 @@
 ## Dataset (implemented)
 
 `evaluation/dataset/ground_truth.json` + `evaluation/dataset/images/` (60 images, 30 dishes ×
-2). Sources: 50 images from the 30VNFoods dataset (IEEE 2021), 10 curated by the researchers.
+2). Each sample records its source. The sources include 30VNFoods (IEEE 2021), researcher-curated
+photos, and attributed or user-supplied photos added during the label audit.
 
 Per sample: `sample_id`, `image_name`, `image_path`, `true_dish_id`, `true_dish_name`,
 `dish_type`, `view_angle`, `true_portion`, `portion_multiplier`, `true_toppings`,
 `true_calories`, `true_macronutrients` (P/C/F), `provenance`.
+
+For a replacement photo, keep its sample ID, dish ID, and split. Record the source, creator,
+license, and any image edits in `provenance`. Review the new image against the catalogue dish and
+recompute the nutrition reference for its assigned benchmark portion and supported toppings.
+
+Version `2.2.0` replaces seven photos in `tune` and seven in `test`.
 
 Distribution: portion standard 30 / large 30 (no `small`); angle 45° 30 / 90° 30; dish type
 dry 30 / soup 24 / snack 6.
@@ -39,9 +47,11 @@ image per dish in each:
 | `tune` | TASK-1.5 | Jev validation; `JEV_DISH_MIN_SCORE` / `JEV_IMAGE_MIN_SCORE` are chosen here |
 | `test` | TASK-4.1 (→ 4.2, 4.3) | Final Jev-first vs VLM-only numbers; never used for tuning |
 
-Rule: dish pairs in `ground_truth.json` order; odd pairs (1st, 3rd, …) put the 45° / standard
-image in `tune`, even pairs put the 90° / large image in `tune`; the other image goes to `test`.
-Each set has 15 images per view angle / portion. `just test` checks the split.
+The original assignment alternated standard and large benchmark portions in `tune` across dish
+pairs. The split is fixed by sample ID. View-angle labels describe the photos and are independent
+of the assigned portions. For version `2.2.0`, `SMP-018` is oblique and `SMP-039` is overhead.
+Each set has 15 images per view angle and 15 per portion. `just test` checks split membership,
+dish coverage, and view-angle balance.
 
 Sample size: with 30 images one error moves an accuracy by 3.3 points (top-1 ≥ 80% means
 ≥ 24/30). Per-dish accuracy cannot be measured (one image per dish per set); report overall and
@@ -53,8 +63,8 @@ Scripts read `splits.json` and run only on their own set. Design: [ADR 0008](../
 
 | Script | Task | Billed | Status | Purpose |
 | --- | --- | :---: | --- | --- |
-| `evaluation/scripts/test_vlm_standalone.py` | 1.4 | ✅ | Implemented, not run | First 10 `tune` images through the VLM engine: parse success rate, latency, provider used, tokens, cost |
-| `evaluation/scripts/compare_jev_vs_vlm.py` | 1.5 | ✅ | Implemented, not run | `tune` set, 30 images (+ blurry/dark extras): Jev-first vs VLM-only; suggests Jev thresholds |
+| `evaluation/scripts/test_vlm_standalone.py` | 1.4 | ✅ | Complete on benchmark `2.2.0` | First 10 `tune` images through the VLM engine or one slot: parse success, latency, provider, tokens, cost |
+| `evaluation/scripts/compare_jev_vs_vlm.py` | 1.5 | ✅ | Complete on benchmark `2.2.0` | `tune` set, 30 images (+ blurry/dark extras): Jev-first vs VLM-only; suggests Jev thresholds |
 | `evaluation/scripts/run_benchmark.py` | 4.1 | ✅ | Planned | `test` set, 30 images: full pipeline (both modes via `JEV_ENABLED`), per-sample results to `evaluation/results_benchmark.json` |
 | `evaluation/scripts/generate_report_charts.py` | 4.2 | — | Planned | Metrics tables and charts from saved results |
 
@@ -84,6 +94,9 @@ metrics can be recomputed with `--recompute <results.json>` without new API call
 
 Common options: `--limit N` (first N images), `--out PATH`, `--yes`, `-v` (info logs).
 
+Engine mode defaults to GPT-6 Luna (10 s) with Qwen3.8 Flash as fallback (12 s).
+See [ADR 0012](../adr/0012-luna-primary-qwen-fallback.md) for the tuning results.
+
 ### Image preparation
 
 The same bytes go to Jev and the VLM. Images within Jev's limits (PNG/JPEG, each side
@@ -110,7 +123,7 @@ For each `tune` image (sequential calls, Jev retries disabled, Jev timeout 20 s)
    `dark` / `multiple_dishes`), `dish` (every catalogue `dish_id` + `other`).
 2. **Jev call 2** (if food and dish ≠ `other`): `portion` (small/standard/large) and one yes/no
    per topping of **Jev's** dish.
-3. **VLM engine** (as configured, production timeouts).
+3. **VLM engine** with the configured slot timeouts.
 
 Extras: 3 blurred + 3 darkened copies of `tune` images (generated, not saved), plus any images
 listed in the optional `evaluation/dataset/extras/labels.json`
@@ -128,12 +141,15 @@ The report also shows Jev on its own: top-1 and top-3 dish accuracy (top-3 = dis
 alternatives, what the "Sai món" screen offers), `other` answers, not-food flags, errors, and
 latency per call.
 
-Suggested values (the user decides; record the choice in ADR 0005):
+Suggested values:
 
 - `JEV_DISH_MIN_SCORE`: the threshold with the highest dish accuracy; ties → the lowest
   threshold (fewest hand-offs).
 - `JEV_IMAGE_MIN_SCORE`: the `usable` probability that best separates real `tune` photos
   (should pass) from bad extras (should be flagged); reported with the false-retake rate.
+
+[ADR 0014](../adr/0014-save-jev-threshold-defaults.md) records the selected defaults of `0.70`
+and `0.05`. Evaluation mode continues to sweep its full ranges.
 
 Calorie error uses the resolver formula ([nutrition-resolver](nutrition-resolver.md#formula))
 implemented in `common.py` until TASK-2.2; predicted toppings are filtered to the predicted

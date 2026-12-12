@@ -49,6 +49,10 @@ Anything deliberately left out.
 | [0005](0005-jev-first-recognition-pipeline.md) | Adopt the Jev-first recognition pipeline | In progress |
 | [0006](0006-architecture-specs-and-todo.md) | Architecture doc, component specs, and TODO.md replace the backlog | Done |
 | [0007](0007-split-benchmark-tune-and-test.md) | Split the benchmark into 30 tuning and 30 test images | Done |
-| [0008](0008-evaluation-scripts-vlm-check-and-jev-validation.md) | Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5) | In progress |
+| [0008](0008-evaluation-scripts-vlm-check-and-jev-validation.md) | Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5) | Done |
 | [0009](0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary VLM with OpenAI fallback | Done |
 | [0010](0010-single-request-jev-check.md) | Single-request Jev check | Done |
+| [0012](0012-luna-primary-qwen-fallback.md) | Use GPT-6 Luna as primary VLM with Qwen fallback | Done |
+| [0013](0013-correct-benchmark-dish-labels.md) | Correct dish-label mismatches in the benchmark | Done |
+| [0014](0014-save-jev-threshold-defaults.md) | Save the benchmark-tuned Jev thresholds | Done |
+| [0015](0015-record-phase-one-evaluation-results.md) | Record the Phase 1 tuning results | Done |

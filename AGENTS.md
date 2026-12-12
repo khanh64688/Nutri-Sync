@@ -12,7 +12,7 @@ nutrition for **Vietnamese dishes** from a phone photo:
    TypeSafe's Jev (typed decision model) checks the photo, then picks the dish, portion and
    toppings from the catalogue in `backend/app/data/nutrition_ref.json` (30 dishes). Questions
    are generated from the catalogue, so adding a dish needs no code.
-2. **VLM fallback:** the VLM engine (Qwen3.8 Flash → GPT-6 Luna) runs only when Jev says
+2. **VLM fallback:** the VLM engine (GPT-6 Luna → Qwen3.8 Flash) runs only when Jev says
    "other dish", scores below threshold, errors/times out, or the user taps "sai món" after
    Jev's 2–3 alternatives. An unusable photo asks the user to retake — no VLM call.
 3. Calories/macros are **never** produced by any model. A deterministic resolver computes a
@@ -32,11 +32,10 @@ Docs:
 ## Status
 
 - Phase 0 (reference data + 60-image benchmark in `evaluation/dataset/`): done.
-- Phase 1 (AI core, 3/7): TASK-1.1 schemas, 1.2 prompts, 1.3 VLM engine done. Next:
-  **TASK-1.4** (live VLM check on 10 images), **1.5** (Jev validation on the 30-image `tune` set, sets score
-  thresholds), **1.6** (`jev_service.py`), **1.7** (`scan_pipeline.py`). The 1.4 / 1.5 scripts
-  exist (`just eval-vlm`, `just eval-jev`, ADR 0008) but have not been run: they make billed
-  API calls — ask first. Jev questions exist only in `evaluation/scripts/jev_questions.py`.
+- Phase 1 (AI core, 5/7): TASK-1.1–1.5 are done. The tuning runs are recorded in
+  [ADR 0015](docs/adr/0015-record-phase-one-evaluation-results.md). Next are **TASK-1.6**
+  (`jev_service.py`) and **TASK-1.7** (`scan_pipeline.py`). Ask before billed calls from
+  `just eval-vlm` or `just eval-jev`. The Jev prototype lives in `evaluation/scripts/jev_questions.py`.
 - Phase 2 (FastAPI backend, image service, resolver, DB), Phase 3 (mobile web frontend),
   Phase 4 (benchmark report): not started. `backend/app/api/` and `frontend/src/` are empty.
 
@@ -109,14 +108,9 @@ Rules:
 
 ## VLM configuration
 
-All model choices live in `.env` (template: `.env.example`) and are read only via
-`backend/app/core/config.py`. Each slot is configured independently:
-
-```text
-VLM_PRIMARY_PROVIDER=qwen       VLM_FALLBACK_PROVIDER=openai
-VLM_PRIMARY_MODEL=qwen3.8-flash  VLM_FALLBACK_MODEL=gpt-6-luna
-VLM_PRIMARY_TIMEOUT_SECONDS=3.5 VLM_FALLBACK_TIMEOUT_SECONDS=4.0
-```
+Configure the independent slots in `.env` using `.env.example` as the template. The defaults are
+GPT-6 Luna (10 s) and Qwen3.8 Flash fallback (12 s). See the
+[configuration spec](docs/specs/configuration.md) for settings read by `backend/app/core/config.py`.
 
 - Providers: `qwen` | `openai` | `gemini`. Both slots may use the same provider with different models.
 - Each timeout covers only its own call; worst case total = primary + fallback timeout.
