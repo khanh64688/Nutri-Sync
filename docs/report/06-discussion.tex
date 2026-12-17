@@ -1,0 +1,116 @@
+\chapter{Thảo luận và kế hoạch kiểm chứng}
+\label{ch:discussion}
+
+\section{Phân tích lỗi theo từng nhóm}
+
+Hình~\ref{fig:error-groups} phân nhóm 30 ảnh tinh chỉnh của mỗi chế độ, ghép dự đoán đã lưu của TASK-1.5 với nhãn benchmark 2.3.0 \cite{runs,benchmarkdata}. Mỗi ảnh được tính đúng một lần. Ưu tiên ghi lượt không có phản hồi hợp lệ, sau đó đến tên ngoài danh mục hoặc sai món có trong danh mục. Với ảnh đúng món, đối chiếu nhãn khẩu phần và toàn bộ tập phần thêm để xác định nhóm sai khẩu phần, sai phần thêm, sai cả hai hoặc khớp cả ba trường.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.60cm,y=0.58cm,font=\small]
+  \foreach \x in {0,3,6,9,12} {
+    \draw[gray!25] (\x,0) -- (\x,7.15);
+    \node[below] at (\x,0) {\x};
+  }
+  \draw[gray!70] (0,7.15) -- (0,0) -- (12.9,0);
+  \node[anchor=west] at (0,7.55) {Số ảnh};
+  \foreach \y/\jev/\vlm/\group in {
+    6.6/1/1/Không có dự đoán,
+    5.6/2/2/Tên ngoài danh mục,
+    4.6/3/3/Sai món có trong danh mục,
+    3.6/1/3/Chỉ sai khẩu phần,
+    2.6/12/9/Chỉ sai phần thêm,
+    1.6/6/8/Sai cả khẩu phần và phần thêm,
+    0.6/5/4/Khớp cả ba trường} {
+    \node[anchor=east] at (-0.18,\y) {\group};
+    \fill[reportblue] (0,\y+0.05) rectangle (\jev,\y+0.34);
+    \fill[reportgray!50] (0,\y-0.34) rectangle (\vlm,\y-0.05);
+    \node[anchor=west,font=\footnotesize] at (\jev,\y+0.20) {\jev};
+    \node[anchor=west,font=\footnotesize] at (\vlm,\y-0.20) {\vlm};
+  }
+  \fill[reportblue] (0,-1.30) rectangle (0.5,-0.94);
+  \node[anchor=west] at (0.6,-1.12) {Jev-first (ngưỡng 0,70)};
+  \fill[reportgray!50] (7.0,-1.30) rectangle (7.5,-0.94);
+  \node[anchor=west] at (7.6,-1.12) {VLM-only};
+\end{tikzpicture}
+\caption{Phân bố kết quả theo nhóm lỗi trên 30 ảnh tinh chỉnh của mỗi chế độ. Ba nhóm liên quan khẩu phần và phần thêm chỉ xét những ảnh đúng tên món.}
+\label{fig:error-groups}
+\end{figure}
+
+Hai chế độ cùng sai tên món hoặc thiếu dự đoán ở sáu ảnh. Trong 24 ảnh đúng tên ở mỗi chế độ, khác biệt tập trung vào khẩu phần và phần thêm. Chỉ 5 ảnh của Jev-first và 4 ảnh của VLM-only khớp cả ba trường. Các trường hợp dưới đây cho thấy những lỗi tạo ra các nhóm này. Nhật ký cho biết mô hình đã trả gì và quy tắc chuyển tuyến đã làm gì. Nguyên nhân thị giác cần được kiểm tra bằng ảnh bổ sung.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.47\linewidth}
+  \centering
+  \includegraphics[width=\linewidth,height=49mm,keepaspectratio]{assets/benchmark/bun_ca_02.jpg}\par
+  \raggedright\small
+  \textbf{SMP-044 (sai tên món)}\par
+  Nhãn bún cá chiên thì là. Jev chọn bún bò Huế. Tuyến VLM trả bún riêu cua giò đậu chả.\par
+  \footnotesize\href{https://commons.wikimedia.org/wiki/File:B\%C3\%BAn_c\%C3\%A1_r\%C3\%B4\%2C_ng14th8n2022_\%283\%29.jpg}{Phương Huy},
+  \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+  \centering
+  \includegraphics[width=\linewidth,height=49mm,keepaspectratio]{assets/benchmark/bun_moc_01.jpg}\par
+  \raggedright\small
+  \textbf{SMP-041 (sai phần thêm)}\par
+  Nhãn bún mọc sườn sụn, không có phần thêm. Jev chọn đúng món, nhưng gợi ý thêm sườn và mọc.\par
+  \footnotesize\href{https://commons.wikimedia.org/wiki/File:B\%C3\%BAn_m\%E1\%BB\%8Dc_s\%C6\%B0\%E1\%BB\%9Dn.jpg}{Viethavvh},
+  \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.
+\end{minipage}
+\caption{Hai dự đoán sai trên tập tinh chỉnh. Ảnh dùng bản thu nhỏ từ Wikimedia Commons.}
+\label{fig:wrong-predictions}
+\end{figure}
+
+\subsection{Sai tên món có trong danh mục}
+
+Ở \code{SMP-044} (Hình~\ref{fig:wrong-predictions}), ảnh chụp cận tô bún có nước màu đỏ, rau thơm và các miếng cá chiên. Jev gán bún bò Huế với điểm 0,39. VLM chuyển nhãn sang bún riêu cua. Các món nước có thể cùng mang dấu hiệu như sợi bún, rau và màu nước dùng, trong khi miếng cá là dấu hiệu cụ thể hơn để phân biệt. Ở \code{SMP-004}, cả hai tuyến gọi cơm tấm sườn bì chả là cơm tấm sườn nướng. Hai biến thể cùng có cơm và sườn. Cần kiểm tra xem người đánh giá có nhận ra bì và chả ở các góc khác nhau, rồi kiểm tra mô hình trên nhiều ảnh cho từng cặp món dễ nhầm.
+
+\subsection{Tên ngoài danh mục sau khi chuyển tuyến}
+
+Ở \code{SMP-036}, Jev gọi đúng phở gà với điểm 0,64. Mức điểm này thấp hơn ngưỡng 0,70, nên kết quả cuối dùng tên bánh canh gà của VLM. Ở \code{SMP-053}, lựa chọn \code{other} dẫn đến chuyển tuyến và VLM gọi món canh chua cá lóc thành canh cá nấu thì là. Cả hai tên do VLM trả đều nằm ngoài danh mục, nên hệ thống không có bản ghi để tính năng lượng. Trường hợp đầu cho thấy một dự đoán đúng có thể bị thay thế khi chuyển tuyến. Trường hợp sau cho thấy cả hai tuyến có thể bỏ sót một món đã được hỗ trợ. Lượt kiểm chứng cần đếm cả số ảnh VLM sửa đúng và số ảnh VLM đổi sai, kèm một tập ảnh món thực sự ngoài danh mục để đo khả năng từ chối đúng.
+
+\subsection{Sai khẩu phần, sai phần thêm và hai lỗi đồng thời}
+
+\textbf{Chỉ sai khẩu phần.} Ở \code{SMP-020} (Hình~\ref{fig:benchmark-photos}), VLM nhận đúng hủ tiếu khô và trả khẩu phần chuẩn, trong khi nhãn 2.3.0 là nhỏ. Cả hai chế độ dùng cùng phản hồi VLM cho ảnh này, cho 580 kcal so với 464 kcal theo nhãn danh mục. Ảnh nhìn từ trên cho thấy mặt tô nhưng thiếu thước đo kích thước và độ sâu khẩu phần. Với dữ liệu hiện có, chênh lệch này đo mức độ khớp nhãn. Ảnh cùng suất ăn được cân và chụp ở nhiều góc sẽ giúp kiểm tra vai trò của góc chụp.
+
+\textbf{Chỉ sai phần thêm.} Ảnh \code{SMP-041} có sườn và mọc nhìn thấy được. Danh mục đã tính các thành phần này vào món cơ sở, còn Jev ghi chúng vào danh sách phần thêm. Lỗi quan sát được là chọn đúng nguyên liệu xuất hiện nhưng gán sai vai trò của nguyên liệu trong phép tính. Để kiểm chứng nguyên nhân, có thể dùng các ảnh có phiếu gọi món ghi rõ phần thêm và kiểm tra riêng dự đoán thô, kết quả sau lọc và mã được cộng năng lượng.
+
+\textbf{Sai cả hai.} Với \code{SMP-029}, hai chế độ đều nhận ra xôi xéo nhưng trả cỡ chuẩn và ruốc thịt, trong khi tham chiếu là cỡ nhỏ với chả lụa. Sai hệ số phần cơ sở và sai giá trị phần thêm cùng đi vào phép tính. Có thể tính lại năng lượng hai lần, mỗi lần sửa đúng một trường để đo riêng tác động trước khi đánh giá giao diện xác nhận.
+
+\subsection{Lượt gọi không có dự đoán}
+
+Với \code{SMP-048}, Jev có điểm 0,36 và chuyển sang VLM. Nhật ký ghi đường gọi VLM dừng sau khoảng 22 giây, với thông báo nhà cung cấp dự phòng hết thời gian chờ 12 giây. Chi tiết lỗi của nhà cung cấp chính còn thiếu. Quan sát này xác định được lỗi ở bước gọi dịch vụ. Để xác định nút thắt, cần ghi kết quả, thời gian và loại lỗi của từng lượt gọi, gồm cả lỗi kết nối, hết thời gian và phản hồi không đạt lược đồ.
+
+\section{Độ giá trị của phép đo}
+
+\subsection{Độ giá trị nội tại}
+
+Jev và VLM được đo trên cùng ảnh và cùng danh mục. Phép mô phỏng ngưỡng dùng lại các phản hồi đã lưu để so sánh giữa các ngưỡng. Việc cộng thời gian của các bước thu trước vẫn khác một yêu cầu trực tuyến với hàng đợi và tải mạng thực tế. Lượt giữ riêng luân phiên thứ tự hai chế độ và đo thời gian của bộ điều phối theo từng ảnh. Vì mới có một lượt đầy đủ, độ trễ vẫn phụ thuộc điều kiện mạng và tải nhà cung cấp lúc chạy.
+
+Trong phép phát lại trên tập tinh chỉnh, hai tuyến thiếu năng lượng ở cùng ba ảnh, nên sai số được so trên cùng 27 ảnh. Trên tập giữ riêng, Jev-first có 28 ảnh có ước lượng, VLM-only có 27 và phần giao là 26. Vì vậy, MAPE trên phần giao dùng để so hai tuyến trên cùng ảnh; MAPE và độ phủ của từng tuyến mô tả các kết quả người dùng có thể nhận được.
+
+\subsection{Độ giá trị ngoại tại}
+
+Một ảnh của mỗi món ở mỗi tập không thể đại diện cho mọi công thức, góc chụp và quán ăn. Nguồn ảnh chụp và chỉnh sửa khác nhau có thể tạo đặc điểm phụ liên quan tới lớp món, chẳng hạn nền ảnh, loại bát hoặc độ phân giải. Nguồn cũng có thể chồng lặp với dữ liệu dùng để xây dựng mô hình dịch vụ mà dự án không quan sát được. Tập giữ riêng giúp giảm sai lệch do chọn ngưỡng trực tiếp. Tập ảnh thu độc lập, có nguồn và thời điểm ghi rõ, giúp kiểm tra khả năng khái quát tốt hơn.
+
+Ảnh nhỏ, ảnh nhiều món và tình huống ánh sáng khó cần được lấy mẫu theo điều kiện sử dụng. Tập ảnh phụ hiện chỉ đại diện cho hai phép biến đổi. Một bộ thử mở nên thu cả món đã hỗ trợ và chưa hỗ trợ, ảnh không phải đồ ăn và ảnh có vật thể che khuất. Chia nhóm kết quả theo điều kiện sẽ cho biết khi nào nên chuyển VLM, khi nào cần chụp lại, và khi nào có thể hiển thị tên nhưng chưa tính dinh dưỡng.
+
+\section{Diễn giải kết quả tập giữ riêng}
+
+Lượt TASK-4.1 trên 30 ảnh giữ riêng cho thấy Jev-first giảm số lượt gọi VLM trong khi số tên món đúng vẫn bằng VLM-only. H1 được ủng hộ trên mẫu này. Đối với H2, MAPE trên phần giao chỉ chênh lệch 0,13 điểm phần trăm. Kết quả này chưa đủ để khẳng định ưu thế ổn định. Cả hai chế độ sai cả ba nhãn khẩu phần nhỏ. Hai ảnh nhỏ được Jev-first chuyển sang VLM, nên các lỗi ở hai ảnh đó không phải là hai quan sát độc lập về khả năng phân loại khẩu phần của Jev và VLM.
+
+\begin{enumerate}
+  \item Khi lặp lại phép đo, ghi phiên bản danh mục, lời nhắc, ngưỡng, thời hạn, bảng giá và cấu hình nhà cung cấp. Ghi tên phiên bản Jev mà dịch vụ trả về để phát hiện khi bí danh đổi.
+  \item Báo mẫu số theo nhóm và theo cặp. Theo dõi số lượt đủ dữ liệu token, kể cả khi lượt dự phòng thành công sau lỗi ở lượt chính.
+  \item Thử thay đổi cấu hình trên tập phát triển. Khi chọn cấu hình dựa trên kết quả \code{test}, dùng một tập độc lập khác cho lần đánh giá tiếp theo.
+\end{enumerate}
+
+Ở giai đoạn tích hợp, nên đo độ trễ thành hai cửa sổ. Cửa sổ thứ nhất từ lúc người dùng gửi ảnh đến lúc có đề xuất đầu tiên, bao gồm tải ảnh và tiền xử lý. Cửa sổ thứ hai từ lúc hiện đề xuất đến lúc xác nhận hoặc bỏ. Đo riêng thời gian của thao tác với độ trễ xử lý giúp đọc đúng P95. Khi có đủ số lượt, có thể báo độ lặp lại theo thời điểm và điều kiện mạng, bởi thời gian của dịch vụ từ xa thay đổi giữa lượt chạy.
+
+\section{Mở rộng sang tham chiếu định lượng và đánh giá người dùng}
+
+Một nghiên cứu năng lượng trên bữa ăn thật cần ghi khối lượng phần ăn được, thành phần theo công thức nếu có, và khối lượng phần bỏ lại khi mục tiêu là lượng đã ăn. Với nhóm món nước, việc cân riêng nguyên liệu và nước dùng giúp định nghĩa đầu ra rõ hơn. Mỗi suất nên có ảnh ở nhiều góc nhưng phải nằm trọn trong một tập chia để tránh dùng ảnh cùng món vật lý ở cả tinh chỉnh và kiểm thử. Phân bố nhỏ, chuẩn và lớn cần được cân bằng theo góc. Có thể lấy nhiều suất của cùng tên món từ các lần chế biến khác nhau để ước lượng biến động giữa công thức.
+
+Một kết quả hữu ích cho người dùng còn phụ thuộc vào thao tác sửa. Một giao thức giao diện có thể đo số lần chạm, thời gian xác nhận, tỷ lệ người dùng đổi món hoặc khẩu phần và mức thay đổi năng lượng sau sửa. Người tham gia cần được thông báo cách dùng ảnh và dữ liệu trước khi thu. Chỉ khi có kết quả đo cùng một đơn vị tham chiếu trước và sau xác nhận mới có thể mô tả tác động của thao tác xác nhận lên sai số. Luồng hiện tại đưa ra giả thuyết rằng cho phép sửa có thể giảm lỗi nhập nhật ký, và cần dữ liệu từ người sử dụng để kiểm chứng.

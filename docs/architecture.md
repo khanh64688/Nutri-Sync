@@ -4,8 +4,8 @@ How the system fits together. For *why*, see the [ADRs](adr/); for component det
 [specs](specs/); for product requirements, the [PRD](PRD_NutriSync_Phase1.md) (Vietnamese);
 for remaining work, [TODO.md](../TODO.md).
 
-> Status legend: ✅ implemented · 🟡 partially implemented · ⬜ planned. As of 2026-12-08 only
-> the catalogue, benchmark data, data contract, prompts, configuration and VLM engine exist.
+> Status legend: ✅ implemented · 🟡 partially implemented · ⬜ planned. See the component map
+> for the current status of each part of the system.
 
 ## 1. Purpose
 
@@ -32,12 +32,12 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 | Data contract | `backend/app/models/schemas.py` | 🟡 | [data-contract](specs/data-contract.md) |
 | Configuration | `backend/app/core/config.py`, `.env` | 🟡 | [configuration](specs/configuration.md) |
 | VLM engine + prompts | `backend/app/services/vlm_engine.py`, `backend/app/core/prompts.py` | ✅ | [vlm-engine](specs/vlm-engine.md) |
-| Jev service | `backend/app/services/jev_service.py` | ⬜ | [jev-service](specs/jev-service.md) |
-| Scan pipeline (orchestrator) | `backend/app/services/scan_pipeline.py` | ⬜ | [scan-pipeline](specs/scan-pipeline.md) |
-| Nutrition resolver | `backend/app/services/nutrition_service.py` | ⬜ | [nutrition-resolver](specs/nutrition-resolver.md) |
-| Image service | `backend/app/services/image_service.py` | ⬜ | [image-service](specs/image-service.md) |
-| HTTP API (FastAPI) | `backend/app/api/endpoints/meals.py` | ⬜ | [api](specs/api.md) |
-| Persistence (SQLAlchemy 2) | `backend/app/core/database.py`, `backend/app/models/db_models.py` | ⬜ | [persistence](specs/persistence.md) |
+| Jev service | `backend/app/services/jev_service.py` | ✅ | [jev-service](specs/jev-service.md) |
+| Scan pipeline (orchestrator) | `backend/app/services/scan_pipeline.py` | ✅ | [scan-pipeline](specs/scan-pipeline.md) |
+| Nutrition resolver | `backend/app/services/nutrition_service.py` | ✅ | [nutrition-resolver](specs/nutrition-resolver.md) |
+| Image service | `backend/app/services/image_service.py` | ✅ | [image-service](specs/image-service.md) |
+| HTTP API (FastAPI) | `backend/app/main.py`, `backend/app/api/endpoints/meals.py` | ✅ | [api](specs/api.md) |
+| Persistence (SQLAlchemy 2) | `backend/app/core/database.py`, `backend/app/models/db_models.py` | ✅ | [persistence](specs/persistence.md) |
 | Mobile web frontend | `frontend/` | ⬜ | [frontend](specs/frontend.md) |
 | Benchmark & evaluation | `evaluation/` | 🟡 | [evaluation](specs/evaluation.md) |
 
@@ -49,7 +49,7 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 ┌───────────────────────▼───────────────────────────────────────────────┐
 │ FastAPI  /api/v1/meals/scan · /scan/{id}/reject · /confirm            │
 │   │                                                                   │
-│   ├─► Image service (WebP ≤1024px ≤300KB)                             │
+│   ├─► Image service (JPEG 280–1024 px, ≤300 KB)                        │
 │   ├─► Scan pipeline ──► Jev service ──► TypeSafe Jev API              │
 │   │         │                                                         │
 │   │         └─(hand-off)─► VLM engine ─► GPT-6 Luna ─► Qwen3.8 Flash  │
@@ -62,7 +62,7 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 
 ```mermaid
 flowchart TD
-    A[Photo uploaded] --> B[Image service: WebP]
+    A[Photo uploaded] --> B[Image service: JPEG]
     B --> C{Jev call 1:<br/>food? usable? which dish?}
     C -- unusable photo --> R[needs_retake<br/>user retakes or 'Dùng ảnh này']
     C -- 'other' or dish score < threshold --> V[VLM engine]
@@ -80,12 +80,28 @@ flowchart TD
 
 Routing rules in full: [scan-pipeline spec](specs/scan-pipeline.md).
 
+### Jev service internals (✅)
+
+The backend service loads catalogue options, sends typed TypeSafe questions, and returns
+validated photo, dish, portion, and topping decisions. The comparison script uses the same
+question builders, client, and parsers. The scan pipeline uses the service's typed
+results to decide whether to ask for a retake, continue with Jev, or hand off to the VLM.
+
+The held-out runner calls the scan pipeline directly twice per test image, once in each mode.
+It records the effective cutoffs and per-stage telemetry for the paired comparison.
+
+The meal API stores scan outcomes in the database and uploaded JPEGs under `UPLOAD_DIR` so reject
+can reuse them. Confirm saves the recalculated meal and closes its session in one transaction.
+Docker Compose runs FastAPI and PostgreSQL with separate data and upload volumes. See
+[ADR 0033](adr/0033-persist-meals-and-run-postgres-in-compose.md).
+
 ### VLM engine internals (✅)
 
-Primary slot (default `openai:gpt-6-luna`, 10 s) → on error or timeout → fallback slot
-(default `qwen:qwen3.8-flash`, its own 12 s timer) → both fail → `VLMEngineError`.
-The two model calls have a 22 s combined timeout budget. See
-[ADR 0012](adr/0012-luna-primary-qwen-fallback.md) and
+Primary slot (default `openai:gpt-6-luna`, 20 s) → on error or timeout → fallback slot
+(default `qwen:qwen3.8-flash`, its own 20 s timer) → both fail → `VLMEngineError`.
+The two VLM slots have a 40 s combined timeout budget. See
+[ADR 0012](adr/0012-luna-primary-qwen-fallback.md),
+[ADR 0028](adr/0028-set-scan-model-timeouts-to-20-seconds.md), and
 [ADR 0003](adr/0003-per-slot-vlm-configuration.md).
 
 ## 5. Data
@@ -104,7 +120,7 @@ Calorie formula (verified against all 60 ground-truth samples):
 
 Single source: `backend/app/core/config.py`, values from `.env` (template `.env.example`).
 VLM slots: `VLM_{PRIMARY,FALLBACK}_{PROVIDER,MODEL,TIMEOUT_SECONDS}`, `VLM_FALLBACK_ENABLED`;
-planned Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEOUT_SECONDS`,
+Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEOUT_SECONDS`,
 `JEV_DISH_MIN_SCORE`, `JEV_IMAGE_MIN_SCORE`. Full list: [configuration spec](specs/configuration.md).
 
 ## 7. Failure handling
@@ -123,8 +139,8 @@ planned Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEO
 | Path | Calls | Expected cost | Expected latency |
 | --- | --- | --- | --- |
 | Jev-only (ordinary photo) | 2 Jev | ≈ $0 (Jev input ~$0.042/1M tokens, output free) | 2 round trips; image latency unpublished |
-| Jev → VLM hand-off | 1–2 Jev + GPT-6 Luna | Depends on token usage | Jev + up to 10 s for Luna |
-| VLM fallback slot | + Qwen3.8 Flash | Depends on token usage and deployment | Up to another 12 s |
+| Jev → VLM hand-off | 1–2 Jev + GPT-6 Luna | Depends on token usage | Up to 20 s per Jev call plus up to 20 s for Luna |
+| VLM fallback slot | + Qwen3.8 Flash | Depends on token usage and deployment | Up to another 20 s |
 
 ## 9. Tooling
 

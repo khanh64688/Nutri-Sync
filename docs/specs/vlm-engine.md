@@ -62,7 +62,9 @@ and a registry entry. `build_provider()` / `build_default_providers()` create th
 6. Both fail → `VLMEngineError("All VLM providers failed. Primary: … | Fallback: …")`; a
    fallback timeout reads "fallback timed out after N s".
 
-The model calls have a combined timeout budget of 22 s (10 s primary + 12 s fallback).
+The model calls have a combined timeout budget of 40 s (20 s per slot by default).
+See [ADR 0028](../adr/0028-set-scan-model-timeouts-to-20-seconds.md).
+Provider failures are logged by exception type. The benchmark saves status and stage timing.
 
 ## Prompts (`prompts.py`)
 

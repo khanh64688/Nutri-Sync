@@ -1,0 +1,163 @@
+\chapter{Dữ liệu và phương pháp thực nghiệm}
+\label{ch:method}
+
+\section{Đơn vị quan sát và phiên bản dữ liệu}
+
+Đơn vị quan sát là một ảnh với mã \code{SMP-xxx}. Mỗi mã đi cùng tên ảnh, mã và tên món, nhóm món, góc nhìn, khẩu phần được gán, phần thêm được gán và thông tin nguồn. Danh mục có 15 món khô, 12 món nước và 3 món ăn nhẹ. Mỗi món có hai ảnh. Tập \code{tune} dùng một ảnh của từng món để thăm dò cấu hình. Tập \code{test} giữ ảnh còn lại cho lượt đánh giá TASK-4.1 \cite{evalspec,benchmarkdata}.
+
+Trong 60 ảnh, metadata ghi 36 ảnh từ 30VNFoods, 12 từ Wikimedia Commons, một từ Flickr, một ảnh do người dùng cung cấp và 10 ảnh tuyển chọn khác. Phiên bản 2.2.0 có 14 ảnh thay thế sau kiểm tra nhãn. Phiên bản 2.3.0 dùng cùng 60 ảnh và điều chỉnh năm nhãn khẩu phần thành nhỏ. Các ảnh được điều chỉnh gồm hai ảnh hủ tiếu khô (\code{SMP-019}, \code{SMP-020}), hai ảnh xôi xéo (\code{SMP-029}, \code{SMP-030}) và một ảnh phở bò tái (\code{SMP-031}). Năng lượng và các chất đa lượng tham chiếu của năm mẫu được tính lại theo hệ số 0,8.
+
+\begin{table}[htbp]
+\centering
+\caption{Phân bố biên theo tập chia, phiên bản benchmark 2.3.0.}
+\label{tab:splits}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Đặc tính & Tinh chỉnh & Kiểm thử & Tổng\\
+\midrule
+Số ảnh & 30 & 30 & 60\\
+Số lớp món xuất hiện & 30 & 30 & 30\\
+Món khô & 15 & 15 & 30\\
+Món nước & 12 & 12 & 24\\
+Món ăn nhẹ & 3 & 3 & 6\\
+Góc xiên ($45^\circ$) & 15 & 15 & 30\\
+Góc từ trên ($90^\circ$) & 15 & 15 & 30\\
+Khẩu phần chuẩn & 14 & 13 & 27\\
+Khẩu phần lớn & 14 & 14 & 28\\
+Khẩu phần nhỏ & 2 & 3 & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quan hệ giữa góc nhìn và nhãn khẩu phần}
+
+Hình~\ref{fig:angle-portion} cho thấy 26/30 ảnh góc xiên mang nhãn chuẩn và 27/30 ảnh chụp từ trên mang nhãn lớn. Quy tắc chỉ dùng góc chụp, gán chuẩn ở \(45^\circ\) và lớn ở \(90^\circ\), khớp 53/60 ảnh (88,3\%), gồm 28/30 ảnh \code{tune} và 25/30 ảnh \code{test}. Ở phiên bản 2.2.0, quy tắc này khớp 58/60 ảnh. Việc bổ sung năm nhãn nhỏ làm giảm mức độ liên hệ, song góc chụp vẫn dự đoán được phần lớn nhãn. Chỉ số khẩu phần vì thế phản ánh mức độ khớp nhãn benchmark.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.105cm,font=\small]
+  \foreach \y in {0,10,20,30} {
+    \draw[gray!24] (0,\y) -- (8.1,\y);
+    \node[anchor=east] at (-0.12,\y) {\y};
+  }
+  \draw[gray!70] (0,30) -- (0,0) -- (8.1,0);
+  \node[anchor=west] at (0,34) {Số ảnh};
+  % Order in each group: small, standard, large.
+  \foreach \x/\n/\shade in
+    {1.50/3/reportgreen,2.22/26/reportblue,2.94/1/reportgray!55,
+     5.28/2/reportgreen,6.00/1/reportblue,6.72/27/reportgray!55} {
+    \fill[\shade] (\x-0.29,0) rectangle (\x+0.29,\n);
+    \node[above] at (\x,\n) {\n};
+  }
+  \node[below] at (2.22,0) {Góc xiên 45°};
+  \node[below] at (6.00,0) {Từ trên 90°};
+  \foreach \x/\shade/\name in {1.15/reportgreen/Nhỏ,3.39/reportblue/Chuẩn,5.88/reportgray!55/Lớn} {
+    \fill[\shade] (\x,-8.8) rectangle (\x+0.26,-6.5);
+    \node[right] at (\x+0.30,-7.65) {\name};
+  }
+\end{tikzpicture}
+\caption{Số ảnh theo góc chụp và nhãn khẩu phần trong benchmark 2.3.0 (60 ảnh).}
+\label{fig:angle-portion}
+\end{figure}
+
+Hình~\ref{fig:benchmark-photos} cho thấy hai ảnh hủ tiếu khô cùng được gán nhãn nhỏ ở hai góc khác nhau. Hai ảnh lấy từ hai nguồn và minh họa cách gán nhãn. Để kiểm tra giả thuyết H3, cần chụp cùng một suất có khẩu phần được xác định độc lập ở cả hai góc.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.47\linewidth}
+  \centering
+  \includegraphics[width=\linewidth,height=42mm,keepaspectratio]{assets/benchmark/hu_tieu_kho_01.jpg}\par
+  \small\textbf{SMP-019 (tập kiểm thử)}\par
+  Góc xiên 45°, nhãn nhỏ.\par
+  \footnotesize\href{https://commons.wikimedia.org/wiki/File:H\%E1\%BB\%A7_ti\%E1\%BA\%BFu_kh\%C3\%B4.jpg}{Christopher},
+  \href{https://creativecommons.org/licenses/by/2.0/}{CC BY 2.0}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+  \centering
+  \includegraphics[width=\linewidth,height=42mm,keepaspectratio]{assets/benchmark/hu_tieu_kho_02.jpg}\par
+  \small\textbf{SMP-020 (tập tinh chỉnh)}\par
+  Góc từ trên 90°, nhãn nhỏ.\par
+  \footnotesize\href{https://commons.wikimedia.org/wiki/File:Hu-Tieu-Kho-2008.jpg}{Kham Tran},
+  \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0}.
+\end{minipage}
+\caption{Hai ảnh hủ tiếu khô trong benchmark. Ảnh dùng bản thu nhỏ từ Wikimedia Commons.}
+\label{fig:benchmark-photos}
+\end{figure}
+
+\subsection{Tham chiếu năng lượng và phần thêm}
+
+Ba nguồn thông tin cần được giữ rõ nghĩa. Nhãn món tham chiếu mô tả lựa chọn nhận dạng mà bộ dữ liệu mong đợi. Nhãn khẩu phần và phần thêm là cấu hình tham chiếu của benchmark. Năng lượng và các chất đa lượng của mẫu được tạo bằng cách dùng cấu hình này trong danh mục. Đối chiếu theo công thức tái tạo đúng các giá trị lưu cho 60 mẫu. Do xây từ cùng dữ liệu, kết quả này kiểm tra tính nhất quán của phép tính và hợp đồng dữ liệu. Nó không cung cấp bằng chứng về sai lệch giữa danh mục và một bữa ăn đã được cân.
+
+Khi có dự đoán hợp lệ, cả Jev-first và VLM-only đều dùng Công thức~\eqref{eq:energy} với cùng phiên bản danh mục. Khác biệt về MAE và MAPE giữa hai tuyến do lựa chọn món, khẩu phần và phần thêm đi vào phép tính. Mẫu thiếu ước lượng làm giảm độ phủ và cần đếm riêng. Hai nhãn nhỏ trên tập tinh chỉnh chỉ cho phép phân tích từng trường hợp. Giao thức hiện tại chưa có giá trị năng lượng đo trực tiếp hoặc số liệu sai số chất đa lượng theo mô hình.
+
+\section{Các lượt chạy và chuẩn bị ảnh}
+
+Lượt kiểm tra nhanh TASK-1.4 dùng 10 ảnh đầu của \code{tune} theo thứ tự tập chia. Phép thử kiểm tra đường gọi VLM, việc phân tích kết quả, điểm nhận dạng món, thời gian và chi phí ước tính. Mẫu 10 ảnh là một tập con của 30 ảnh; các kết quả không phải hai phép lặp độc lập. Lượt TASK-1.5 gửi đủ 30 ảnh tinh chỉnh đến Jev và VLM để thu phản hồi theo cặp. Cấu hình sử dụng \code{jev-latest} và ghi phiên bản được trả về trong từng yêu cầu, vì bí danh có thể trỏ tới phiên bản khác ở lần chạy sau \cite{runs}.
+
+Cả hai lượt gọi mô hình diễn ra với benchmark 2.2.0. Để tính số liệu trong báo cáo này, các phản hồi đã lưu của TASK-1.5 được chấm lại với nhãn khẩu phần và năng lượng của phiên bản 2.3.0, ghép theo mã mẫu. Hai ảnh được đổi nhãn trong \code{tune} là \code{SMP-020} và \code{SMP-029}. Phép chấm lại sử dụng các dự đoán đã lưu và không phát sinh yêu cầu gửi ảnh.
+
+Phép phát lại trên \code{tune} thuộc TASK-1.5. Lượt TASK-4.1 ngày 17/12/2026 gọi trực tiếp bộ điều phối trên 30 ảnh \code{test} của benchmark 2.3.0. Hai tập không trùng mã ảnh. Chạy hai chế độ trên cùng ảnh và luân phiên thứ tự gọi giữa các mẫu. Jev-first dùng ngưỡng món 0,70 và ngưỡng ảnh 0,05; cả hai chế độ dùng thời hạn 20 giây cho mỗi yêu cầu Jev hoặc VLM khi có gọi. Lượt chẩn đoán sáu ảnh dùng một ảnh mỗi ô góc--khẩu phần và thời hạn 2 giây cho Jev, 10 giây cho VLM chính, 12 giây cho VLM dự phòng. Kết quả sáu ảnh được đọc riêng vì các ảnh nằm trong tập 30 ảnh và cấu hình thời hạn khác nhau \cite{testresults}.
+
+Chương trình chuẩn bị cùng dữ liệu ảnh cho hai tuyến. Ảnh JPEG hoặc PNG trong giới hạn của nguyên mẫu được gửi trực tiếp. Ảnh ngoài giới hạn được điều chỉnh kích thước giữ tỷ lệ và mã hóa lại thành JPEG chất lượng 90 theo quy tắc thực nghiệm. Giới hạn là mỗi chiều 280 đến 1.568 pixel và tối đa 2.458.624 pixel. Tệp kết quả ghi thời gian tiền xử lý và cờ đổi kích thước theo mẫu. Độ trễ trong bảng TASK-4.1 đo tại tầng nhận dạng, chưa bao gồm tải ảnh, xử lý HTTP và thao tác xác nhận. Các chỉ số MAPE trong từng cột dùng các ảnh có ước lượng của chế độ đó; phân tích H2 dùng phần giao của hai tập ảnh có ước lượng.
+
+\begin{table}[htbp]
+\centering
+\caption{Giao thức thu kết quả cho hai lượt chạy đã lưu \cite{runs,evalspec}.}
+\label{tab:protocol}
+\begin{tabularx}{\linewidth}{@{}p{34mm}Y Y@{}}
+\toprule
+Lượt chạy & Tập đầu vào & Quan sát chính\\
+\midrule
+TASK-1.4 & 10 ảnh đầu của \code{tune} & Phản hồi VLM hợp lệ, mã món, thời gian, lượng token và nhà cung cấp\\
+TASK-1.5 & 30 ảnh \code{tune} & Jev hỏi lần 1, Jev hỏi lần 2 khi món phù hợp để hỏi, và VLM trên cùng ảnh\\
+TASK-1.5, ảnh phụ & 3 bản làm mờ và 3 bản làm tối từ \code{tune} & Chỉ gọi Jev lần 1 để kiểm tra điểm dùng được\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong TASK-1.5, yêu cầu Jev chạy tuần tự, cấu hình timeout 20 giây và tắt thử lại. Sáu ảnh phụ là phép biến đổi ảnh đã có, do đó chúng có liên hệ với ảnh gốc. Chúng giúp kiểm tra ngưỡng trên hai dạng suy giảm được tạo sẵn. Chúng chưa đại diện cho các ảnh mờ hoặc tối thu ngoài thực tế. Các kiểu nhiều món, ảnh không phải đồ ăn và món ngoài danh mục cần được lấy mẫu riêng.
+
+\section{Mô phỏng chuyển tuyến và chọn ngưỡng}
+
+Với mỗi giá trị \(t\) từ 0,00 đến 0,95, bước 0,05, chương trình đọc cùng các bản ghi và chọn dự đoán theo quy tắc ở Bảng~\ref{tab:replay}. Nếu đường đi có Jev hỏi lần hai rồi mới dùng VLM vì lỗi, phép cộng giữ thời gian của cả ba lượt có liên quan. Chương trình lưu kết quả trung bình chi phí khi mỗi ảnh của cấu hình có tổng chi phí đầy đủ. Việc mô phỏng cho phép so sánh nhiều ngưỡng trên cùng phản hồi mà không gọi lại mô hình.
+
+\begin{table}[htbp]
+\centering
+\caption{Quy tắc phát lại cho một ảnh ở ngưỡng món \(t\).}
+\label{tab:replay}
+\begin{tabularx}{\linewidth}{@{}p{54mm}Y Y@{}}
+\toprule
+Điều kiện & Dự đoán được chấm & Thời gian mô phỏng\\
+\midrule
+Jev lần 1 lỗi, trả \code{other} hoặc điểm \(<t\) & Phản hồi VLM nếu hợp lệ & Jev lần 1 cộng VLM\\
+Jev chọn món đủ điểm và lần 2 thành công & Món Jev, khẩu phần và phần thêm của lần 2 & Jev lần 1 cộng lần 2\\
+Jev chọn món đủ điểm và lần 2 lỗi & Phản hồi VLM nếu hợp lệ & Jev lần 1, lần 2 và VLM\\
+VLM-only & Phản hồi VLM nếu hợp lệ & VLM engine\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngưỡng món được chọn theo độ chính xác cao nhất rồi lấy ngưỡng thấp nhất trong các ngưỡng đồng hạng. Ngưỡng ảnh được khảo sát độc lập. Với xác suất dùng được \(u_i\), một ảnh bị gắn cờ nếu \(u_i<t_{\rm ảnh}\). Quy tắc chọn tối đa hóa tỷ lệ phát hiện ảnh phụ trừ tỷ lệ chụp lại nhầm trên ảnh tinh chỉnh, sau đó lấy ngưỡng thấp nhất nếu đồng hạng. Nhánh chụp lại đứng ngoài phép quét ngưỡng món, tương đương việc tiếp tục với ảnh trong mô phỏng. Kết quả do đó không mô tả tương tác giữa việc chụp lại và kết quả nhận dạng ở ứng dụng.
+
+\section{Chỉ số, mẫu số và độ bất định}
+
+\subsection{Tên món, khẩu phần và phần thêm}
+
+Với \(n=30\) ở lần so sánh, độ chính xác món và khẩu phần dùng số ảnh trên toàn tập làm mẫu số. Một lượt không có dự đoán tính sai ở cả hai chỉ số. Chỉ số khẩu phần so sánh hai nhãn kích cỡ trực tiếp, kể cả khi tên món dự đoán sai. Top-3 Jev đếm dự đoán đầu tiên và hai phương án tiếp theo. Tỷ lệ chuyển tuyến đếm tất cả ảnh đã đưa sang VLM, gồm cả lần VLM lỗi. Sai tin cậy cao được tính bằng số dự đoán Jev sai mà bộ mô phỏng chấp nhận, chia cho 30. Có thể báo thêm tỷ lệ sai trên số dự đoán thực sự giữ tại Jev để trả lời một câu hỏi khác về nhánh được chấp nhận.
+
+Đối với phần thêm, báo cáo dùng precision \(TP/(TP+FP)\) và recall \(TP/(TP+FN)\), cộng các số đếm trên toàn bộ ảnh. \(TP\) là mã nằm trong cả tập dự đoán và tập tham chiếu của một ảnh, \(FP\) là mã chỉ có ở dự đoán, \(FN\) là mã chỉ có ở tham chiếu. Nếu thiếu dự đoán, các mã tham chiếu góp vào \(FN\). Nhiều ảnh có thể có nhiều mã đúng hoặc sai, vì vậy mẫu số ở đây là số mã phần thêm chứ không phải số ảnh. Kết quả phản ánh sự trùng khớp khóa của nguyên mẫu và có thể bị ảnh hưởng bởi món gốc bị nhận sai.
+
+\subsection{Năng lượng, độ phủ, thời gian và chi phí}
+
+Gọi \(I\) là tập ảnh có dự đoán món trong danh mục và có khẩu phần hợp lệ, \(e_i\) là năng lượng theo nhãn tham chiếu và \(\hat e_i\) là năng lượng theo dự đoán. Các chỉ số được tính bằng
+\begin{align}
+ \mathrm{MAE} &= \frac{1}{|I|}\sum_{i\in I}|\hat e_i-e_i|,\\
+ \mathrm{MAPE} &= \frac{100}{|I|}\sum_{i\in I}\frac{|\hat e_i-e_i|}{e_i}.
+\end{align}
+Sai số tuyệt đối có đơn vị kcal, còn MAPE chuẩn hóa theo mức năng lượng của từng mẫu. Khi nhóm theo món khô, món nước hoặc món ăn nhẹ, nhóm dùng loại món tham chiếu. Độ phủ \(|I|/n\) giúp diễn giải phép so sánh. Cấu hình có sai số thấp trên rất ít ảnh có thể ít hữu ích hơn đối với người dùng, vì nhiều ảnh sẽ không có kết quả.
+
+Phân vị thời gian được nội suy tuyến tính trên các lượt có thời gian hợp lệ. Với \(n\) giá trị đã sắp, chỉ số tại mức \(p\) ở vị trí \((n-1)p\) nếu đánh số từ 0. Ở mẫu 30 ảnh, P95 nằm giữa hai quan sát gần đuôi và dễ thay đổi theo những lượt chậm. Chi phí ước tính nhân số token đầu vào, đầu ra với giá cho mỗi triệu token của mô hình. Tệp giá của dự án xác định đơn giá tại cấu hình thực nghiệm. Chi phí hệ thống, thời gian tải và thao tác người dùng nằm ngoài phép tính hiện tại.
+
+\subsection{Cách đọc các ước lượng trên tập nhỏ}
+
+Một ảnh đổi trạng thái đúng hoặc sai làm thay đổi độ chính xác 3,33 điểm phần trăm khi có 30 ảnh. Có thể dùng khoảng Wilson để minh họa độ rộng của một tỷ lệ dưới giả định quan sát Bernoulli độc lập \cite{wilson}. Tập tinh chỉnh được dùng để chọn ngưỡng và có cấu trúc một ảnh cho mỗi lớp. Khoảng tính từ độ chính xác tinh chỉnh vì thế chỉ minh họa ảnh hưởng của kích thước mẫu, không thay thế đánh giá ngoài mẫu. So sánh hai cấu hình trên cùng ảnh cần trình bày số ảnh đúng cả hai, đúng riêng từng tuyến và sai cả hai. Cách đối chiếu theo cặp cho thấy hai cấu hình có cùng tỷ lệ nhưng có thể mắc sai ở các ảnh khác nhau.

@@ -10,6 +10,9 @@ The single source of nutrition truth. Everything that recognizes or calculates f
 Jev's answer options, the VLM prompt's dish list, the nutrition resolver, and the topping list
 on the confirmation screen. Models never produce calorie numbers; this file does.
 
+The shared catalogue helper filters topping IDs to options for the selected dish and removes
+repeated IDs in input order. Recognition and evaluation use the same filter.
+
 ## Structure
 
 ```text
@@ -55,8 +58,8 @@ Each dish:
 2. Add the dish object with all fields above; keep `metadata.total_dishes` and `categories`
    consistent.
 3. `just test` — the data tests must pass.
-4. Jev questions are generated from this file (planned), but the VLM system prompt currently
-   lists the 30 dishes by hand — update `backend/app/core/prompts.py` too until it is generated
+4. Jev questions are generated from this file. Update the hand-written VLM dish list in
+   `backend/app/core/prompts.py` too until it is generated
    (see [vlm-engine](vlm-engine.md#known-gaps)).
 5. If the dish should be benchmarked, add labelled images to `evaluation/dataset/`.
 

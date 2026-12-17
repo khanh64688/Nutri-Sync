@@ -93,3 +93,30 @@ class TestTuneTestSplit:
         assert len(set(dishes)) == 30, f"{set_name}: each dish must appear exactly once"
         angles = [s["view_angle"] for s in samples]
         assert angles.count("45_degree") == 15 and angles.count("90_degree") == 15
+
+
+def test_balanced_subset_copies_first_held_out_record_in_each_cell(
+    ground_truth_data: dict, splits_data: dict,
+):
+    path = DATASET_DIR / "subsets" / "ground_truth_angle_portion_balanced.json"
+    with path.open(encoding="utf-8") as file:
+        subset = json.load(file)
+
+    assert subset["source_benchmark_version"] == ground_truth_data["version"]
+    assert subset["source_split"] == "test"
+    source = {sample["sample_id"]: sample for sample in ground_truth_data["samples"]}
+    first_per_cell = {}
+    for sample_id in splits_data["test"]:
+        sample = source[sample_id]
+        cell = sample["view_angle"], sample["true_portion"]
+        first_per_cell.setdefault(cell, sample)
+
+    expected_cells = [
+        (angle, portion)
+        for angle in ("45_degree", "90_degree")
+        for portion in ("small", "standard", "large")
+    ]
+    records = subset["samples"]
+    assert subset["total_samples"] == len(records) == len(expected_cells)
+    assert subset["total_dishes"] == len({sample["true_dish_id"] for sample in records})
+    assert records == [first_per_cell[cell] for cell in expected_cells]

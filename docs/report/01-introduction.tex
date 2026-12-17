@@ -1,0 +1,74 @@
+\chapter{Giới thiệu}
+\label{ch:intro}
+
+\section{Bối cảnh và động cơ}
+
+Để ghi lại một bữa ăn, người dùng thường phải tìm món theo tên, chọn định lượng và bổ sung phần ăn kèm. Một bức ảnh có thể cung cấp tên món gợi ý và giảm số trường nhập tay. Tuy nhiên, nhiều đặc điểm quan trọng đối với năng lượng, chẳng hạn lượng dầu, tỷ lệ phần ăn được, độ sâu của bát hoặc lượng nước dùng đã uống, khó quan sát từ một góc chụp. Trong các món như phở và bún, phần nguyên liệu dưới mặt nước có thể bị che. Hai suất có hình thức gần giống nhau vẫn có thể khác về khối lượng, nguyên liệu và cách nấu.
+
+NutriSync tập trung vào nhóm món Việt Nam có tên và biến thể gần nhau. Ví dụ, cơm tấm sườn nướng và cơm tấm sườn bì chả có thể cùng xuất hiện với cơm, sườn và rau ăn kèm. Chọn sai biến thể gây sai lệch năng lượng ngay cả khi kích thước khẩu phần được dự đoán đúng. Ngược lại, định danh đúng món vẫn có thể dẫn đến sai lệch nếu phần thêm hoặc khẩu phần bị nhận nhầm. Thiết kế vì thế cần lưu được các quyết định riêng để người dùng có thể chỉnh từng phần và để phân tích lỗi truy được về đầu vào tương ứng.
+
+Một VLM có thể đưa ra tên món linh hoạt, kể cả khi danh mục thiếu món. Chi phí của việc gọi VLM cho mọi ảnh và độ trễ ở các yêu cầu chậm là hai ràng buộc của dự án. Cách tiếp cận được nghiên cứu là dùng Jev để xử lý trước các lựa chọn hữu hạn, sau đó chuyển trường hợp chưa đủ chắc chắn cho VLM. Dữ liệu năng lượng và chất đa lượng nằm trong một danh mục riêng. Thiết kế này cho phép đánh giá quyết định chuyển tuyến bằng cùng một quy tắc tính ở cả hai cấu hình \cite{adrjev,projectprd}.
+
+\section{Bài toán và phạm vi}
+
+Gọi \(x\) là ảnh đầu vào, \(D\) là tập mã món được hỗ trợ và \(T_d\) là tập mã phần thêm hợp lệ của món \(d\). Với một ảnh dùng được và món có trong danh mục, biểu diễn cần suy ra là
+\[
+  (\hat d,\hat s,\hat T),\qquad
+  \hat d\in D,\quad
+  \hat s\in\{\mathrm{small},\mathrm{standard},\mathrm{large}\},\quad
+  \hat T\subseteq T_{\hat d}.
+\]
+Ký hiệu có dấu mũ là kết quả mô hình đưa ra trước xác nhận. Khi người dùng sửa một trường, phép tính dùng giá trị sau khi sửa. Nếu mô hình trả về tên của một món ngoài danh mục, trạng thái hiển thị dự kiến là \emph{chưa hỗ trợ tính calo}. Một ảnh mờ, tối hoặc có vấn đề về bố cục có thể dẫn đến yêu cầu chụp lại. Hai trạng thái này khác nhau về hướng xử lý: chụp lại thay đổi ảnh, trong khi món ngoài danh mục cần thêm dữ liệu tham chiếu.
+
+Phạm vi trước mắt là nhận dạng một món chính trong ảnh. Khẩu phần là một trong ba mức quy ước. Đầu ra dinh dưỡng gồm năng lượng danh định, một dải theo biên của danh mục và số gam protein, carbohydrate, chất béo. Đặc tả cũng dành trường cho chất xơ. Đề tài chưa đo khẩu phần theo số gam từ ảnh, chưa tách đồng thời nhiều món trên bàn và chưa khảo sát người dùng. Những giới hạn này chi phối cả mức độ chi tiết của giao diện lẫn cách đọc bảng kết quả.
+
+\section{Câu hỏi nghiên cứu}
+
+\begin{enumerate}
+  \item Trên tập tinh chỉnh, Jev nhận ra đúng tên món bao nhiêu lần ở top-1 và top-3? Mô phỏng chuyển sang VLM thay đổi số ảnh đúng, số ảnh chuyển tuyến và độ trễ như thế nào khi thay đổi ngưỡng món?
+  \item Trên cùng 30 ảnh, các dự đoán của Jev-first và VLM-only khác nhau ra sao về khẩu phần, phần thêm, tỷ lệ có ước lượng và sai số năng lượng so với nhãn tham chiếu từ danh mục?
+  \item Kết quả nào có thể dùng để đặt cấu hình khởi tạo? Các mục tiêu về thời gian, chi phí và độ chính xác nào cần được xác nhận bằng lần chạy độc lập hoặc dữ liệu mới?
+\end{enumerate}
+
+Câu hỏi thứ nhất tập trung vào độ đánh đổi giữa giải quyết nhanh bằng Jev và lợi ích có thể có khi hỏi thêm VLM. Câu hỏi thứ hai giữ cố định danh mục để sự khác biệt phản ánh đầu vào của phép tính. Câu hỏi thứ ba phân biệt kết quả đo ở giai đoạn tinh chỉnh với bằng chứng cần có trước khi tuyên bố đạt chỉ tiêu. Việc nêu cả ba câu hỏi giúp bảng kết quả trả lời trực tiếp một quyết định kỹ thuật hoặc một giới hạn nghiên cứu.
+
+\section{Giả thuyết nghiên cứu}
+
+Các giả thuyết dưới đây được xác định sau khi xem kết quả tinh chỉnh. Để kiểm chứng hai giả thuyết đầu, cần cố định cấu hình trước khi chạy trên tập \code{test}.
+
+\begin{enumerate}
+  \item \textbf{H1. Nhận dạng và chuyển tuyến.} Với ngưỡng món 0,70 và ngưỡng ảnh 0,05, Jev-first gọi VLM trên ít ảnh hơn và có số ảnh đúng món ít nhất bằng VLM-only. Hai chế độ được so sánh trên cùng danh sách ảnh.
+  \item \textbf{H2. Sai số theo tham chiếu danh mục.} Jev-first có MAPE năng lượng thấp hơn VLM-only trên các ảnh mà cả hai chế độ đều có ước lượng. Độ phủ và kết quả riêng của món khô, món nước được báo kèm để cho thấy mẫu nào đóng góp vào sai số.
+  \item \textbf{H3. Ảnh hưởng của góc chụp.} Khi chụp cùng một suất ăn đã được xác định khẩu phần ở hai góc \(45^\circ\) và \(90^\circ\), tỷ lệ dự đoán đúng khẩu phần có thể khác nhau giữa hai góc. Một bộ ảnh ghép cặp mới sẽ cho phép kiểm tra chênh lệch trên cùng suất ăn.
+\end{enumerate}
+
+\section{Yêu cầu và tiêu chí đánh giá}
+
+Bảng~\ref{tab:goals} tổng hợp các mốc được sử dụng khi đọc số liệu. Chỉ tiêu hiệu năng áp dụng cho hệ thống đầu cuối, trong khi dữ liệu giai đoạn này chủ yếu đo thời gian gọi mô hình. Chỉ tiêu MAPE trong PRD được theo dõi theo nhóm món. Benchmark hiện tại cung cấp sai số trên tham chiếu danh mục với điều kiện có dự đoán hợp lệ. Đánh giá theo chỉ tiêu vì thế cần ghi kèm mẫu số và mô tả nguồn tham chiếu.
+
+\begin{table}[htbp]
+\centering
+\caption{Mục tiêu trong yêu cầu dự án \cite{projectprd,evalspec}.}
+\label{tab:goals}
+\begin{tabularx}{\linewidth}{@{}p{42mm}Y Y@{}}
+\toprule
+Chỉ tiêu & Mốc mục tiêu & Điều kiện đánh giá\\
+\midrule
+Nhận dạng món top-1 & Ít nhất 80\% & Trên tập giữ riêng, tính cả lượt không nhận được dự đoán\\
+Độ trễ & P50 $\leq 2{,}5$ s, P95 $\leq 4{,}5$ s & Đo đầu cuối và ghi thời gian của từng công đoạn\\
+Chi phí mô hình & Trung bình $\leq 0{,}0008$ USD/lượt & Ghi lượng sử dụng và giá của từng lượt gọi\\
+Lỗi phân tích JSON & Dưới 1\% & Tách nguyên nhân phân tích khỏi lỗi mạng và hết thời gian\\
+MAPE năng lượng & Món khô $\leq 15\%$, món nước $\leq 25\%$ & Báo cáo độ phủ, mẫu số và loại tham chiếu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Đóng góp của dự án}
+
+\begin{enumerate}
+  \item \textbf{Tích hợp mô hình có sẵn.} Dự án dùng API của Jev, GPT-6 Luna và Qwen3.8 Flash cho bài toán nhận dạng món Việt. Trọng tâm của phần tích hợp là cách đặt câu hỏi, kiểm tra đầu ra và xử lý lỗi khi gọi dịch vụ. Các mô hình được sử dụng qua API với cấu hình có sẵn.
+  \item \textbf{Phát triển hệ thống.} Dự án xây dựng danh mục dinh dưỡng 30 món, dịch vụ Jev sinh lựa chọn từ danh mục và lớp gọi VLM có nhà cung cấp dự phòng. Backend FastAPI đã nối bộ điều phối với tiền xử lý ảnh, bộ tính dinh dưỡng và cơ sở dữ liệu. Người dùng có thể sửa khẩu phần qua API xác nhận để tính lại và lưu bữa ăn. Giao diện xác nhận trên điện thoại thuộc giai đoạn tiếp theo.
+  \item \textbf{Phương pháp nghiên cứu.} Dự án xây dựng benchmark 60 ảnh với hai tập cố định, lưu phản hồi theo từng ảnh và phát lại các quyết định ở nhiều ngưỡng. Hai tuyến được so sánh trên cùng ảnh và cùng công thức tính dinh dưỡng. Khi rà soát nhãn khẩu phần, dự án đo thêm mức độ khớp nhãn của một quy tắc chỉ dùng góc chụp để nhận diện sai lệch trong phép đánh giá.
+\end{enumerate}
+
+Chương~\ref{ch:background} đặt đề tài trong bối cảnh nhận dạng món và đánh giá dinh dưỡng qua ảnh. Chương~\ref{ch:design} trình bày các bước xử lý và quy tắc tính. Chương~\ref{ch:method} mô tả benchmark và giao thức đánh giá. Chương~\ref{ch:results} công bố kết quả, còn Chương~\ref{ch:discussion} phân tích từng nhóm hạn chế và phép thử tiếp theo. Các phụ lục cung cấp bảng ngưỡng, vết dự đoán và bản đồ hiện vật để kiểm tra lại những số liệu chính.

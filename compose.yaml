@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://nutrisync@db:5432/nutrisync
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-nutrisync-dev}
+      UPLOAD_DIR: /var/lib/nutrisync/uploads
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - uploads:/var/lib/nutrisync/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: nutrisync
+      POSTGRES_USER: nutrisync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nutrisync-dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nutrisync", "-d", "nutrisync"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:
+  uploads:

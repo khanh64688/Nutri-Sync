@@ -18,11 +18,11 @@ Rules:
 | [data-contract](data-contract.md) | Pydantic models `schemas.py` | Partially implemented | TASK-1.1 (+1.6, 1.7) |
 | [configuration](configuration.md) | Settings `config.py` / `.env` | Partially implemented | TASK-1.3, 1.5 (+1.6) |
 | [vlm-engine](vlm-engine.md) | VLM providers, engine, prompts | Implemented | TASK-1.2, 1.3 |
-| [jev-service](jev-service.md) | Jev typed decisions | Planned | TASK-1.6 |
-| [scan-pipeline](scan-pipeline.md) | Jev → VLM orchestration | Planned | TASK-1.7 |
-| [nutrition-resolver](nutrition-resolver.md) | Deterministic calorie/macro calculation | Planned | TASK-2.2 |
-| [image-service](image-service.md) | Server-side image normalisation | Planned | TASK-2.1 |
-| [api](api.md) | FastAPI endpoints | Planned | TASK-2.3 |
-| [persistence](persistence.md) | Database tables | Planned | TASK-2.4 |
+| [jev-service](jev-service.md) | Jev typed decisions | Implemented | TASK-1.6 |
+| [scan-pipeline](scan-pipeline.md) | Jev → VLM orchestration | Implemented | TASK-1.7 |
+| [nutrition-resolver](nutrition-resolver.md) | Deterministic calorie/macro calculation | Implemented | TASK-2.2 |
+| [image-service](image-service.md) | Server-side image normalisation | Implemented | TASK-2.1 |
+| [api](api.md) | FastAPI endpoints | Scan, reject, confirm implemented | TASK-2.3 |
+| [persistence](persistence.md) | Database tables | Implemented | TASK-2.4 |
 | [frontend](frontend.md) | Mobile web app | Planned | TASK-3.1–3.4 |
-| [evaluation](evaluation.md) | Benchmark dataset, scripts, metrics | Partially implemented (1.4/1.5 scripts ready, not run) | TASK-0.2, 1.4, 1.5, 4.1–4.3 |
+| [evaluation](evaluation.md) | Benchmark dataset, scripts, metrics | Partially implemented (tuning results saved, held-out runner ready) | TASK-0.2, 1.4, 1.5, 4.1–4.3 |

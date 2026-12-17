@@ -1,0 +1,21 @@
+\frontchapter{Tóm tắt}
+
+NutriSync nghiên cứu cách ước lượng năng lượng và các chất dinh dưỡng đa lượng của món ăn Việt Nam từ ảnh chụp điện thoại. Hệ thống dùng Jev để kiểm tra ảnh và nhận dạng trong danh mục 30 món, rồi chuyển sang mô hình thị giác--ngôn ngữ (VLM) khi điểm nhận dạng thấp hoặc gặp lỗi. Backend FastAPI đã triển khai chuẩn hóa ảnh, tính dinh dưỡng từ danh mục, quét lại theo phiên và lưu bữa ăn. Docker Compose chạy backend và PostgreSQL ở hai dịch vụ riêng.
+
+Bộ ảnh phiên bản 2.3.0 gồm 60 ảnh, chia thành hai tập có đủ 30 món. Trên 30 ảnh tinh chỉnh, Jev đạt 20/30 ở top-1 và 26/30 ở top-3. Trong lượt đánh giá trực tiếp trên 30 ảnh giữ riêng, Jev-first và VLM-only đều đạt 23/30 tên món đúng. Jev-first chuyển 11/30 ảnh sang VLM và có P50 nhận dạng 1,36 giây, so với 11,62 giây ở VLM-only. P95 của hai tuyến lần lượt là 14,93 và 24,44 giây, đều vượt mục tiêu đầu cuối 4,5 giây. Hai tuyến đều sai cả ba mẫu khẩu phần nhỏ trên tập giữ riêng.
+
+Trên 26 ảnh mà cả hai tuyến đều có ước lượng, MAPE năng lượng là 18,78\% ở Jev-first và 18,91\% ở VLM-only. Các giá trị tham chiếu lấy từ danh mục và nhãn của benchmark. Để đánh giá năng lượng thực, cần cân khẩu phần và ghi nhận thành phần độc lập. Bộ kiểm thử backend có 197 ca đạt; độ phủ kết hợp dòng mã và nhánh là 91,52\% trong phạm vi đo.
+
+\medskip
+\noindent\textbf{Từ khóa} \quad nhận dạng món ăn Việt Nam, mô hình thị giác–ngôn ngữ, ước lượng dinh dưỡng, xác nhận của người dùng.
+
+\frontchapter{Abstract}
+
+NutriSync estimates energy and macronutrients for Vietnamese dishes from a phone photo. It checks image usability with Jev, recognizes dishes from a 30-dish catalogue, and routes low-confidence decisions and failures to a vision-language model (VLM). The FastAPI backend normalizes uploads, calculates nutrition from the catalogue, supports rescanning, and stores confirmed meals. Docker Compose runs the backend and PostgreSQL as separate services.
+
+Benchmark version 2.3.0 contains 60 photos, one per dish in each split. On the 30 tuning photos, Jev achieved top-1 accuracy of 20/30 and top-3 accuracy of 26/30. On the separate 30-photo held-out run, both Jev-first and VLM-only achieved 23/30 top-1 accuracy. Jev-first routed 11/30 scans to the VLM. Median recognition latency was 1.36 seconds for Jev-first and 11.62 seconds for VLM-only; P95 was 14.93 and 24.44 seconds, respectively. Both exceeded the 4.5-second end-to-end target and missed all three small-portion labels.
+
+On the 26 held-out photos with estimates from both methods, energy MAPE was 18.78\% for Jev-first and 18.91\% for VLM-only. These errors are relative to catalogue-derived labels. Validation against actual meals requires independently measured portions and composition. All 197 offline tests passed, with 91.52\% combined line and branch coverage across the measured backend modules.
+
+\medskip
+\noindent\textbf{Keywords} \quad Vietnamese food recognition, vision-language models, nutrition estimation, user confirmation.

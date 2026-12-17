@@ -4,17 +4,19 @@ import argparse
 import asyncio
 
 from backend.app.core.config import settings
-from evaluation.scripts import common, jev_questions
+from backend.app.data.catalogue import load_catalogue
+from backend.app.services import jev_service
+from evaluation.scripts import common
 
 TIMEOUT_SECONDS = 20.0
 
 
 async def _check(image: bytes, catalogue: dict) -> tuple[dict, float, str]:
-    questions = jev_questions.build_photo_and_dish_questions(catalogue)
-    client = jev_questions.JevClient(settings.TYPESAFE_API_KEY, settings.JEV_MODEL, TIMEOUT_SECONDS)
+    questions = jev_service.build_photo_and_dish_questions(catalogue)
+    client = jev_service.JevClient(settings.TYPESAFE_API_KEY, settings.JEV_MODEL, TIMEOUT_SECONDS)
     try:
         response, latency_ms = await client.ask(image, questions)
-        result = jev_questions.parse_photo_and_dish(response, catalogue)
+        result = jev_service.parse_photo_and_dish(response, catalogue)
         return result, latency_ms, getattr(response, "model", None) or settings.JEV_MODEL
     finally:
         await client.aclose()
@@ -28,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sample = common.load_split("tune")[0]
     photo = common.prepare_image(common.sample_image_bytes(sample))
-    catalogue = common.load_catalogue()
+    catalogue = load_catalogue()
     estimate = common.estimate_cost(f"typesafe:{settings.JEV_MODEL}", "jev_call1", 1, common.load_prices())
     print(f"Jev {settings.JEV_MODEL} | {sample['sample_id']} | 1 request | estimated {common.fmt_usd(estimate)}")
     if args.dry_run:

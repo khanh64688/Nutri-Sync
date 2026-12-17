@@ -1,7 +1,7 @@
 """Shared helpers for the evaluation scripts (ADR 0008).
 
 Dataset and split loading, catalogue lookups, image preparation within Jev's limits, the
-resolver's calorie formula (until TASK-2.2), metrics, cost, and the billed-call confirmation.
+nutrition resolver, metrics, cost, and the billed-call confirmation.
 No function here calls a paid API.
 """
 
@@ -19,7 +19,10 @@ from typing import Any, Iterable, Optional
 
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
-from backend.app.core.config import ROOT_DIR, settings
+from backend.app.core.config import ROOT_DIR
+from backend.app.data.catalogue import valid_toppings as valid_toppings
+from backend.app.models.schemas import NutritionSelection
+from backend.app.services.nutrition_service import resolve_nutrition
 
 DATASET_DIR = ROOT_DIR / "evaluation" / "dataset"
 IMAGES_DIR = DATASET_DIR / "images"
@@ -72,37 +75,17 @@ def load_split(name: str) -> list[dict]:
     return [samples[sid] for sid in splits[name]]
 
 
-def load_catalogue(path: Optional[Path] = None) -> dict[str, dict]:
-    """Catalogue dishes keyed by dish_id (nutrition_ref.json)."""
-    data = _read_json(path or settings.NUTRITION_REF_PATH)
-    return {d["dish_id"]: d for d in data["dishes"]}
-
-
 def sample_image_bytes(sample: dict) -> bytes:
     return (IMAGES_DIR / sample["image_name"]).read_bytes()
 
 
-def valid_toppings(dish_id: Optional[str], topping_ids: Iterable[str], catalogue: dict) -> list[str]:
-    """Keep only topping_ids that belong to the dish (order kept, duplicates removed)."""
-    if not dish_id or dish_id not in catalogue:
-        return []
-    allowed = {t["topping_id"] for t in catalogue[dish_id]["toppings"]}
-    out: list[str] = []
-    for t in topping_ids:
-        if t in allowed and t not in out:
-            out.append(t)
-    return out
-
-
 def nominal_calories(dish: dict, portion: str, topping_ids: Iterable[str]) -> int:
-    """Resolver formula (docs/specs/nutrition-resolver.md): base x coef + toppings (not scaled).
-
-    Temporary copy for evaluation until TASK-2.2 provides nutrition_service.py.
-    """
-    coef = dish["portion_coefficients"][portion]
-    extra = {t["topping_id"]: t["additional_calories"] for t in dish["toppings"]}
-    total = dish["base_portion"]["calories"] * coef + sum(extra[t] for t in topping_ids if t in extra)
-    return int(math.floor(total + 0.5))
+    """Score a catalogue prediction using the backend resolver's nominal calories."""
+    dish_id = dish["dish_id"]
+    selection = NutritionSelection(dish_id=dish_id, portion=portion, topping_ids=list(topping_ids))
+    result = resolve_nutrition(selection, catalogue={dish_id: dish})
+    assert result.nutrition_estimation is not None
+    return result.nutrition_estimation.calories.nominal_kcal
 
 
 # ==============================================================================

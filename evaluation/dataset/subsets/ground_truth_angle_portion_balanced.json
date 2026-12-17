@@ -1,0 +1,176 @@
+{
+  "benchmark_name": "NutriSync Angle- and Portion-Balanced Held-Out Subset",
+  "source_benchmark_version": "2.3.0",
+  "source_ground_truth": "evaluation/dataset/ground_truth.json",
+  "source_splits": "evaluation/dataset/splits.json",
+  "source_split": "test",
+  "selection_rule": "First sample in test split order for each camera-angle and portion cell.",
+  "total_samples": 6,
+  "total_dishes": 6,
+  "samples": [
+    {
+      "sample_id": "SMP-019",
+      "image_name": "hu_tieu_kho_01.jpg",
+      "image_path": "evaluation/dataset/images/hu_tieu_kho_01.jpg",
+      "true_dish_id": "hu_tieu_kho",
+      "true_dish_name": "Hủ tiếu khô thập cẩm",
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
+      "true_toppings": [],
+      "true_calories": 464,
+      "true_macronutrients": {
+        "protein_g": 20.8,
+        "carbs_g": 60.8,
+        "fat_g": 14.4
+      },
+      "provenance": {
+        "visual_dataset": "Wikimedia Commons",
+        "source_title": "Hủ tiếu khô.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_kh%C3%B4.jpg",
+        "creator": "Christopher",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "image_changes": "Wikimedia Commons resized preview retained without further editing.",
+        "label_evidence": "The source identifies hủ tiếu khô and describes seafood and meat mixed with vegetables. The noodle bowl is served dry.",
+        "replaces_original_image_path": "validation/Hu tieu/1.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
+      }
+    },
+    {
+      "sample_id": "SMP-003",
+      "image_name": "com_tam_suon_bi_cha_01.jpg",
+      "image_path": "evaluation/dataset/images/com_tam_suon_bi_cha_01.jpg",
+      "true_dish_id": "com_tam_suon_bi_cha",
+      "true_dish_name": "Cơm tấm sườn bì chả",
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "true_portion": "standard",
+      "portion_multiplier": 1.0,
+      "true_toppings": [
+        "them_trung_op_la"
+      ],
+      "true_calories": 870,
+      "true_macronutrients": {
+        "protein_g": 44.5,
+        "carbs_g": 86.5,
+        "fat_g": 35.0
+      },
+      "provenance": {
+        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
+        "original_image_path": "validation/Com tam/138.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
+        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+      }
+    },
+    {
+      "sample_id": "SMP-018",
+      "image_name": "mi_xao_bo_02.jpg",
+      "image_path": "evaluation/dataset/images/mi_xao_bo_02.jpg",
+      "true_dish_id": "mi_xao_bo",
+      "true_dish_name": "Mì xào bò rau cải",
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "true_portion": "large",
+      "portion_multiplier": 1.3,
+      "true_toppings": [],
+      "true_calories": 793,
+      "true_macronutrients": {
+        "protein_g": 35.1,
+        "carbs_g": 97.5,
+        "fat_g": 27.3
+      },
+      "provenance": {
+        "visual_dataset": "User-provided benchmark photo",
+        "source_title": "Mì xào bò rau cải",
+        "source_permission": "Supplied by the user for this benchmark replacement.",
+        "image_changes": "Original attachment bytes retained.",
+        "label_evidence": "The user identifies mì xào bò. The oblique photo shows yellow noodles, sliced beef and leafy greens on a plate.",
+        "replaces_original_image_path": "validation/Mi quang/129.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế"
+      }
+    },
+    {
+      "sample_id": "SMP-030",
+      "image_name": "xoi_xeo_02.jpg",
+      "image_path": "evaluation/dataset/images/xoi_xeo_02.jpg",
+      "true_dish_id": "xoi_xeo",
+      "true_dish_name": "Xôi xéo đậu xanh hành phi",
+      "dish_type": "dry_dish",
+      "view_angle": "90_degree",
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
+      "true_toppings": [
+        "them_cha_lua",
+        "them_thit_kho"
+      ],
+      "true_calories": 626,
+      "true_macronutrients": {
+        "protein_g": 29.8,
+        "carbs_g": 64.4,
+        "fat_g": 27.0
+      },
+      "provenance": {
+        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
+        "original_image_path": "validation/Xoi xeo/100.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
+        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+      }
+    },
+    {
+      "sample_id": "SMP-039",
+      "image_name": "bun_rieu_cua_01.jpg",
+      "image_path": "evaluation/dataset/images/bun_rieu_cua_01.jpg",
+      "true_dish_id": "bun_rieu_cua",
+      "true_dish_name": "Bún riêu cua giò đậu chả",
+      "dish_type": "soup_dish",
+      "view_angle": "90_degree",
+      "true_portion": "standard",
+      "portion_multiplier": 1.0,
+      "true_toppings": [
+        "them_dau_ran"
+      ],
+      "true_calories": 600,
+      "true_macronutrients": {
+        "protein_g": 31.5,
+        "carbs_g": 65.5,
+        "fat_g": 23.0
+      },
+      "provenance": {
+        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
+        "original_image_path": "validation/Bun rieu/1.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
+        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables.",
+        "view_angle_review": "Overhead view confirmed during the benchmark label audit."
+      }
+    },
+    {
+      "sample_id": "SMP-002",
+      "image_name": "com_tam_suon_02.jpg",
+      "image_path": "evaluation/dataset/images/com_tam_suon_02.jpg",
+      "true_dish_id": "com_tam_suon",
+      "true_dish_name": "Cơm tấm sườn nướng",
+      "dish_type": "dry_dish",
+      "view_angle": "90_degree",
+      "true_portion": "large",
+      "portion_multiplier": 1.3,
+      "true_toppings": [
+        "them_trung_op_la",
+        "them_cha_trung"
+      ],
+      "true_calories": 1006,
+      "true_macronutrients": {
+        "protein_g": 49.9,
+        "carbs_g": 112.7,
+        "fat_g": 38.4
+      },
+      "provenance": {
+        "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
+        "original_image_path": "validation/Com tam/124.jpg",
+        "nutrition_standard": "Bảng Thành phần Thực phẩm Việt Nam (FCT) - Viện Dinh Dưỡng Quốc Gia, Bộ Y Tế",
+        "scientific_validity": "Rigorous Ground Truth: Visuals from peer-reviewed IEEE dataset, Nutrition from Ministry of Health FCT tables."
+      }
+    }
+  ]
+}

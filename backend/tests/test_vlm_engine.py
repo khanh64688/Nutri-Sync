@@ -286,14 +286,16 @@ class TestProviderSelection:
         monkeypatch.setattr("dotenv.load_dotenv", lambda *_: False)
 
         resolved = run_path(config.__file__)["settings"]
+        primary_timeout = float(template["VLM_PRIMARY_TIMEOUT_SECONDS"]) if use_template else 20.0
+        fallback_timeout = float(template["VLM_FALLBACK_TIMEOUT_SECONDS"]) if use_template else 20.0
 
         assert resolved.VLM_PRIMARY_PROVIDER == "openai"
         assert resolved.VLM_PRIMARY_MODEL == "gpt-6-luna"
-        assert resolved.VLM_PRIMARY_TIMEOUT_SECONDS == 10.0
+        assert resolved.VLM_PRIMARY_TIMEOUT_SECONDS == primary_timeout
         assert resolved.VLM_FALLBACK_ENABLED is True
         assert resolved.VLM_FALLBACK_PROVIDER == "qwen"
         assert resolved.VLM_FALLBACK_MODEL == "qwen3.8-flash"
-        assert resolved.VLM_FALLBACK_TIMEOUT_SECONDS == 12.0
+        assert resolved.VLM_FALLBACK_TIMEOUT_SECONDS == fallback_timeout
         assert resolved.OPENAI_REASONING_EFFORT == ""
 
     def test_luna_primary_gemini_fallback(self):

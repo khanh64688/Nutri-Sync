@@ -52,7 +52,28 @@ Anything deliberately left out.
 | [0008](0008-evaluation-scripts-vlm-check-and-jev-validation.md) | Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5) | Done |
 | [0009](0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary VLM with OpenAI fallback | Done |
 | [0010](0010-single-request-jev-check.md) | Single-request Jev check | Done |
+| [0011](0011-configure-engineering-skills.md) | Configure Matt Pocock’s engineering skills | In progress |
 | [0012](0012-luna-primary-qwen-fallback.md) | Use GPT-6 Luna as primary VLM with Qwen fallback | Done |
 | [0013](0013-correct-benchmark-dish-labels.md) | Correct dish-label mismatches in the benchmark | Done |
 | [0014](0014-save-jev-threshold-defaults.md) | Save the benchmark-tuned Jev thresholds | Done |
 | [0015](0015-record-phase-one-evaluation-results.md) | Record the Phase 1 tuning results | Done |
+| [0016](0016-draft-nutrisync-course-report.md) | Draft the NutriSync course report in LaTeX | Done |
+| [0017](0017-escape-report-cover-class-code.md) | Escape the report cover class code | Done |
+| [0018](0018-implement-jev-service.md) | Implement the Jev recognition service | Done |
+| [0019](0019-relabel-small-benchmark-portions.md) | Relabel five benchmark portions as small | Done |
+| [0020](0020-visualize-benchmark-and-prediction-errors.md) | Visualize benchmark data and prediction errors | Done |
+| [0021](0021-implement-scan-pipeline.md) | Implement scan orchestration | Done |
+| [0022](0022-add-held-out-benchmark-runner.md) | Add the held-out benchmark runner | Done |
+| [0023](0023-balance-portion-evaluation-by-angle.md) | Balance portion evaluation by camera angle | Done |
+| [0024](0024-materialize-balanced-portion-subset.md) | Materialize a balanced portion subset | Done |
+| [0025](0025-run-the-balanced-benchmark-subset.md) | Run the balanced benchmark subset on demand | Done |
+| [0026](0026-report-implemented-scan-pipeline.md) | Report the implemented scan pipeline | Done |
+| [0027](0027-override-benchmark-vlm-timeouts.md) | Override VLM timeouts for a benchmark run | Done |
+| [0028](0028-set-scan-model-timeouts-to-20-seconds.md) | Set scan model timeouts to 20 seconds | Done |
+| [0029](0029-implement-deterministic-nutrition-resolver.md) | Implement the deterministic nutrition resolver | Done |
+| [0030](0030-normalize-uploads-to-jev-jpeg.md) | Normalize uploads to Jev-compatible JPEG | Done |
+| [0031](0031-implement-meal-scan-api.md) | Implement the meal scan API | Done |
+| [0032](0032-manage-local-backend-with-just.md) | Manage the local backend with just | Done |
+| [0033](0033-persist-meals-and-run-postgres-in-compose.md) | Persist meals and run PostgreSQL in Compose | Done |
+| [0034](0034-gate-offline-backend-coverage.md) | Gate offline backend coverage | Done |
+| [0035](0035-update-course-report-with-backend-and-held-out-results.md) | Update the course report with backend and held-out results | Done |

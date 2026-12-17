@@ -1,8 +1,8 @@
 # Spec: Configuration
 
-- **Status:** Partially implemented. Server, Luna-first VLM settings ([ADR 0012](../adr/0012-luna-primary-qwen-fallback.md)),
-  paths, Jev credentials, model, and score thresholds ([ADR 0014](../adr/0014-save-jev-threshold-defaults.md)) are available.
-  Jev enablement, timeouts, and database settings are planned.
+- **Status:** Partially implemented. Server, VLM, paths, and Jev settings are available.
+  Jev and both VLM slots default to 20 seconds per request.
+  Database and scan session settings are planned.
 - **Location:** `backend/app/core/config.py` (single `settings` object), values from `.env`
   (template `.env.example`)
 
@@ -31,21 +31,22 @@
 | `GEMINI_API_KEY` | — | ✅ | Secret, shared by any slot using Gemini |
 | `VLM_PRIMARY_PROVIDER` | `openai` | ✅ | `qwen` \| `openai` \| `gemini` |
 | `VLM_PRIMARY_MODEL` | `gpt-6-luna` | ✅ | Model for the primary slot |
-| `VLM_PRIMARY_TIMEOUT_SECONDS` | `10` | ✅ | Limit for the primary call only |
+| `VLM_PRIMARY_TIMEOUT_SECONDS` | `20` | ✅ | Limit for the primary call only |
 | `VLM_FALLBACK_ENABLED` | `true` | ✅ | Use the fallback slot on primary failure |
 | `VLM_FALLBACK_PROVIDER` | `qwen` | ✅ | `qwen` \| `openai` \| `gemini` |
 | `VLM_FALLBACK_MODEL` | `qwen3.8-flash` | ✅ | Model for the fallback slot |
-| `VLM_FALLBACK_TIMEOUT_SECONDS` | `12` | ✅ | Timer starts when the fallback call starts |
+| `VLM_FALLBACK_TIMEOUT_SECONDS` | `20` | ✅ | Timer starts when the fallback call starts |
 | `NUTRITION_REF_PATH` | `backend/app/data/nutrition_ref.json` | ✅ | Catalogue location |
 | `UPLOAD_DIR` | `backend/app/uploads` | ✅ | Stored images (git-ignored) |
-| `DATABASE_URL` | `sqlite:///./backend/app/data/nutrisync.db` | ⬜ in `.env.example` only | Read by the persistence layer (TASK-2.4) |
+| `DATABASE_URL` | `sqlite:///./backend/app/data/nutrisync.db` | ✅ | SQLite or PostgreSQL URL used by the async persistence layer |
+| `DATABASE_PASSWORD` | empty | ✅ | Optional password for a PostgreSQL URL without a password. Compose supplies it from `POSTGRES_PASSWORD`. |
 | `TYPESAFE_API_KEY` | — | ✅ | Secret for Jev (TASK-1.5/1.6) |
-| `JEV_ENABLED` | `true` | ⬜ | `false` = VLM-only pipeline (also used by the benchmark) |
+| `JEV_ENABLED` | `true` | ✅ setting | TASK-1.7 uses `false` for VLM-only routing |
 | `JEV_MODEL` | `jev-latest` | ✅ | Jev model alias: `jev-latest` (stable) or `jev-preview`. TypeSafe offers no pinned version, so the version that answered is recorded from each response (ADR 0008). The TASK-1.5 script checks the name against the account's model list before any paid call |
-| `JEV_TIMEOUT_SECONDS` | TBD (TASK-1.5) | ⬜ | Limit per Jev call |
-| `JEV_DISH_MIN_SCORE` | `0.70` | ✅ | Planned scan pipeline hands off to the VLM below this score |
-| `JEV_IMAGE_MIN_SCORE` | `0.05` | ✅ | Planned scan pipeline requests a retake below this usability score |
-| `SCAN_SESSION_TTL_MINUTES` | TBD | ⬜ | How long a scan's image is kept for "wrong dish" re-scans |
+| `JEV_TIMEOUT_SECONDS` | `20` | ✅ | Deadline per Jev service call, in seconds |
+| `JEV_DISH_MIN_SCORE` | `0.70` | ✅ | Minimum confidence for a Jev catalogue dish decision |
+| `JEV_IMAGE_MIN_SCORE` | `0.05` | ✅ | Minimum Jev usability probability for a food photo |
+| `SCAN_SESSION_TTL_MINUTES` | `15` | ✅ | Positive whole minutes a scan session is available for re-scan or confirm |
 
 ## Validation
 
@@ -55,4 +56,5 @@
   → `ValueError`.
 - Jev score thresholds outside the inclusive range 0.0–1.0 or with invalid numeric syntax raise
   `ValueError` naming the setting.
-- Planned: require `JEV_MODEL` when `JEV_ENABLED=true`.
+- `JEV_TIMEOUT_SECONDS` must be a finite number greater than zero. `JEV_MODEL` is required
+  when `JEV_ENABLED=true`.

@@ -11,9 +11,21 @@ default:
 setup:
     uv sync
 
+# Start the local backend. Use `just backend 8001` for a different port.
+backend port="8000":
+    uv run python -m backend.dev_server start {{quote(port)}}
+
+# Stop the backend started by `just backend` on the same port.
+backend-stop port="8000":
+    uv run python -m backend.dev_server stop {{quote(port)}}
+
 # Run offline tests (no real API calls). Extra args go to pytest, e.g. `just test -k fallback`
 test *args:
     uv run pytest {{args}}
+
+# Measure offline backend coverage and enforce the 80% minimum.
+test-coverage:
+    uv run pytest --cov --cov-report=term-missing --cov-fail-under=80
 
 # Run live tests that call real, BILLED VLM APIs (needs keys in .env)
 test-live *args:
@@ -30,6 +42,10 @@ eval-vlm *args:
 # TASK-1.5: Jev vs VLM on the 30 tune photos, suggests thresholds. BILLED - asks first; `--dry-run` makes no calls
 eval-jev *args:
     uv run python -m evaluation.scripts.compare_jev_vs_vlm {{args}}
+
+# TASK-4.1: compare both modes on held-out test images. --dry-run makes no API calls.
+eval-benchmark *args:
+    uv run python -m evaluation.scripts.run_benchmark {{args}}
 
 # Send one billed photo request to Jev after confirmation. `--dry-run` makes no calls.
 check-jev *args:

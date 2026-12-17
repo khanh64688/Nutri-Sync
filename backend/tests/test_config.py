@@ -1,4 +1,4 @@
-"""Tests for Jev score threshold configuration."""
+"""Tests for Jev configuration."""
 
 from runpy import run_path
 
@@ -12,8 +12,8 @@ THRESHOLD_NAMES = ("JEV_DISH_MIN_SCORE", "JEV_IMAGE_MIN_SCORE")
 
 
 @pytest.fixture(autouse=True)
-def isolate_threshold_settings(monkeypatch):
-    for name in THRESHOLD_NAMES:
+def isolate_jev_settings(monkeypatch):
+    for name in (*THRESHOLD_NAMES, "JEV_ENABLED", "JEV_MODEL", "JEV_TIMEOUT_SECONDS"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr("dotenv.load_dotenv", lambda *_: False)
 
@@ -43,3 +43,28 @@ def test_jev_threshold_rejects_invalid_values(monkeypatch, name, value):
 
     with pytest.raises(ValueError, match=name):
         run_path(config.__file__)
+
+
+def test_jev_timeout_defaults_match_env_example():
+    resolved = run_path(config.__file__)["settings"]
+    example = dotenv_values(config.ROOT_DIR / ".env.example")
+
+    assert resolved.JEV_TIMEOUT_SECONDS == float(example["JEV_TIMEOUT_SECONDS"]) == 20
+    assert resolved.JEV_ENABLED and example["JEV_ENABLED"] == "true"
+
+
+@pytest.mark.parametrize("value", ["invalid", "0", "-1", "NaN", "inf"])
+def test_jev_timeout_rejects_invalid_values(monkeypatch, value):
+    monkeypatch.setenv("JEV_TIMEOUT_SECONDS", value)
+
+    with pytest.raises(ValueError, match="JEV_TIMEOUT_SECONDS"):
+        run_path(config.__file__)
+
+
+def test_jev_model_required_only_when_enabled(monkeypatch):
+    monkeypatch.setenv("JEV_MODEL", " ")
+    with pytest.raises(ValueError, match="JEV_MODEL"):
+        run_path(config.__file__)
+
+    monkeypatch.setenv("JEV_ENABLED", "false")
+    assert not run_path(config.__file__)["settings"].JEV_ENABLED

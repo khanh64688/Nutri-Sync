@@ -43,6 +43,7 @@ Yêu cầu: [uv](https://docs.astral.sh/uv/) (quản lý Python 3.12, thư việ
 cp .env.example .env   # điền DASHSCOPE_API_KEY và OPENAI_API_KEY
 just setup             # = uv sync: tạo .venv từ uv.lock
 just test              # chạy test offline (không gọi API)
+just test-coverage     # kiểm tra độ phủ backend offline, tối thiểu 80%
 just                   # xem toàn bộ lệnh
 ```
 
@@ -53,6 +54,17 @@ VLM gọi OpenAI GPT-6 Luna trước, với thời gian chờ 10 giây. Khi lư�
 - Thêm thư viện: `just add <tên>` (không dùng `pip install`).
 - Hướng dẫn cho AI agent: [AGENTS.md](AGENTS.md).
 - Mọi thay đổi: viết ADR trong [docs/adr/](docs/adr/) trước, rồi kế hoạch trong [docs/plan/](docs/plan/), sau đó mới triển khai.
+
+## Chạy backend với PostgreSQL
+
+```bash
+docker compose up --build
+```
+
+Mở [Swagger UI](http://localhost:8000/docs). FastAPI và PostgreSQL chạy trong hai container riêng.
+`docker compose down` dừng hệ thống và giữ dữ liệu trong volume. Khi chạy trực tiếp bằng
+`just backend`, ứng dụng dùng SQLite theo mặc định. Xem [đặc tả lưu trữ](docs/specs/persistence.md)
+để đổi cổng và cấu hình cơ sở dữ liệu.
 
 ## Tài liệu chi tiết
 - **[Tài liệu Yêu cầu Sản phẩm (PRD)](docs/PRD_NutriSync_Phase1.md)**: Chi tiết bài toán, phạm vi, kiến trúc hệ thống và chỉ số nghiệm thu.

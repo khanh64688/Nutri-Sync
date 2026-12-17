@@ -1,6 +1,6 @@
 {
   "benchmark_name": "NutriSync Food Vision Ground Truth Benchmark (30VNFoods Edition)",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "total_samples": 60,
   "total_dishes": 30,
   "scientific_methodology": {
@@ -506,14 +506,14 @@
       "true_dish_name": "Hủ tiếu khô thập cẩm",
       "dish_type": "dry_dish",
       "view_angle": "45_degree",
-      "true_portion": "standard",
-      "portion_multiplier": 1.0,
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
       "true_toppings": [],
-      "true_calories": 580,
+      "true_calories": 464,
       "true_macronutrients": {
-        "protein_g": 26.0,
-        "carbs_g": 76.0,
-        "fat_g": 18.0
+        "protein_g": 20.8,
+        "carbs_g": 60.8,
+        "fat_g": 14.4
       },
       "provenance": {
         "visual_dataset": "Wikimedia Commons",
@@ -536,14 +536,14 @@
       "true_dish_name": "Hủ tiếu khô thập cẩm",
       "dish_type": "dry_dish",
       "view_angle": "90_degree",
-      "true_portion": "large",
-      "portion_multiplier": 1.3,
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
       "true_toppings": [],
-      "true_calories": 754,
+      "true_calories": 464,
       "true_macronutrients": {
-        "protein_g": 33.8,
-        "carbs_g": 98.8,
-        "fat_g": 23.4
+        "protein_g": 20.8,
+        "carbs_g": 60.8,
+        "fat_g": 14.4
       },
       "provenance": {
         "visual_dataset": "Wikimedia Commons",
@@ -779,16 +779,16 @@
       "true_dish_name": "Xôi xéo đậu xanh hành phi",
       "dish_type": "dry_dish",
       "view_angle": "45_degree",
-      "true_portion": "standard",
-      "portion_multiplier": 1.0,
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
       "true_toppings": [
         "them_cha_lua"
       ],
-      "true_calories": 590,
+      "true_calories": 486,
       "true_macronutrients": {
-        "protein_g": 22.0,
-        "carbs_g": 79.0,
-        "fat_g": 19.5
+        "protein_g": 18.8,
+        "carbs_g": 63.4,
+        "fat_g": 16.5
       },
       "provenance": {
         "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
@@ -805,17 +805,17 @@
       "true_dish_name": "Xôi xéo đậu xanh hành phi",
       "dish_type": "dry_dish",
       "view_angle": "90_degree",
-      "true_portion": "large",
-      "portion_multiplier": 1.3,
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
       "true_toppings": [
         "them_cha_lua",
         "them_thit_kho"
       ],
-      "true_calories": 886,
+      "true_calories": 626,
       "true_macronutrients": {
-        "protein_g": 37.8,
-        "carbs_g": 103.4,
-        "fat_g": 34.5
+        "protein_g": 29.8,
+        "carbs_g": 64.4,
+        "fat_g": 27.0
       },
       "provenance": {
         "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",
@@ -832,16 +832,16 @@
       "true_dish_name": "Phở bò tái",
       "dish_type": "soup_dish",
       "view_angle": "45_degree",
-      "true_portion": "standard",
-      "portion_multiplier": 1.0,
+      "true_portion": "small",
+      "portion_multiplier": 0.8,
       "true_toppings": [
         "them_trung_tran"
       ],
-      "true_calories": 585,
+      "true_calories": 483,
       "true_macronutrients": {
-        "protein_g": 38.0,
-        "carbs_g": 68.5,
-        "fat_g": 16.5
+        "protein_g": 31.6,
+        "carbs_g": 54.9,
+        "fat_g": 14.3
       },
       "provenance": {
         "visual_dataset": "30VNFoods (IEEE 2021 by Quan Dang et al.)",

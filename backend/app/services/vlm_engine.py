@@ -29,7 +29,7 @@ from pydantic import BaseModel, ValidationError
 
 from backend.app.core.config import settings
 from backend.app.core.prompts import get_system_prompt, get_user_prompt
-from backend.app.models.schemas import VLMMealAnalysis
+from backend.app.models.schemas import TokenUsage as TokenUsage, VLMMealAnalysis
 
 logger = logging.getLogger("nutrisync.vlm_engine")
 
@@ -43,13 +43,6 @@ class VLMEngineError(Exception):
     """Raised when VLM inference fails across all configured providers."""
 
     pass
-
-
-class TokenUsage(BaseModel):
-    """Token counts reported by a provider for one call (None when not reported)."""
-
-    input_tokens: Optional[int] = None
-    output_tokens: Optional[int] = None
 
 
 class VLMInferenceResult(BaseModel):
@@ -557,7 +550,7 @@ class VLMEngine:
             primary_error = exc
             logger.warning(
                 "Primary VLM provider encountered error: %s",
-                str(exc),
+                type(exc).__name__,
             )
 
         # ----------------------------------------------------------------------
@@ -614,8 +607,8 @@ class VLMEngine:
                 )
             logger.error(
                 "Both primary and fallback VLM providers failed! Primary: %s | Fallback: %s",
-                str(primary_error),
-                str(fb_exc),
+                type(primary_error).__name__,
+                type(fb_exc).__name__,
             )
             raise VLMEngineError(
                 f"All VLM providers failed. Primary: {primary_error} | Fallback: {fb_exc}"

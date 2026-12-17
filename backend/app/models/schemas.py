@@ -1,6 +1,7 @@
 """Pydantic v2 Data Contracts for NutriSync Food Vision & Nutrition Pipeline.
 
 Defines schemas for:
+- Jev typed decisions (AI Core)
 - VLM structured output (AI Core)
 - Two-stage Nutrition Resolver data models
 - API endpoints (Client-Backend communication: /meals/scan, /meals/confirm)
@@ -12,8 +13,8 @@ Phase: 1 (Sprint 2 - TASK-1.1)
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Annotated, Any, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 # ============================================================================
@@ -176,6 +177,126 @@ class VLMMealAnalysis(BaseModel):
 
 
 # ============================================================================
+# Jev Recognition Models
+# ============================================================================
+
+
+_JevScore = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class TokenUsage(BaseModel):
+    """Token counts reported for a model request."""
+
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
+
+
+class PhotoCheck(BaseModel):
+    """Food and usability decisions made from the first Jev request."""
+
+    is_food: bool
+    food_score: _JevScore
+    is_usable: bool
+    score: _JevScore
+    issue: Literal["blurry", "dark", "not_food", "multiple_dishes"] | None = None
+
+
+class DishAlternative(BaseModel):
+    """One other catalogue dish suggested by Jev."""
+
+    dish_id: str
+    dish_name: str
+    score: _JevScore
+
+
+class PhotoAndDish(BaseModel):
+    """Validated photo and dish decisions from one Jev request."""
+
+    photo: PhotoCheck
+    dish_id: str
+    dish_score: _JevScore
+    is_dish_confident: bool
+    alternatives: list[DishAlternative] = Field(max_length=3)
+    model: str | None
+    latency_ms: float = Field(ge=0)
+    usage: TokenUsage | None = None
+
+
+class PortionAndToppings(BaseModel):
+    """Validated portion and topping decisions for a catalogue dish."""
+
+    portion: PortionSizeEnum
+    portion_score: _JevScore
+    topping_ids: list[str]
+    topping_scores: dict[str, _JevScore]
+    model: str | None
+    latency_ms: float = Field(ge=0)
+    usage: TokenUsage | None = None
+
+
+class NutritionSelection(BaseModel):
+    """A catalogue selection or a name for a dish the catalogue cannot resolve."""
+
+    dish_id: str | None = None
+    unsupported_dish_name: str | None = None
+    portion: PortionSizeEnum | None = None
+    topping_ids: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_selection(self) -> NutritionSelection:
+        if self.dish_id is not None:
+            if self.portion is None or self.unsupported_dish_name is not None:
+                raise ValueError("A catalogue dish requires a portion and a single identity.")
+        elif not self.unsupported_dish_name or self.portion is not None or self.topping_ids:
+            raise ValueError("An unsupported dish requires a name without portion or toppings.")
+        return self
+
+
+class RecognitionResult(NutritionSelection):
+    """A model's nutrition selection with recognition metadata."""
+
+    source: Literal["jev", "vlm"]
+    confidence: _JevScore
+    alternatives: list[DishAlternative] = Field(default_factory=list, max_length=3)
+
+
+class ScanStage(BaseModel):
+    name: Literal["jev_photo", "jev_details", "vlm"]
+    latency_ms: float = Field(ge=0)
+    ok: bool
+    model: str | None = None
+    usage: TokenUsage | None = None
+
+
+class ScanTelemetry(BaseModel):
+    reason: Literal[
+        "vlm_only", "photo_retake", "jev_confident", "jev_other", "jev_low_score",
+        "jev_photo_error", "jev_details_error", "user_rejected",
+    ]
+    latency_ms: float = Field(ge=0)
+    stages: list[ScanStage]
+    photo: PhotoCheck | None = None
+    jev_dish_id: str | None = None
+    jev_dish_score: _JevScore | None = None
+    provider_used: str | None = None
+    vlm_fallback: bool = False
+
+
+ScanStatus = Literal["recognized", "unsupported", "needs_retake", "uncertain"]
+
+
+class ScanOutcome(BaseModel):
+    """Output of one recognition attempt before nutrition calculation."""
+
+    status: ScanStatus
+    telemetry: ScanTelemetry
+    recognition: RecognitionResult | None = None
+    vlm_analysis: VLMMealAnalysis | None = None
+    unsupported_vlm_dish_id: str | None = None
+    note: str | None = None
+
+
+# ============================================================================
 # Nutritional & Resolver Models
 # ============================================================================
 
@@ -256,6 +377,15 @@ class NutritionEstimation(BaseModel):
     )
 
 
+class NutritionResolution(BaseModel):
+    """A nutrition estimate and its topping options, or a name-only result."""
+
+    nutrition_estimation: NutritionEstimation | None = None
+    available_toppings: list[ToppingOption] = Field(default_factory=list)
+    unsupported_dish_name: str | None = None
+    note: str | None = None
+
+
 # ============================================================================
 # API Request & Response Models (Client <-> Backend)
 # ============================================================================
@@ -267,16 +397,19 @@ class ScanResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     scan_id: str = Field(..., description="UUID định danh phiên quét ảnh này")
+    status: ScanStatus = "recognized"
+    dish_id: str | None = None
+    dish_name: str | None = None
     image_url: Optional[str] = Field(
         None,
-        description="URL ảnh sau khi nén WebP lưu trữ trên server",
+        description="URL ảnh JPEG đã chuẩn hóa trên máy chủ",
     )
-    vlm_analysis: VLMMealAnalysis = Field(
-        ...,
+    vlm_analysis: VLMMealAnalysis | None = Field(
+        None,
         description="Kết quả nhận diện trực quan từ AI Core",
     )
-    nutrition_estimation: NutritionEstimation = Field(
-        ...,
+    nutrition_estimation: NutritionEstimation | None = Field(
+        None,
         description="Kết quả suy luận calo & macros từ CSDL FCT chuẩn",
     )
     available_toppings: list[ToppingOption] = Field(
@@ -292,6 +425,18 @@ class ScanResponse(BaseModel):
         None,
         description="Tên mô hình AI đã xử lý request (ví dụ: 'gemini-2.5-flash', 'openai-fallback')",
     )
+    source: Literal["jev", "vlm"] | None = None
+    alternatives: list[DishAlternative] = Field(default_factory=list, max_length=3)
+    needs_retake: bool = False
+    retake_reason: Literal["blurry", "dark", "not_food", "multiple_dishes", "unusable"] | None = None
+    unsupported_dish_name: str | None = None
+    note: str | None = None
+
+
+class RejectDishRequest(BaseModel):
+    """The catalogue dish the user identified as incorrect."""
+
+    rejected_dish_id: str = Field(min_length=1, max_length=128)
 
 
 class ConfirmMealRequest(BaseModel):
@@ -306,9 +451,9 @@ class ConfirmMealRequest(BaseModel):
         None,
         description="Mã phiên scan tương ứng (nếu có)",
     )
-    dish_id: str = Field(
-        ...,
-        description="Mã món ăn xác nhận (người dùng có thể sửa qua dropdown nếu AI đoán sai)",
+    dish_id: str | None = Field(
+        None,
+        description="Mã món ăn trong danh mục, hoặc null nếu món chưa được hỗ trợ",
     )
     dish_name: str = Field(
         ...,
@@ -336,17 +481,26 @@ class ConfirmMealRequest(BaseModel):
 
 
 class ConfirmMealResponse(BaseModel):
-    """Response returned by POST /api/v1/meals/confirm after persisting to database."""
+    """The confirmed meal returned by POST /api/v1/meals/confirm."""
 
     model_config = ConfigDict(extra="ignore")
 
     meal_id: str = Field(..., description="ID bản ghi bữa ăn đã lưu trong CSDL")
     logged_at: str = Field(..., description="Thời điểm ghi nhận ISO 8601")
-    dish_id: str = Field(..., description="Mã món ăn")
+    dish_id: str | None = Field(..., description="Mã món ăn, hoặc null nếu món chưa được hỗ trợ")
     dish_name: str = Field(..., description="Tên món ăn")
-    portion: PortionSizeEnum = Field(..., description="Khẩu phần chốt")
+    portion: PortionSizeEnum | None = Field(..., description="Khẩu phần chốt cho món trong danh mục")
     confirmed_calories: int = Field(..., ge=0, description="Lượng calo cuối cùng được lưu")
-    confirmed_macronutrients: MacroNutrients = Field(..., description="Macros cuối cùng được lưu")
+    confirmed_macronutrients: MacroNutrients | None = Field(..., description="Macros cho món trong danh mục")
     applied_toppings: list[str] = Field(default_factory=list)
     status: str = Field(default="confirmed", description="Trạng thái bữa ăn")
+
+
+class ApiErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class ApiErrorResponse(BaseModel):
+    error: ApiErrorDetail
 

@@ -49,7 +49,28 @@ Positive and negative effects, risks, follow-ups.
 | [0008](0008-evaluation-scripts-vlm-check-and-jev-validation.md) | Evaluation scripts for the VLM check (TASK-1.4) and Jev validation (TASK-1.5) | Proposed |
 | [0009](0009-qwen-primary-openai-fallback.md) | Qwen3.8 Flash primary VLM with OpenAI fallback | Slot defaults superseded by ADR 0012 |
 | [0010](0010-single-request-jev-check.md) | Single-request Jev check | Proposed |
-| [0012](0012-luna-primary-qwen-fallback.md) | Use GPT-6 Luna as primary VLM with Qwen fallback | Accepted |
+| [0011](0011-configure-engineering-skills.md) | Configure Matt Pocock’s engineering skills | Accepted |
+| [0012](0012-luna-primary-qwen-fallback.md) | Use GPT-6 Luna as primary VLM with Qwen fallback | Accepted. Timeout defaults superseded by ADR 0028. |
 | [0013](0013-correct-benchmark-dish-labels.md) | Correct dish-label mismatches in the benchmark | Accepted |
 | [0014](0014-save-jev-threshold-defaults.md) | Save the benchmark-tuned Jev thresholds | Accepted |
 | [0015](0015-record-phase-one-evaluation-results.md) | Record the Phase 1 tuning results | Accepted |
+| [0016](0016-draft-nutrisync-course-report.md) | Draft the NutriSync course report in LaTeX | Proposed |
+| [0017](0017-escape-report-cover-class-code.md) | Escape the report cover class code | Proposed |
+| [0018](0018-implement-jev-service.md) | Implement the Jev recognition service | Proposed |
+| [0019](0019-relabel-small-benchmark-portions.md) | Relabel five benchmark portions as small | Proposed |
+| [0020](0020-visualize-benchmark-and-prediction-errors.md) | Visualize benchmark data and prediction errors | Proposed |
+| [0021](0021-implement-scan-pipeline.md) | Implement scan orchestration | Proposed |
+| [0022](0022-add-held-out-benchmark-runner.md) | Add the held-out benchmark runner | Proposed |
+| [0023](0023-balance-portion-evaluation-by-angle.md) | Balance portion evaluation by camera angle | Proposed |
+| [0024](0024-materialize-balanced-portion-subset.md) | Materialize a balanced portion subset | Proposed |
+| [0025](0025-run-the-balanced-benchmark-subset.md) | Run the balanced benchmark subset on demand | Proposed |
+| [0026](0026-report-implemented-scan-pipeline.md) | Report the implemented scan pipeline | Proposed |
+| [0027](0027-override-benchmark-vlm-timeouts.md) | Override VLM timeouts for a benchmark run | Proposed |
+| [0028](0028-set-scan-model-timeouts-to-20-seconds.md) | Set scan model timeouts to 20 seconds | Accepted |
+| [0029](0029-implement-deterministic-nutrition-resolver.md) | Implement the deterministic nutrition resolver | Accepted |
+| [0030](0030-normalize-uploads-to-jev-jpeg.md) | Normalize uploads to Jev-compatible JPEG | Accepted |
+| [0031](0031-implement-meal-scan-api.md) | Implement the meal scan API | Accepted |
+| [0032](0032-manage-local-backend-with-just.md) | Manage the local backend with just | Accepted |
+| [0033](0033-persist-meals-and-run-postgres-in-compose.md) | Persist meals and run PostgreSQL in Compose | Accepted |
+| [0034](0034-gate-offline-backend-coverage.md) | Gate offline backend coverage | Accepted |
+| [0035](0035-update-course-report-with-backend-and-held-out-results.md) | Update the course report with backend and held-out results | Accepted |

@@ -27,7 +27,7 @@ Xây dựng một **Pipeline trích xuất dinh dưỡng bán tự động (Semi
 
 ### 2.1. Trong phạm vi (In-Scope - Giai đoạn 1)
 * **Frontend Mobile-First Web App:** Cho phép chụp hoặc tải ảnh món ăn từ camera điện thoại.
-* **Quy trình tiền xử lý ảnh:** Tối ưu hóa kích thước, chuyển đổi định dạng WebP để giảm độ trễ upload.
+* **Quy trình tiền xử lý ảnh:** Nén ảnh trước khi tải lên và chuẩn hóa thành JPEG tương thích với Jev trên máy chủ.
 * **Nhận diện Jev-first ([ADR 0005](adr/0005-jev-first-recognition-pipeline.md)):** Mô hình quyết định có kiểu (Jev - TypeSafe AI) kiểm tra ảnh và chọn món / khẩu phần / topping từ danh mục `nutrition_ref.json`; mọi câu trả lời luôn là giá trị hợp lệ trong danh mục.
 * **Bộ suy luận VLM có cấu trúc (Structured VLM Engine) - đường dự phòng:** GPT-6 Luna (chính) và Qwen3.8 Flash (dự phòng). VLM xử lý trường hợp Jev không chắc chắn, món ngoài danh mục, Jev lỗi hoặc người dùng bấm "sai món". Pydantic kiểm tra cấu trúc đầu ra.
 * **Cơ chế phân giải dinh dưỡng 2 tầng (Two-stage Nutrition Resolver):** Jev hoặc VLM nhận diện món, khẩu phần, topping $\rightarrow$ Hệ thống tra cứu bảng công thức chuẩn (Nutrition Reference DB) để suy ra dải calo (Range estimation: min - nominal - max). Món ngoài danh mục chỉ hiển thị tên, không tính calo.
@@ -66,7 +66,7 @@ Xây dựng một **Pipeline trích xuất dinh dưỡng bán tự động (Semi
 | Mã | Chức năng | Chi tiết kỹ thuật |
 | :--- | :--- | :--- |
 | **FR-01** | Tiếp nhận & Nén ảnh Client-side | • Hỗ trợ camera trực tiếp qua HTML5 Media Capture.<br>• Nén sơ bộ bằng Canvas/WebWorker trước khi gửi request `POST /api/v1/meals/scan`. |
-| **FR-02** | Tiền xử lý ảnh Server-side | • Chuẩn hóa kích thước: Cạnh dài tối đa 1024px.<br>• Chuyển định dạng sang WebP, chất lượng 80%, dung lượng $\le 300\text{KB}$. |
+| **FR-02** | Tiền xử lý ảnh phía máy chủ | • Giữ tỷ lệ ảnh, mỗi cạnh từ 280 đến 1024 px.<br>• Xuất JPEG với chất lượng ban đầu 80 và dung lượng $\le 300\text{KB}$ để gửi cho Jev hoặc VLM. |
 | **FR-03** | Nhận diện Jev-first, VLM dự phòng ([ADR 0005](adr/0005-jev-first-recognition-pipeline.md)) | • **Jev lượt 1** (1 request): ảnh có phải đồ ăn, có dùng được không, món nào trong danh mục `nutrition_ref.json` (hoặc "món khác").<br>• **Jev lượt 2**: khẩu phần (nhỏ / vừa / lớn) và các topping của đúng món đó. Câu hỏi sinh tự động từ danh mục.<br>• Ảnh không dùng được $\rightarrow$ đề nghị chụp lại, không gọi VLM.<br>• "Món khác", điểm tin cậy dưới ngưỡng, Jev lỗi/timeout, hoặc người dùng bấm "sai món" (sau khi xem 2–3 món gợi ý) $\rightarrow$ gọi VLM.<br>• VLM mặc định gọi GPT-6 Luna. Nếu có lỗi hoặc quá 10 giây, hệ thống gọi Qwen3.8 Flash với thời gian chờ riêng 12 giây. Cấu hình từng lượt qua `VLM_PRIMARY_*` và `VLM_FALLBACK_*` ([ADR 0012](adr/0012-luna-primary-qwen-fallback.md)).<br>• Pydantic v2 kiểm tra đầu ra theo schema. |
 | **FR-04** | Suy luận Dinh dưỡng 2 tầng | • Nhận `dish_id`, khẩu phần, topping từ Jev hoặc VLM (đầu vào dùng chung), tra cứu vào `nutrition_ref.json`.<br>• Tính toán dải calo (Min / Nominal / Max) theo phân loại (món khô $\pm 12\%$, món nước $\pm 20\%$).<br>• Món ngoài danh mục: chỉ trả về tên món, **không tính calo**; ghi log để mở rộng danh mục. |
 | **FR-05** | Tương tác Human-in-the-loop | • Nút "Sai món": gợi ý 2–3 món thay thế của Jev, vẫn sai thì quét lại bằng VLM (không cần tải lại ảnh).<br>• Màn hình "Chụp lại" khi ảnh không dùng được, kèm nút "Dùng ảnh này".<br>• Cho phép đổi hệ số khẩu phần (0.8x / 1.0x / 1.3x) và bật/tắt topping.<br>• Tự động tính lại calo trên UI mà không cần gọi lại AI. |

@@ -1,0 +1,343 @@
+{
+  "task": "TASK-1.4",
+  "created_at": "2026-12-12T17:44:46+00:00",
+  "split": "tune",
+  "slot": "fallback",
+  "target": [
+    "fallback only: openai:gpt-6-luna (timeout 60s, no fallback)"
+  ],
+  "records": [
+    {
+      "sample_id": "SMP-001",
+      "image_name": "com_tam_suon_01.jpg",
+      "true_dish_id": "com_tam_suon",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "bytes": 32193,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 7053.7,
+      "usage": {
+        "input_tokens": 4785,
+        "output_tokens": 730
+      },
+      "cost_usd": 0.0008435,
+      "prediction": {
+        "dish_id": "com_tam_suon",
+        "dish_name": "Cơm tấm sườn nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": [
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-004",
+      "image_name": "com_tam_suon_bi_cha_02.jpg",
+      "true_dish_id": "com_tam_suon_bi_cha",
+      "image": {
+        "width": 1080,
+        "height": 718,
+        "bytes": 125792,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 6231.6,
+      "usage": {
+        "input_tokens": 5411,
+        "output_tokens": 803
+      },
+      "cost_usd": 0.0009426,
+      "prediction": {
+        "dish_id": "com_tam_suon",
+        "dish_name": "Cơm tấm sườn nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.84,
+        "modifiers_detected": [
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-005",
+      "image_name": "com_ga_xoi_mo_01.jpg",
+      "true_dish_id": "com_ga_xoi_mo",
+      "image": {
+        "width": 1568,
+        "height": 1045,
+        "bytes": 249632,
+        "mime_type": "image/jpeg",
+        "resized": true
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 5087.5,
+      "usage": {
+        "input_tokens": 6413,
+        "output_tokens": 612
+      },
+      "cost_usd": 0.0009473000000000001,
+      "prediction": {
+        "dish_id": "com_ga_xoi_mo",
+        "dish_name": "Cơm gà xối mỡ",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.88,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-008",
+      "image_name": "com_rang_dua_bo_02.jpg",
+      "true_dish_id": "com_rang_dua_bo",
+      "image": {
+        "width": 468,
+        "height": 655,
+        "bytes": 68344,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 5352.5,
+      "usage": {
+        "input_tokens": 4851,
+        "output_tokens": 649
+      },
+      "cost_usd": 0.0008096000000000001,
+      "prediction": {
+        "dish_id": "com_rang_dua_bo",
+        "dish_name": "Cơm rang dưa bò",
+        "dish_type": "dry_dish",
+        "portion": "large",
+        "confidence": 0.87,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-009",
+      "image_name": "com_suon_trung_op_la_01.jpg",
+      "true_dish_id": "com_suon_trung_op_la",
+      "image": {
+        "width": 1189,
+        "height": 1200,
+        "bytes": 274174,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 8190.5,
+      "usage": {
+        "input_tokens": 6205,
+        "output_tokens": 1011
+      },
+      "cost_usd": 0.001126,
+      "prediction": {
+        "dish_id": "com_suon_trung_op_la",
+        "dish_name": "Cơm sườn trứng ốp la",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.91,
+        "modifiers_detected": [
+          "them_trung_op_la",
+          "them_mo_hanh",
+          "them_top_mo"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-012",
+      "image_name": "bun_thit_nuong_02.jpg",
+      "true_dish_id": "bun_thit_nuong",
+      "image": {
+        "width": 1080,
+        "height": 1077,
+        "bytes": 123946,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 7575.6,
+      "usage": {
+        "input_tokens": 5860,
+        "output_tokens": 944
+      },
+      "cost_usd": 0.001058,
+      "prediction": {
+        "dish_id": "bun_thit_nuong",
+        "dish_name": "Bún thịt nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.78,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-013",
+      "image_name": "bun_cha_ha_noi_01.jpg",
+      "true_dish_id": "bun_cha_ha_noi",
+      "image": {
+        "width": 550,
+        "height": 413,
+        "bytes": 47322,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 4913.5,
+      "usage": {
+        "input_tokens": 4753,
+        "output_tokens": 633
+      },
+      "cost_usd": 0.0007918,
+      "prediction": {
+        "dish_id": "bun_thit_nuong",
+        "dish_name": "Bún thịt nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.94,
+        "modifiers_detected": [
+          "them_cha_gio",
+          "them_mo_hanh"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-016",
+      "image_name": "bun_dau_mam_tom_02.jpg",
+      "true_dish_id": "bun_dau_mam_tom",
+      "image": {
+        "width": 800,
+        "height": 577,
+        "bytes": 500481,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 7575.9,
+      "usage": {
+        "input_tokens": 5043,
+        "output_tokens": 858
+      },
+      "cost_usd": 0.0009333,
+      "prediction": {
+        "dish_id": "bun_dau_mam_tom",
+        "dish_name": "Bún đậu mắm tôm thập cẩm",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.92,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-017",
+      "image_name": "mi_xao_bo_01.jpg",
+      "true_dish_id": "mi_xao_bo",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "bytes": 35616,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 8702.6,
+      "usage": {
+        "input_tokens": 4785,
+        "output_tokens": 1200
+      },
+      "cost_usd": 0.0010785,
+      "prediction": {
+        "dish_id": "banh_canh_gio_heo",
+        "dish_name": "Bánh canh giò heo huyết",
+        "dish_type": "soup_dish",
+        "portion": "standard",
+        "confidence": 0.78,
+        "modifiers_detected": [
+          "them_mong_gio"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-020",
+      "image_name": "hu_tieu_kho_02.jpg",
+      "true_dish_id": "hu_tieu_kho",
+      "image": {
+        "width": 1500,
+        "height": 1500,
+        "bytes": 278231,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "openai:gpt-6-luna",
+      "is_fallback": false,
+      "latency_ms": 8700.6,
+      "usage": {
+        "input_tokens": 7123,
+        "output_tokens": 1184
+      },
+      "cost_usd": 0.0013043000000000002,
+      "prediction": {
+        "dish_id": "hu_tieu_muc",
+        "dish_name": "Hủ tiếu mực tôm",
+        "dish_type": "soup_dish",
+        "portion": "standard",
+        "confidence": 0.82,
+        "modifiers_detected": []
+      }
+    }
+  ],
+  "summary": {
+    "n": 10,
+    "parsed_ok": 10,
+    "parse_success_rate": 1.0,
+    "errors": [],
+    "latency_ms": {
+      "p50": 7314.65,
+      "p95": 8701.7,
+      "max": 8702.6
+    },
+    "providers_used": {
+      "openai:gpt-6-luna": 10
+    },
+    "fallback_count": 0,
+    "dish_accuracy": 0.6,
+    "cost_per_scan_mean_usd": 0.00098349,
+    "cost_total_usd": 0.0098349,
+    "cost_known_for": 10
+  }
+}

@@ -1,6 +1,6 @@
 # Spec: Nutrition resolver (deterministic)
 
-- **Status:** Planned (TASK-2.2)
+- **Status:** Implemented (TASK-2.2)
 - **Location:** `backend/app/services/nutrition_service.py`
 - **Tests:** `backend/tests/test_nutrition_service.py`
 
@@ -12,11 +12,13 @@ not care whether the input came from Jev or the VLM.
 
 ## Input / output
 
-- Input: `dish_id` (catalogue), `portion` (`small` | `standard` | `large`), `topping_ids`
-  (subset of the dish's toppings) — or an unsupported dish name.
-- Output: `NutritionEstimation` (see [data-contract](data-contract.md)) plus the dish's
-  `available_toppings` (`ToppingOption` list with `is_selected`) for the confirmation screen.
-  For unsupported dishes: no `NutritionEstimation`, status "chưa hỗ trợ tính calo".
+- `resolve_nutrition` accepts a `NutritionSelection` (dish ID, portion, and topping IDs, or an
+  unsupported dish name). `RecognitionResult` includes this selection and can be passed directly.
+- Optional `selected_portion` replaces the recognized portion for this calculation. The original
+  selection remains available to the caller.
+- `NutritionResolution` contains `nutrition_estimation` and `available_toppings` in catalogue
+  order, with `is_selected` indicating the toppings applied. For unsupported dishes, it carries
+  the name when available, the note `Chưa hỗ trợ tính calo.`, and a null estimate.
 
 ## Formula
 
@@ -34,20 +36,20 @@ weight_gram = dish.base_portion.weight_gram × coef
 ```
 
 - Toppings are **not** scaled by the portion coefficient.
-- Rounding: calories to the nearest integer (`round`), macros to 1 decimal (enforced by
-  `MacroNutrients`).
+- Rounding: compute the range from the unrounded nominal calories, then round each endpoint and
+  the weight to the nearest integer (`round`). Round final macros to one decimal through
+  `MacroNutrients`.
 
 ## Rules
 
 - Unknown `dish_id` → treated as unsupported; never invent numbers.
 - Unknown `topping_id` for the dish → ignored and logged (never added).
-- Recalculation on the confirmation screen uses the same formula client-side or via the
-  confirm endpoint — no model call.
-- `custom_calories` in `ConfirmMealRequest` overrides the stored calories only, and is
-  recorded as a user override.
+- Apply each valid topping ID once, preserving the first selection order in `applied_toppings`.
+- The confirm endpoint calls this resolver using the confirmed portion and toppings.
+  `custom_calories` affects the saved calorie value only.
 
 ## Tests
 
-Every ground-truth sample reproduces its `true_calories` and macros exactly; portion
-coefficients; topping not scaled; min/max per dish type; unknown dish/topping handling;
-`max ≥ nominal ≥ min`.
+Verify all 60 catalogue-based reference labels, tolerance ranges, topping filtering, and the
+name-only result for unsupported dishes. Verify that changing a scan's portion from standard to
+small recalculates the estimate and leaves the provider call count at one.

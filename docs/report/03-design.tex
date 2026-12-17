@@ -1,0 +1,119 @@
+\chapter{Thiết kế hệ thống NutriSync}
+\label{ch:design}
+
+\section{Phân rã chức năng và tiến độ}
+
+Luồng xử lý có ba biên dữ liệu. Biên đầu tiên là ảnh gửi từ thiết bị, có định dạng và kích thước cần kiểm tra. Biên thứ hai là kết quả nhận dạng, gồm mã món hoặc tên ngoài danh mục, khẩu phần và phần thêm. Biên thứ ba là kết quả dinh dưỡng, được xây từ danh mục sau khi có thông tin cần thiết. Cách phân rã này cho phép kiểm thử đầu ra ở từng biên trước khi tích hợp giao diện. Bảng~\ref{tab:status} đối chiếu chức năng với tình trạng mã nguồn tại mốc báo cáo \cite{projectarch,evalspec}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Thành phần và tình trạng tại mốc báo cáo.}
+\label{tab:status}
+\begin{tabularx}{\linewidth}{@{}p{35mm}Y Y@{}}
+\toprule
+Thành phần & Trách nhiệm & Tình trạng\\
+\midrule
+Danh mục và bộ ảnh & Mã món, khẩu phần, phần thêm, ảnh và nhãn & Có danh mục 1.0.0 và benchmark 2.3.0\\
+Hợp đồng dữ liệu & Lược đồ Pydantic cho nhận dạng, dinh dưỡng và API & Đã tích hợp với các điểm cuối FastAPI\\
+VLM engine & Gọi dịch vụ, kiểm tra phản hồi và chuyển nhà cung cấp khi lỗi & Có lớp gọi và kiểm thử giả lập\\
+Jev & Câu hỏi định kiểu và nhận dạng theo danh mục & Dịch vụ đã triển khai và được dùng chung với chương trình thực nghiệm\\
+Bộ điều phối & Xử lý chụp lại, chuyển tuyến và nhận dạng lại khi món bị bác bỏ & Đã triển khai (TASK-1.7), có kiểm thử giả lập\\
+Đánh giá nhận dạng & Tinh chỉnh ngưỡng và so sánh hai chế độ trên tập giữ riêng & Có kết quả TASK-1.5 và lượt chạy TASK-4.1 trên 30 ảnh\\
+Bộ tính dinh dưỡng & Tính giá trị theo mã món, khẩu phần và phần thêm & Đã dùng chung cho API và chương trình đánh giá\\
+Backend và lưu trữ & Chuẩn hóa ảnh, quản lý phiên quét và lưu bữa ăn & Hoàn thành TASK-2.1 đến TASK-2.5; SQLite và PostgreSQL\\
+Giao diện & Chụp ảnh, sửa kết quả và xem nhật ký trên điện thoại & Kế hoạch Giai đoạn 3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Danh mục và hợp đồng dữ liệu}
+
+Mỗi món có khóa ổn định dạng \code{snake\_case}, tên tiếng Việt, nhóm món, mô tả thị giác và phần cơ sở. Giá trị phần cơ sở gắn với khẩu phần chuẩn. Mỗi phần thêm được định danh trong phạm vi một món và có lượng calo, protein, carbohydrate và chất béo bổ sung. Tên hiển thị có thể chỉnh chính tả khi cần mà vẫn giữ khóa để bảng đối chiếu ảnh và nhật ký tham chiếu cùng đối tượng. Trường thành phần chuẩn cung cấp mô tả phần ăn cơ sở, tránh hiểu một thành phần đã có là phần thêm \cite{cataloguedata}.
+
+Danh mục là nguồn để nguyên mẫu sinh các lựa chọn Jev. Câu hỏi món có một lựa chọn \code{other}. Câu hỏi phần thêm được tạo từ các phần thêm của đúng món đã chọn. Trong bản VLM hiện tại, danh sách 30 món ở lời nhắc còn được duy trì bằng tay. Khi mở rộng danh mục, cần kiểm tra sự đồng bộ giữa lời nhắc VLM và danh mục đến khi lời nhắc được sinh từ cùng dữ liệu. Đây là khác biệt giữa khả năng mở rộng của nguyên mẫu Jev và công việc tích hợp cần thiết cho cả hệ thống.
+
+Ranh giới VLM dùng Pydantic để kiểm tra đầu ra có cấu trúc. Mã món của nhánh VLM còn phải đối chiếu với khóa danh mục. Nếu món được hỗ trợ, các phần thêm giữ lại phải thuộc \(T_{\hat d}\). Ví dụ, mô hình có thể đề xuất trứng ốp la trong một món vốn bao gồm trứng. Khi mã trả về nằm ngoài các lựa chọn phần thêm của món, bước lọc giữ nguyên giả định phần cơ sở của danh mục. Trường tên món ngoài danh mục cung cấp thông tin để hiển thị và để mở rộng dữ liệu.
+
+\section{Nhận dạng theo hai tuyến}
+
+Bộ điều phối ở \path{backend/app/services/scan_pipeline.py} nhận ảnh JPEG hoặc PNG đã chuẩn bị và trả một trong các trạng thái nhận dạng được, món ngoài danh mục, cần chụp lại hoặc chưa chắc chắn sau khi quét lại. Kết quả ghi lý do chuyển tuyến, thời gian từng bước, mô hình và lượng token khi có dữ liệu. Trình chạy TASK-4.1 gọi trực tiếp dịch vụ này. Chương~\ref{ch:results} báo riêng số liệu tinh chỉnh và lượt đo trên tập giữ riêng \cite{projectarch,evalspec,testresults}.
+
+\subsection{Lần hỏi Jev đầu tiên}
+
+Dịch vụ Jev gửi ba nhóm câu hỏi trong một yêu cầu. Nhóm thứ nhất kiểm tra ảnh có phải đồ ăn. Nhóm thứ hai phân loại chất lượng ảnh thành dùng được, mờ, tối hoặc có nhiều món. Nhóm thứ ba hỏi tên món trong danh mục hoặc \code{other}. Hệ thống lưu điểm món và xác suất lựa chọn \code{usable}. Một ảnh có thể rõ nhưng hình thức món chưa đủ đặc trưng, hoặc mô hình có thể nhận ra dạng món quen ngay cả khi nó cho điểm chất lượng thấp.
+
+Nếu ảnh không đạt chất lượng, bộ điều phối trả yêu cầu chụp lại và kết thúc lượt quét trước khi gọi VLM. Dịch vụ chấp nhận cờ bỏ qua bước này cho thao tác \emph{Dùng ảnh này} dự kiến trên giao diện. Khi lượt quét tiếp tục, bộ điều phối dùng ngưỡng điểm món và lựa chọn \code{other} để quyết định giữ kết quả Jev hay chuyển sang VLM.
+
+\subsection{Lần hỏi chi tiết và tuyến VLM}
+
+Nếu Jev chọn món có trong danh mục với điểm đủ cao, lần hỏi thứ hai ghi mức khẩu phần và đánh giá từng phần thêm. Phiên bản nguyên mẫu đặt ngưỡng 0,5 cho câu hỏi có hoặc không về một phần thêm. Việc chọn ngưỡng cho món được khảo sát riêng. Báo cáo chưa có thực nghiệm điều chỉnh từng ngưỡng phần thêm. Lỗi trong một trong hai yêu cầu Jev có thể dẫn đến tuyến VLM theo đặc tả \cite{adrjev,projectarch}.
+
+Lớp VLM gọi GPT-6 Luna trước và dùng Qwen3.8 Flash dự phòng khi lượt đầu lỗi hoặc hết hạn. Lượt tinh chỉnh đặt thời hạn hai VLM lần lượt là 10 và 12 giây. Lượt giữ riêng trên 30 ảnh đặt 20 giây cho mỗi yêu cầu Jev và mỗi lượt gọi VLM. Jev chuyển sang VLM theo kết quả nhận dạng; lớp VLM chuyển nhà cung cấp khi lượt chính thất bại. Trường \code{provider\_used} ghi nhà cung cấp đã trả kết quả thành công. Hai lượt VLM liên tiếp có ngân sách tối đa 40 giây ở cấu hình 20 giây mỗi lượt.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm and 10mm]
+  \node[flow] (j1) {Ảnh chuẩn bị\\Jev hỏi lần 1};
+  \node[flow,below=of j1] (gate) {Kiểm tra ảnh và\\điểm nhận dạng};
+  \node[flow,left=of gate] (retake) {Yêu cầu chụp lại};
+  \node[flow,below=of gate] (j2) {Jev hỏi khẩu phần\\và phần thêm};
+  \node[flow,right=of j2] (vlm) {VLM chính\\và dự phòng};
+  \node[flow,below=of j2] (recognized) {Trả mã món, khẩu\\phần và phần thêm};
+  \node[flow,right=of recognized] (name) {Trả tên món\\ngoài danh mục};
+  \draw[link] (j1) -- (gate);
+  \draw[link] (gate) -- (retake) node[above,midway,font=\scriptsize]{ảnh lỗi};
+  \draw[link] (gate) -- (j2) node[left,midway,font=\scriptsize]{đủ điểm};
+  \draw[link] (gate.east) -| (vlm.north) node[pos=.27,above,font=\scriptsize]{điểm thấp, \code{other} hoặc lỗi};
+  \draw[link] (j2) -- (vlm) node[above,midway,font=\scriptsize]{lỗi};
+  \draw[link] (j2) -- (recognized);
+  \draw[link] (vlm.south west) -- (recognized.north east);
+  \draw[link] (vlm) -- (name);
+\end{tikzpicture}
+\caption{Các nhánh chính đã triển khai của bộ điều phối ở chế độ Jev-first.}
+\label{fig:routes}
+\end{figure}
+
+\section{Phép tính dinh dưỡng xác định}
+
+Với món \(d\), gọi \(B_d\) là năng lượng của phần cơ sở tính bằng kcal, \(P_{d,k}\) là lượng chất \(k\) ở phần cơ sở tính bằng gam, và \(m_s\) là hệ số theo khẩu phần \(s\). Danh mục dùng \(m_{\text{nhỏ}}=0{,}8\), \(m_{\text{chuẩn}}=1{,}0\), \(m_{\text{lớn}}=1{,}3\). Với tập phần thêm hợp lệ \(T\subseteq T_d\), gọi \(a_{d,t}\) và \(b_{d,t,k}\) là năng lượng và lượng chất \(k\) của phần thêm \(t\). Đặc tả tính giá trị danh định theo
+\begin{align}
+  E_{\mathrm{nom}}(d,s,T) &= B_d m_s + \sum_{t\in T} a_{d,t}, \label{eq:energy}\\
+  M_k(d,s,T) &= P_{d,k}m_s+\sum_{t\in T} b_{d,t,k}. \label{eq:macros}
+\end{align}
+Hệ số chỉ tác động lên phần cơ sở. Cách đặt này phản ánh giả định một phần thêm đã chọn có định lượng riêng. Bộ tính làm tròn calo đến số nguyên và các chất đến một chữ số thập phân. Chất xơ lấy từ phần cơ sở nhân hệ số, vì các bản ghi phần thêm ở phiên bản này chỉ mang ba chất đa lượng \cite{projectarch,cataloguedata}.
+
+Nếu \(q_d\) là tỷ lệ dung sai của món, biên được quy định bằng
+\[
+  E_{\min}=E_{\mathrm{nom}}(1-q_d), \qquad
+  E_{\max}=E_{\mathrm{nom}}(1+q_d).
+\]
+Danh mục đặt \(q_d=0{,}12\) cho món khô hoặc món ăn nhẹ và \(q_d=0{,}20\) cho món nước. Đây là biên quy ước của danh mục. Để xem biên như một khoảng dự báo có độ phủ xác định, cần khảo sát số lần giá trị độc lập của suất ăn thật nằm trong khoảng trên một mẫu riêng.
+
+\subsection{Ví dụ tính một suất cơm tấm}
+
+Trong danh mục, cơm tấm sườn nướng có năng lượng cơ sở 620 kcal, protein 28,0 g, carbohydrate 84,0 g và chất béo 18,0 g. Thêm một phần trứng ốp la cộng 90 kcal, 6,5 g protein, 0,5 g carbohydrate và 7,0 g chất béo. Khẩu phần chuẩn với trứng cho 710 kcal, 34,5 g protein, 84,5 g carbohydrate và 25,0 g chất béo. Biên 12\% trước khi làm tròn là 624,8 đến 795,2 kcal, tương ứng khoảng 625 đến 795 kcal sau khi làm tròn.
+
+\begin{table}[htbp]
+\centering
+\caption{Thay đổi năng lượng khi chỉ sửa khẩu phần của cùng món và cùng phần thêm.}
+\label{tab:portionexample}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Khẩu phần & Hệ số & Cơ sở (kcal) & Trứng (kcal) & Danh định (kcal)\\
+\midrule
+Nhỏ & 0,8 & 496 & 90 & 586\\
+Chuẩn & 1,0 & 620 & 90 & 710\\
+Lớn & 1,3 & 806 & 90 & 896\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ví dụ ở Bảng~\ref{tab:portionexample} cho thấy chênh lệch 186 kcal giữa cỡ chuẩn và lớn đến từ phần cơ sở. Khi chỉ bỏ phần trứng, năng lượng giảm 90 kcal ở cả ba mức. Hai thao tác có thể kiểm thử độc lập, giúp phát hiện lỗi nhân đồng thời cả giá trị phần thêm với kích thước khẩu phần.
+
+\section{Xác nhận, sửa món và giám sát}
+
+API \code{scan} chuẩn hóa ảnh thành JPEG với mỗi cạnh từ 280 đến 1.024 pixel, dung lượng tối đa 300 kB. Bộ điều phối trả tối đa ba lựa chọn thay thế từ Jev. API \code{reject} dùng lại JPEG theo mã phiên và gửi mã món bị bác bỏ làm ngữ cảnh cho VLM. Nếu VLM lặp lại mã đó, API trả trạng thái chưa chắc chắn. API \code{confirm} nhận lựa chọn khẩu phần và phần thêm, tính lại từ danh mục và lưu bữa ăn mà không gọi thêm mô hình. Kiểm thử đổi khẩu phần cơm tấm với trứng từ chuẩn sang nhỏ cho kết quả 710 xuống 586 kcal \cite{backendverification}.
+
+SQLite phục vụ chạy cục bộ. Docker Compose chạy FastAPI và PostgreSQL ở hai dịch vụ riêng. Cơ sở dữ liệu giữ kết quả và trạng thái phiên; ổ lưu trữ riêng giữ JPEG trong thời gian phiên còn hiệu lực. Xác nhận ghi bữa ăn và đóng phiên trong cùng giao dịch. Ảnh của phiên đã xác nhận hoặc hết hạn được dọn khỏi thư mục tải lên. Phép thử Compose xác nhận có thể dùng phiên sau khi khởi động lại backend và đọc dữ liệu bữa ăn sau khi tạo lại container \cite{backendverification}.
+
+Nhật ký phục vụ phân tích cần có mã lượt quét, lý do chuyển tuyến, trạng thái lỗi, thời gian từng công đoạn, nhà cung cấp và thông tin dùng để ước lượng chi phí. Các trường theo dõi nên được xác định trước khi đo để một lượt chụp lại, một lượt không có món và một lỗi nhà cung cấp đều có mẫu số rõ ràng. Chỉ lưu mã tham chiếu nội bộ trong dữ liệu phân tích. Ảnh hoặc thông tin nhận dạng cá nhân cần thời hạn lưu theo mục đích của tính năng. Giai đoạn hiện tại chưa có phép đo thời gian cho bước xác nhận và chưa đo tỷ lệ người dùng chọn \emph{Dùng ảnh này}.

@@ -18,18 +18,19 @@ from PIL import Image as PILImage
 from typesafe_sdk import ChoiceAnswer, Choice, NoulAnswer, Noul, Usage
 
 from backend.app.core.config import settings
+from backend.app.data.catalogue import load_catalogue
 from backend.app.models.schemas import DishTypeEnum, PortionSizeEnum, VLMMealAnalysis
+from backend.app.services import jev_service as jq
 from backend.app.services.vlm_engine import BaseVLMProvider, TokenUsage, VLMEngine
 from evaluation.scripts import check_jev
 from evaluation.scripts import common as c
 from evaluation.scripts import compare_jev_vs_vlm as cmp
-from evaluation.scripts import jev_questions as jq
 from evaluation.scripts import test_vlm_standalone as vs
 
 
 @pytest.fixture(scope="module")
 def catalogue() -> dict:
-    return c.load_catalogue()
+    return load_catalogue()
 
 
 def _jpeg(width: int, height: int, fmt: str = "JPEG") -> bytes:

@@ -3,7 +3,12 @@
 - **Status:** TASK-1.4 and TASK-1.5 are complete on benchmark `2.2.0`. The VLM check parsed
   and correctly classified 10 of 10 photos. The Jev sweep set the initial thresholds.
   [ADR 0015](../adr/0015-record-phase-one-evaluation-results.md) records the tuning results.
-  TASK-4.1–4.3 are planned.
+  Benchmark `2.3.0` revises five portion labels. The [course report](../report/README.md)
+  rescores the saved tuning predictions against those labels. The TASK-4.1 runner is implemented.
+  It reports an angle-balanced portion score and can run the six-photo balanced subset on demand
+  with optional VLM deadlines for timeout diagnostics.
+  Saved full and balanced held-out runs on benchmark `2.3.0` are available. The charts and separate
+  experimental-results artifact for TASK-4.2–4.3 remain planned.
 - **Location:** `evaluation/dataset/` (implemented), `evaluation/scripts/`,
   `evaluation/results/`, `evaluation/charts/` (planned)
 - **Tests:** `backend/tests/test_ground_truth.py`, `backend/tests/test_evaluation.py` (scripts,
@@ -23,10 +28,12 @@ For a replacement photo, keep its sample ID, dish ID, and split. Record the sour
 license, and any image edits in `provenance`. Review the new image against the catalogue dish and
 recompute the nutrition reference for its assigned benchmark portion and supported toppings.
 
-Version `2.2.0` replaces seven photos in `tune` and seven in `test`.
+Version `2.2.0` replaces seven photos in `tune` and seven in `test`. Version `2.3.0` assigns
+`small` to `SMP-019`, `SMP-020`, `SMP-029`, `SMP-030`, and `SMP-031` and recomputes their
+reference nutrition from the catalogue. See [ADR 0019](../adr/0019-relabel-small-benchmark-portions.md).
 
-Distribution: portion standard 30 / large 30 (no `small`); angle 45° 30 / 90° 30; dish type
-dry 30 / soup 24 / snack 6.
+Distribution in `2.3.0`: portion small 5 / standard 27 / large 28, angle 45° 30 / 90° 30,
+and dish type dry 30 / soup 24 / snack 6.
 
 ### Limitation (important for the report)
 
@@ -34,8 +41,10 @@ dry 30 / soup 24 / snack 6.
 samples (see [nutrition-resolver](nutrition-resolver.md#formula)). The labels were not
 obtained by weighing food. Therefore **calorie MAE/MAPE on this set measures recognition
 errors only** (wrong dish, portion or toppings) — not how far the catalogue is from real food.
-The report must say so. Also: no `small` portions are present, so small-portion accuracy is
-untested.
+The report must say so. Only five labels are `small`, with two on `tune` and three on `test`.
+An angle-only baseline (45° → standard, 90° → large) matches 53/60 revised portion labels,
+versus 58/60 in `2.2.0`. Use the revised labels as benchmark references and report the
+residual association when interpreting portion and nutrition metrics.
 
 ## Splits: tune vs test (implemented, [ADR 0007](../adr/0007-split-benchmark-tune-and-test.md))
 
@@ -48,14 +57,51 @@ image per dish in each:
 | `test` | TASK-4.1 (→ 4.2, 4.3) | Final Jev-first vs VLM-only numbers; never used for tuning |
 
 The original assignment alternated standard and large benchmark portions in `tune` across dish
-pairs. The split is fixed by sample ID. View-angle labels describe the photos and are independent
-of the assigned portions. For version `2.2.0`, `SMP-018` is oblique and `SMP-039` is overhead.
-Each set has 15 images per view angle and 15 per portion. `just test` checks split membership,
-dish coverage, and view-angle balance.
+pairs. The split is fixed by sample ID. View-angle labels describe the photos and are annotated
+separately from portion. Each set has 15 images per view angle. In `2.3.0`, `tune` has 2 small,
+14 standard, and 14 large portions. `test` has 3 small, 13 standard, and 14 large portions.
+`just test` checks split membership, dish coverage, and view-angle balance.
 
 Sample size: with 30 images one error moves an accuracy by 3.3 points (top-1 ≥ 80% means
 ≥ 24/30). Per-dish accuracy cannot be measured (one image per dish per set); report overall and
 per dish type, and state the sample size.
+
+### Angle-balanced portion evaluation
+
+| Split | Angle | Small | Standard | Large |
+| --- | --- | ---: | ---: | ---: |
+| `tune` | 45° | 1 | 14 | 0 |
+| `tune` | 90° | 1 | 0 | 14 |
+| `test` | 45° | 2 | 12 | 1 |
+| `test` | 90° | 1 | 1 | 13 |
+
+TASK-4.1 gives each of the six `test` cells one-sixth of the balanced portion score and uses
+every image within each cell. In the JSON, `portion_by_angle_and_label` contains the sample
+count, correct count, and accuracy per cell. `portion_accuracy_angle_portion_balanced` is
+their mean accuracy. A missing cell makes that score unavailable. Retakes, failures, and
+unsupported dishes remain in the denominator of their respective cells, as they do for the
+unweighted portion accuracy. Both scores use exact portion-label agreement.
+
+The angle-only rule 45° → standard, 90° → large matches 25/30 raw held-out labels and two of
+six cells after balancing (33.3%). Three held-out cells contain only one photo each, so the
+balanced result is a diagnostic. It uses assigned benchmark labels and needs independent
+serving measurements for validation. This view uses the same 30 held-out photos and adds no
+model calls. See [ADR 0023](../adr/0023-balance-portion-evaluation-by-angle.md).
+
+### Materialized balanced subset
+
+[`ground_truth_angle_portion_balanced.json`](../../evaluation/dataset/subsets/ground_truth_angle_portion_balanced.json)
+contains one complete ground-truth record for each angle and portion cell. In benchmark 2.3.0,
+the smallest cell in `test` has one record, so six is the largest equally populated subset.
+Within each cell, take the first sample in `test` order. This selection uses only metadata.
+Each selected record, including all labels, nutrition fields, and provenance, matches its source
+record exactly. Image paths point to the existing photos, relative to the repository root.
+
+Use the file for small balanced checks on the existing benchmark labels. All six records are
+members of `test`. Run the subset on demand with `--balanced-subset`. The default fixed-policy
+comparison uses the complete held-out set and reports the weighted score defined above.
+See [ADR 0024](../adr/0024-materialize-balanced-portion-subset.md) and
+[ADR 0025](../adr/0025-run-the-balanced-benchmark-subset.md).
 
 ## Scripts
 
@@ -65,12 +111,12 @@ Scripts read `splits.json` and run only on their own set. Design: [ADR 0008](../
 | --- | --- | :---: | --- | --- |
 | `evaluation/scripts/test_vlm_standalone.py` | 1.4 | ✅ | Complete on benchmark `2.2.0` | First 10 `tune` images through the VLM engine or one slot: parse success, latency, provider, tokens, cost |
 | `evaluation/scripts/compare_jev_vs_vlm.py` | 1.5 | ✅ | Complete on benchmark `2.2.0` | `tune` set, 30 images (+ blurry/dark extras): Jev-first vs VLM-only; suggests Jev thresholds |
-| `evaluation/scripts/run_benchmark.py` | 4.1 | ✅ | Planned | `test` set, 30 images: full pipeline (both modes via `JEV_ENABLED`), per-sample results to `evaluation/results_benchmark.json` |
+| `evaluation/scripts/run_benchmark.py` | 4.1 | ✅ | Implemented | `test` set, 30 images: paired scan-pipeline results in `evaluation/results_benchmark.json` |
 | `evaluation/scripts/generate_report_charts.py` | 4.2 | — | Planned | Metrics tables and charts from saved results |
 
-Shared code: `evaluation/scripts/common.py` (dataset, split, catalogue, image preparation,
-metrics, cost, confirmation) and `evaluation/scripts/jev_questions.py` (Jev questions built from
-the catalogue, answer parsing, client). Prices: `evaluation/model_prices.json` (USD per 1M
+`evaluation/scripts/common.py` handles datasets, splits, image preparation, metrics, costs, and
+confirmation. The Jev scripts use the backend [Jev adapter](jev-service.md) for question
+building, SDK calls, and response parsing. Prices: `evaluation/model_prices.json` (USD per 1M
 tokens per `provider:model`; update when prices change). The Qwen3.8 Flash estimate uses the
 Singapore International on-demand rate and can differ by deployment. Results: `evaluation/results/`.
 
@@ -78,6 +124,8 @@ All billed scripts need the user's OK before running: they print the number of c
 estimated cost, then ask for `y` (or take `--yes`). `--dry-run` checks images, questions and
 configuration without any API call. Raw per-sample results are saved after every image, so
 metrics can be recomputed with `--recompute <results.json>` without new API calls.
+This command uses the reference fields embedded in its input. To rescore against a label-only
+revision, join the current `true_portion` and `true_calories` by sample ID in a copy first.
 
 ### How to run
 
@@ -91,11 +139,46 @@ metrics can be recomputed with `--recompute <results.json>` without new API call
 | `just eval-jev --dry-run` | TASK-1.5 plan, cost estimate and a preview of the Jev questions, no calls |
 | `just eval-jev` | TASK-1.5: 30 `tune` images + 6 extras (billed) |
 | `just eval-jev --recompute evaluation/results/jev_vs_vlm.json` | Recompute tables from saved results, no calls |
+| `just eval-benchmark --dry-run` | Prepare all 30 test images, print angle/portion counts, thresholds, estimated calls, and cost |
+| `just eval-benchmark` | Ask for approval, then run the fixed-policy comparison on `test` |
+| `just eval-benchmark --balanced-subset --dry-run` | Validate and prepare the six balanced test images without API calls |
+| `just eval-benchmark --balanced-subset` | Ask for approval, then run both modes on the six-photo diagnostic subset |
+| `just eval-benchmark --balanced-subset --vlm-primary-timeout 30 --vlm-fallback-timeout 60 --out evaluation/results_benchmark_balanced_longer_timeouts.json` | Ask for approval, then run both modes with longer VLM deadlines and save a fresh result |
+
+### TASK-4.1 comparison
+
+Both modes process the same prepared bytes per test sample. Jev-first uses the configured
+cutoffs (defaults 0.70 for dish confidence and 0.05 for image usability). A retake ends the
+first attempt. The VLM-only pipeline disables Jev for that instance. The CLI records the
+effective configuration, benchmark version, catalogue-based reference, predictions, route,
+stage latency, and token usage. It checkpoints after each mode finishes a scan and marks the
+run complete after the final paired summary. Use `--out` to choose a fresh results path.
+
+The runner records `selection` as `full_test` or `balanced_subset` and uses `split: test` for
+both. The balanced selection validates the source version, exact test records, and one image
+per angle/portion cell before calling a provider. It saves by default to
+`evaluation/results_benchmark_balanced.json`. The full test default is
+`evaluation/results_benchmark.json`. Both use the same thresholds and scoring policy.
+
+Dish and portion accuracy use all test photos, including retakes, unsupported dishes, and
+provider failures. Calorie error uses the shared catalogue arithmetic and reports coverage.
+The summary records retakes, VLM usage, Jev hand-offs, failures, P50/P95, and cost coverage.
+The mean cost requires complete usage for all attempted stages. Timing covers the recognition
+service and reports image preparation separately. HTTP, persistence, and user interaction
+belong to the later application evaluation.
 
 Common options: `--limit N` (first N images), `--out PATH`, `--yes`, `-v` (info logs).
 
-Engine mode defaults to GPT-6 Luna (10 s) with Qwen3.8 Flash as fallback (12 s).
-See [ADR 0012](../adr/0012-luna-primary-qwen-fallback.md) for the tuning results.
+The held-out comparison defaults to 20 s per Jev request and 20 s per VLM slot
+(GPT-6 Luna primary and Qwen3.8 Flash fallback). See
+[ADR 0028](../adr/0028-set-scan-model-timeouts-to-20-seconds.md).
+The runner prints the effective provider deadlines during the dry run and before the billing
+prompt. For a diagnostic run, `--vlm-primary-timeout SECONDS` and `--vlm-fallback-timeout SECONDS`
+override their slots independently for both benchmark modes. Each override must be finite and
+greater than zero. The saved `config` contains the actual deadlines. Longer deadlines change
+the conditions for accuracy and latency comparisons. See
+[ADR 0012](../adr/0012-luna-primary-qwen-fallback.md) and
+[ADR 0027](../adr/0027-override-benchmark-vlm-timeouts.md).
 
 ### Image preparation
 
@@ -151,9 +234,9 @@ Suggested values:
 [ADR 0014](../adr/0014-save-jev-threshold-defaults.md) records the selected defaults of `0.70`
 and `0.05`. Evaluation mode continues to sweep its full ranges.
 
-Calorie error uses the resolver formula ([nutrition-resolver](nutrition-resolver.md#formula))
-implemented in `common.py` until TASK-2.2; predicted toppings are filtered to the predicted
-dish's `topping_id`s. A predicted dish not in the catalogue counts as "no estimate".
+Calorie error uses the [nutrition resolver](nutrition-resolver.md) through `common.py`.
+Predicted toppings are filtered to the predicted dish's `topping_id`s. A predicted dish outside
+the catalogue counts as "no estimate".
 
 ## Metrics
 
@@ -176,3 +259,15 @@ no crashes from malformed model output.
 
 `docs/EXPERIMENTAL_RESULTS.md`: Jev-first vs VLM-only comparison, failure-case analysis
 (hidden calories, soup dishes, confident-wrong Jev answers) and the dataset limitation above.
+
+The [UET–VNU course report](../report/README.md) documents the recorded TASK-1.4 and TASK-1.5
+tuning runs, the saved 30-photo TASK-4.1 comparison, the six-photo diagnostic, and Phase 2 backend
+verification. Its results chapter reports each run with its own configuration and denominator.
+The separate TASK-4.3 deliverable remains planned.
+
+The course report illustrates the joint angle and portion distribution with attributed benchmark
+photos and groups each saved tuning outcome by its first failed stage. Group in this order:
+no response, predicted dish outside the catalogue, wrong supported dish, and then (for correct
+dishes) wrong portion, wrong topping set, both, or full match. Use revised benchmark `2.3.0`
+labels, Jev-first at the selected dish cutoff, and the VLM-only baseline. Discuss observable
+evidence, possible causes, and follow-up checks separately from the category counts.

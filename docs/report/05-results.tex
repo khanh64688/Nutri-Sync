@@ -1,0 +1,156 @@
+\chapter{Kết quả thực nghiệm}
+\label{ch:results}
+
+\section{Kiểm tra nhanh đường gọi VLM}
+
+Trong TASK-1.4, cả 10 ảnh có đầu ra được phân tích thành công, đúng mã món và được phục vụ bởi GPT-6 Luna. Không lượt nào chuyển sang nhà cung cấp dự phòng. P50 ghi 6,115 giây, P95 ghi 7,888 giây và giá trị lớn nhất ghi 8,046 giây. Chi phí theo bảng giá có đủ cho cả 10 lượt, trung bình 0,00091525 USD/lượt. Mức này cao hơn mục tiêu 0,0008 USD/lượt khoảng 14,4\%. Tổng chi phí ước tính ghi trong tệp là 0,0091525 USD \cite{runs}.
+
+Đây là kiểm tra đường gọi của một tập con cố định. Chỉ số 10/10 cho thấy luồng phân tích và đối chiếu mã món đã hoạt động với những ảnh này. Cỡ mẫu này không đủ để xác thực tỷ lệ lỗi JSON dưới 1\%. Độ trễ của riêng bước gọi VLM đã cao hơn ngân sách P50 và P95 đầu cuối trong tập quan sát, vì vậy cần đo tiếp khi tích hợp thêm tải ảnh, xác nhận và ghi nhật ký.
+
+\section{Nhận dạng thô của Jev}
+
+TASK-1.5 lưu phiên bản trả về \code{jev-1.14.0} cho các phản hồi Jev. Lần hỏi thứ nhất có câu trả lời cho cả 30 ảnh, không có cờ không phải đồ ăn và trả \code{other} một lần. Jev đạt 20/30 ở top-1 (66,7\%) và 26/30 ở top-3 (86,7\%). Lần hỏi thứ hai chạy cho các món đủ điều kiện trong giao thức thu dữ liệu và không ghi lỗi. Jev có độ trễ P50 lần lượt 303 ms và 307 ms cho hai lượt hỏi, P95 tương ứng 406 ms và 464 ms. Hai phân vị liên quan tới hai tập quan sát và không được cộng trực tiếp để lấy phân vị của tổng.
+
+Top-3 bổ sung sáu dự đoán đúng so với top-1. Số tăng này cho thấy phương án gợi ý có thể hữu ích khi người dùng báo sai món. Danh sách gợi ý còn phụ thuộc cách hiển thị, và hành vi chọn giữa các tên gần nhau chưa được đo. Trong báo cáo, top-3 chỉ phản ánh thứ hạng của nhãn đúng trong đầu ra mô hình.
+
+\section{Chọn ngưỡng món trên tập tinh chỉnh}
+
+Ở \(t=0{,}00\), 1/30 ảnh chuyển tuyến, Jev-first đúng 20/30 và có 9/30 ảnh sai được giữ ở Jev. P95 của cấu hình này là 0,93 giây. Tăng lên \(t=0{,}30\) dẫn đến 2/30 lượt chuyển tuyến, giữ 20/30 món đúng và P95 4,25 giây. Điểm cắt 0,60 chọn 23/30 món đúng, có 11/30 lượt chuyển tuyến, còn hai lượt chấp nhận sai và có P95 8,42 giây. Khi tăng từ 0,60 lên 0,65, một ảnh phở gà được đổi sang phản hồi VLM ngoài danh mục và độ chính xác giảm từ 23 xuống 22 ảnh.
+
+Điểm cắt 0,70 là ngưỡng thấp nhất quan sát được đạt 24/30 món đúng, nên được chọn theo quy tắc đã nêu. Trong 14 ảnh giữ ở Jev, cả 14 đúng tên món. Trong 16 ảnh chuyển tuyến, 10 đúng, năm sai và một lỗi gọi VLM. Không có ảnh chọn sai từ nhánh Jev tại ngưỡng này. Ở các ngưỡng 0,80 đến 0,95, số ảnh đúng vẫn bằng 24 nhưng số lượt chuyển tiếp tăng lên 19 đến 25. Bảng đầy đủ nằm trong Phụ lục~\ref{app:threshold}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=13.3cm,y=0.155cm,font=\small]
+  \foreach \y in {0,5,10,15,20,25,30} {
+    \draw[gray!22] (0,\y) -- (0.95,\y);
+    \node[left] at (0,\y) {\y};
+  }
+  \draw[->] (0,0) -- (1,0);
+  \draw[->] (0,0) -- (0,32);
+  \foreach \x/\label in {0/0,0.2/{0,2},0.4/{0,4},0.6/{0,6},0.7/{0,7},0.8/{0,8},0.95/{0,95}} {
+    \draw (\x,0) -- (\x,-0.45);
+    \node[below] at (\x,-0.45) {\label};
+  }
+  \draw[gray,densely dashed] (0.7,0) -- (0.7,30);
+  \draw[reportblue,very thick] plot coordinates {(0,20)(.05,20)(.1,20)(.15,20)(.2,20)(.25,20)(.30,20)(.35,21)(.4,21)(.45,23)(.50,23)(.55,23)(.60,23)(.65,22)(.70,24)(.75,24)(.80,24)(.85,24)(.90,24)(.95,24)};
+  \draw[reportgreen,very thick,dashed] plot coordinates {(0,1)(.05,1)(.1,1)(.15,1)(.2,1)(.25,1)(.30,2)(.35,5)(.4,7)(.45,9)(.50,9)(.55,10)(.60,11)(.65,12)(.70,16)(.75,16)(.80,19)(.85,19)(.90,21)(.95,25)};
+  \fill[reportblue] (.70,24) circle[radius=2pt];
+  \fill[reportgreen] (.70,16) circle[radius=2pt];
+  \node[above left,text=reportblue] at (.7,24) {24};
+  \node[below right,text=reportgreen] at (.7,16) {16};
+  \node[anchor=west] at (0,34) {Số ảnh trên 30};
+  \node at (.50,-5) {Ngưỡng nhận dạng món Jev};
+  \draw[reportblue,very thick] (.04,-9) -- (.10,-9);
+  \node[anchor=west] at (.11,-9) {Đúng tên món};
+  \draw[reportgreen,very thick,dashed] (.47,-9) -- (.53,-9);
+  \node[anchor=west] at (.54,-9) {Chuyển sang VLM};
+\end{tikzpicture}
+\caption{Số dự đoán đúng và số lượt chuyển tuyến theo ngưỡng trên tập tinh chỉnh.}
+\label{fig:sweep}
+\end{figure}
+
+\section{Tiêu chí chụp lại}
+
+Sáu ảnh suy giảm gồm ba ảnh làm mờ và ba ảnh làm tối. Jev đưa điểm dùng được bằng 0 cho cả sáu. Trên 30 ảnh tinh chỉnh ban đầu, điểm thấp nhất là 0,02, trung vị là 0,98. Ở ngưỡng 0,05, cả sáu ảnh suy giảm bị gắn cờ và một ảnh ban đầu bị yêu cầu chụp lại nhầm (3,3\%). Với ngưỡng 0,10, ba ảnh ban đầu bị gắn cờ, trong khi số ảnh suy giảm được phát hiện vẫn là sáu. Mức 0,05 được chọn làm giá trị khởi tạo \cite{runs}.
+
+Ảnh bị gắn cờ nhầm ở ngưỡng này là \code{SMP-008}, cơm rang dưa bò. Jev nhận đúng tên món với điểm món 0,69, nhưng điểm dùng được là 0,02. VLM cũng trả đúng tên món trong lần chạy. Ảnh này minh họa sự khác biệt giữa điểm chất lượng và điểm tên món, đồng thời cho thấy lý do cần giữ lựa chọn tiếp tục với ảnh. Do mô phỏng món bỏ qua nhánh chụp lại, \code{SMP-008} tiếp tục được chấm ở cả hai tuyến trong phần kết quả tiếp theo.
+
+\section{So sánh trên cùng 30 ảnh}
+
+Bảng~\ref{tab:comparison} chấm các phản hồi của TASK-1.5 trên nhãn 2.3.0. Cả hai cấu hình cùng nhận đúng tên món ở 24 ảnh và sai ở sáu ảnh. Khoảng Wilson 95\% minh họa cho 24/30 là 62,7\% đến 90,5\%. Với mục tiêu 80\% và cách chọn ngưỡng trên tập đang xét, cần số liệu giữ riêng trước khi suy rộng kết quả.
+
+\begin{table}[htbp]
+\centering
+\caption{VLM-only và Jev-first mô phỏng tại ngưỡng 0,70.}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Chỉ số & VLM-only & Jev-first\\
+\midrule
+Số ảnh đúng món & 24/30 & 24/30\\
+Số ảnh đúng khẩu phần & 14/30 & 18/30\\
+Precision phần thêm & 22,22\% & 37,93\%\\
+Recall phần thêm & 6,45\% & 35,48\%\\
+Ảnh có giá trị năng lượng & 27/30 & 27/30\\
+MAE năng lượng tham chiếu (kcal) & 148,78 & 125,44\\
+MAPE năng lượng tham chiếu & 18,96\% & 16,80\%\\
+Số ảnh dùng VLM & 30/30 & 16/30\\
+Lượt không có dự đoán do lỗi & 1 & 1\\
+P50 thời gian nhận dạng (giây) & 6,21 & 5,73\\
+P95 thời gian nhận dạng (giây) & 8,68 & 9,04\\
+Chi phí trung bình (USD/lượt) & Chưa đủ dữ liệu & Chưa đủ dữ liệu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Jev-first khớp thêm bốn nhãn khẩu phần và có 11 mã phần thêm đúng trên 31 mã tham chiếu. VLM-only có hai mã đúng trên 31. Mẫu số dự đoán của precision lần lượt là 29 và 9. Cả hai tuyến dự đoán khẩu phần chuẩn cho hai ảnh mang nhãn nhỏ trên \code{tune}. Hai ca này cho thấy lỗi cụ thể của dự đoán đã lưu. Để ước lượng độ chính xác riêng cho khẩu phần nhỏ cần thêm ảnh có tham chiếu độc lập.
+
+Ba lượt thiếu năng lượng giống nhau ở cả hai chế độ. Hai lượt VLM trả tên ngoài danh mục và một lượt lỗi nhà cung cấp. Cả ba mẫu đều mang nhãn món nước. Jev-first có MAE và MAPE thấp hơn trên cùng 27 ảnh có ước lượng, chiếm 90\% tập tinh chỉnh.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả theo nhóm món và số ảnh có ước lượng ở cả hai cấu hình.}
+\label{tab:types}
+\begin{tabularx}{\linewidth}{@{}Yccrr@{}}
+\toprule
+Nhóm & Đúng mỗi tuyến & Có ước lượng & \multicolumn{2}{c}{MAPE tham chiếu}\\
+\cmidrule(l){4-5}
+ & & & VLM-only & Jev-first\\
+\midrule
+Món khô & 14/15 & 15/15 & 17,85\% & 13,39\%\\
+Món nước & 7/12 & 9/12 & 18,81\% & 23,35\%\\
+Món ăn nhẹ & 3/3 & 3/3 & 24,89\% & 14,24\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Với món khô, MAPE của Jev-first giảm 4,46 điểm phần trăm so với VLM-only. Với món nước, MAPE tăng 4,54 điểm mặc dù nhận đúng cùng số ảnh. Có chín ảnh món nước tham gia MAPE, nên gộp tỷ lệ của cả nhóm mà bỏ qua ba lượt vắng ước lượng sẽ che mất một phần khó khăn. Món ăn nhẹ chỉ gồm ba ảnh. Chênh lệch lớn của nhóm nhỏ này cần thêm ảnh trước khi quy về lợi thế của một tuyến.
+
+\section{Độ trễ, chi phí và lượt thất bại}
+
+Ở ngưỡng 0,70, P50 giảm 0,48 giây và P95 tăng 0,36 giây so với VLM-only. Vì nhánh Jev giữ 14 trong 30 ảnh, trung vị vẫn nằm ở nhóm chuyển tuyến. Ở nhóm này, thời gian Jev lần 1 được cộng vào lượt gọi VLM.
+
+Mẫu \code{SMP-048} ghi lỗi VLM sau khoảng 22 giây, với thông báo nhà cung cấp dự phòng hết thời gian chờ. Nguyên nhân lỗi ở nhà cung cấp chính chưa rõ. Trường \code{parse\_failures} đếm một lượt vì gộp mọi lượt VLM lỗi. Lần đánh giá tích hợp cần tách lỗi gọi dịch vụ, hết thời gian, phản hồi trống, từ chối và lỗi xác thực lược đồ.
+
+Ở ngưỡng 0,70, chi phí trung bình chưa xác định vì lượt thất bại thiếu dữ liệu token. Các ngưỡng có đủ chi phí đạt từ 0,000348 đến 0,000461 USD/lượt và đúng từ 20 đến 21 món. Cần đo đủ chi phí ở ngưỡng 0,70 để biết việc giảm 14 lượt gọi VLM có giúp đạt trần chi phí.
+
+\section{Đánh giá trực tiếp trên 30 ảnh giữ riêng}
+\label{sec:heldout-results}
+
+Tệp TASK-4.1 ghi đủ 30 lượt ở mỗi chế độ với cấu hình nêu tại Chương~\ref{ch:method}. Các chỉ số nhận dạng dùng toàn bộ 30 ảnh, kể cả yêu cầu chụp lại và món ngoài danh mục. Các chỉ số năng lượng dùng mẫu số theo độ phủ trong từng cột \cite{testresults}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Kết quả TASK-4.1 trên toàn bộ tập kiểm thử 2.3.0.}
+\label{tab:heldout-results}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Chỉ số & Jev-first & VLM-only\\
+\midrule
+Đúng món top-1 & 23/30 (76,7\%) & 23/30 (76,7\%)\\
+Đúng khẩu phần & 13/30 (43,3\%) & 12/30 (40,0\%)\\
+Đúng khẩu phần, cân bằng góc--nhãn & 33,12\% & 31,73\%\\
+Ảnh dùng VLM & 11/30 & 30/30\\
+Yêu cầu chụp lại / món ngoài danh mục & 1 / 1 & 0 / 3\\
+Lỗi không có phản hồi nhận dạng & 0 & 0\\
+Có ước lượng năng lượng & 28/30 & 27/30\\
+MAE năng lượng (kcal) & 128,86 & 144,11\\
+MAPE năng lượng & 17,94\% & 19,07\%\\
+MAPE món khô / món nước & 18,25\% / 15,72\% & 19,85\% / 20,15\%\\
+P50 / P95 nhận dạng (giây) & 1,36 / 14,93 & 11,62 / 24,44\\
+Lượt đủ thông tin chi phí & 30/30 & 28/30\\
+Chi phí bình quân (USD/lượt) & 0,000592 & Chưa đủ dữ liệu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hai chế độ cùng đúng 21 ảnh và cùng sai 5 ảnh. Mỗi chế độ đúng riêng 2 ảnh. Jev-first giảm số ảnh gọi VLM từ 30 xuống 11, phù hợp với H1 trong lượt đo này. Cả hai thiếu một ảnh đúng để đạt mốc top-1 80\%. Trên 26 ảnh có ước lượng từ cả hai chế độ, MAPE lần lượt là 18,78\% và 18,91\%. Chênh lệch 0,13 điểm phần trăm có cùng hướng với H2; cỡ mẫu và mức chênh lệch giới hạn kết luận. Hai lượt VLM-only dùng dự phòng có chi phí của lượt trả lời nhưng thiếu thông tin chi phí của lượt chính, nên không tính được mức bình quân đầy đủ cho chế độ này.
+
+Cả hai chế độ đều sai ba nhãn khẩu phần nhỏ trên tập giữ riêng. Quy tắc chỉ dùng góc chụp đúng 25/30 ảnh khi tính thô và đạt 33,33\% khi cho trọng số bằng nhau ở sáu ô góc--khẩu phần. Độ chính xác cân bằng của hai chế độ trong Bảng~\ref{tab:heldout-results} đều thấp hơn mốc này. Một số ô chỉ có một ảnh, vì vậy kết quả cân bằng là chỉ số chẩn đoán cho tập hiện tại.
+
+\subsection{Lượt chẩn đoán sáu ảnh và kiểm thử backend}
+
+Lượt sáu ảnh chọn một ảnh ở mỗi ô góc--khẩu phần. Hai chế độ cùng đúng món ở 4/6 ảnh; Jev-first đúng khẩu phần ở 2/6 và VLM-only ở 3/6. Cả hai sai hai ảnh nhỏ của tập con. Một ảnh làm thay đổi kết quả 16,7 điểm phần trăm. Lượt này dùng thời hạn riêng và báo độc lập với lượt 30 ảnh \cite{testresults}.
+
+Với dịch vụ giả lập, \code{just test} chạy đạt 197 ca ngoại tuyến. Lệnh \code{just test-coverage} đo độ phủ kết hợp dòng mã và nhánh là 91,52\% trên phạm vi backend được cấu hình, gồm 92,18\% ở nhóm dịch vụ và 93,62\% ở nhóm API. Kết quả kiểm thử xác nhận hành vi của mã nguồn. Các phép đo về chất lượng nhận dạng và độ trễ dịch vụ thực lấy từ những lượt đánh giá ở trên \cite{backendverification}.
