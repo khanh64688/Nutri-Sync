@@ -71,6 +71,8 @@ frontend/dist/
 frontend/build/
 frontend/.next/
 frontend/out/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
 
 # ==============================================================================
 # IDEs & Code Editors

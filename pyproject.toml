@@ -1,4 +1,4 @@
-[project]
+    [project]
 name = "nutrisync"
 version = "0.1.0"
 description = "Food Vision Nutrition Parser - Vietnamese dish nutrition from photos using VLMs (Phase 1)"

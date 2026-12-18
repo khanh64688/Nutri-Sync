@@ -19,6 +19,30 @@ backend port="8000":
 backend-stop port="8000":
     uv run python -m backend.dev_server stop {{quote(port)}}
 
+# Start the frontend development server. Use `just frontend 3001` for another port.
+frontend port="3000":
+    npm --prefix frontend run dev -- --port {{quote(port)}}
+
+# Build the backend Docker image using the build cache.
+docker-build:
+    docker compose build backend
+
+# Rebuild the backend Docker image without the build cache.
+docker-rebuild:
+    docker compose build --no-cache backend
+
+# Pull the PostgreSQL image configured in compose.yaml.
+docker-pull-db:
+    docker compose pull db
+
+# Start the Compose stack in the background. Use `just docker-up --build` to build first.
+docker-up *args:
+    docker compose up -d {{args}}
+
+# Stop and remove Compose containers while preserving data volumes.
+docker-down:
+    docker compose down
+
 # Run offline tests (no real API calls). Extra args go to pytest, e.g. `just test -k fallback`
 test *args:
     uv run pytest {{args}}

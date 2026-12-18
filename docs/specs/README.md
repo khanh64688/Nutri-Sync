@@ -24,5 +24,5 @@ Rules:
 | [image-service](image-service.md) | Server-side image normalisation | Implemented | TASK-2.1 |
 | [api](api.md) | FastAPI endpoints | Scan, reject, confirm implemented | TASK-2.3 |
 | [persistence](persistence.md) | Database tables | Implemented | TASK-2.4 |
-| [frontend](frontend.md) | Mobile web app | Planned | TASK-3.1–3.4 |
+| [frontend](frontend.md) | Mobile web app | Partially implemented (app shell, Compose and API proxy) | TASK-3.1–3.4 |
 | [evaluation](evaluation.md) | Benchmark dataset, scripts, metrics | Partially implemented (tuning results saved, held-out runner ready) | TASK-0.2, 1.4, 1.5, 4.1–4.3 |

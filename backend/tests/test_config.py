@@ -1,4 +1,4 @@
-"""Tests for Jev configuration."""
+"""Tests for application configuration."""
 
 from runpy import run_path
 
@@ -68,3 +68,15 @@ def test_jev_model_required_only_when_enabled(monkeypatch):
 
     monkeypatch.setenv("JEV_ENABLED", "false")
     assert not run_path(config.__file__)["settings"].JEV_ENABLED
+
+
+@pytest.mark.parametrize("password", [None, "", "test:password@db"])
+def test_postgres_password_setting(monkeypatch, password):
+    if password is None:
+        monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+    else:
+        monkeypatch.setenv("POSTGRES_PASSWORD", password)
+
+    resolved = run_path(config.__file__)["settings"]
+
+    assert resolved.POSTGRES_PASSWORD == (password or None)

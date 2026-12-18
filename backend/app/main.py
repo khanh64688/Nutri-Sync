@@ -23,7 +23,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         catalogue = load_catalogue()
         recognizer = pipeline if pipeline is not None else ScanPipeline(catalogue=catalogue)
-        database = Database(database_url or settings.DATABASE_URL, settings.DATABASE_PASSWORD)
+        database = Database(database_url or settings.DATABASE_URL, settings.POSTGRES_PASSWORD)
         try:
             await database.initialize()
             store = MealStore(database, upload_dir or settings.UPLOAD_DIR, settings.SCAN_SESSION_TTL_MINUTES)

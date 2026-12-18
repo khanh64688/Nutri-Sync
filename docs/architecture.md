@@ -38,14 +38,16 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 | Image service | `backend/app/services/image_service.py` | ✅ | [image-service](specs/image-service.md) |
 | HTTP API (FastAPI) | `backend/app/main.py`, `backend/app/api/endpoints/meals.py` | ✅ | [api](specs/api.md) |
 | Persistence (SQLAlchemy 2) | `backend/app/core/database.py`, `backend/app/models/db_models.py` | ✅ | [persistence](specs/persistence.md) |
-| Mobile web frontend | `frontend/` | ⬜ | [frontend](specs/frontend.md) |
+| Mobile web frontend | `frontend/` | 🟡 | [frontend](specs/frontend.md) |
 | Benchmark & evaluation | `evaluation/` | 🟡 | [evaluation](specs/evaluation.md) |
 
 ```text
 ┌──────────── Mobile web (frontend) ────────────┐
 │ Camera + client compression → Confirmation UI │
 └───────────────────────┬───────────────────────┘
-                        │ HTTPS (multipart image / JSON)
+                        │ Same-origin /api/v1 (multipart image / JSON)
+                 Next.js API proxy
+                        │ HTTP to backend:8000 (Compose)
 ┌───────────────────────▼───────────────────────────────────────────────┐
 │ FastAPI  /api/v1/meals/scan · /scan/{id}/reject · /confirm            │
 │   │                                                                   │
@@ -92,8 +94,10 @@ It records the effective cutoffs and per-stage telemetry for the paired comparis
 
 The meal API stores scan outcomes in the database and uploaded JPEGs under `UPLOAD_DIR` so reject
 can reuse them. Confirm saves the recalculated meal and closes its session in one transaction.
-Docker Compose runs FastAPI and PostgreSQL with separate data and upload volumes. See
-[ADR 0033](adr/0033-persist-meals-and-run-postgres-in-compose.md).
+Docker Compose runs Next.js, FastAPI and PostgreSQL as separate services. Next.js forwards
+same-origin `/api/v1/` requests to the internal FastAPI service on port 8000. FastAPI and
+PostgreSQL use dedicated data and upload volumes. See [ADR 0033](adr/0033-persist-meals-and-run-postgres-in-compose.md)
+and [ADR 0042](adr/0042-containerize-frontend-and-proxy-api.md).
 
 ### VLM engine internals (✅)
 
@@ -118,7 +122,9 @@ Calorie formula (verified against all 60 ground-truth samples):
 
 ## 6. Configuration
 
-Single source: `backend/app/core/config.py`, values from `.env` (template `.env.example`).
+Backend configuration: `backend/app/core/config.py`, values from `.env` (template `.env.example`).
+The frontend proxy uses build-time settings in `frontend/next.config.ts`, supplied by Compose
+or local frontend environment overrides.
 VLM slots: `VLM_{PRIMARY,FALLBACK}_{PROVIDER,MODEL,TIMEOUT_SECONDS}`, `VLM_FALLBACK_ENABLED`;
 Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEOUT_SECONDS`,
 `JEV_DISH_MIN_SCORE`, `JEV_IMAGE_MIN_SCORE`. Full list: [configuration spec](specs/configuration.md).

@@ -11,6 +11,8 @@
 
 - Base path `/api/v1`. JSON responses validated by Pydantic models
   ([data-contract](data-contract.md)). CORS from `CORS_ORIGINS`.
+- Browser clients use relative `/api/v1/` URLs via the [Next.js API proxy](frontend.md#deployment-and-api-proxy).
+  Compose forwards these requests to the internal backend service on port 8000.
 - Errors: `{"error": {"code": "<snake_case>", "message": "<Vietnamese, user-friendly>"}}`;
   never leak stack traces, provider errors or keys.
 - Start one local worker in the foreground with `just backend`. The default address is

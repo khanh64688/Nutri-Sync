@@ -50,7 +50,7 @@ Docs:
   [ADR 0015](docs/adr/0015-record-phase-one-evaluation-results.md).
 - Phase 2 is complete. TASK-2.1–2.5 cover image preparation, the nutrition resolver, FastAPI
   meal endpoints, SQLAlchemy persistence, Docker Compose with PostgreSQL, and offline backend tests.
-  The Phase 3 frontend is planned.
+  TASK-3.1 implements the frontend shell and API proxy. Compose runs all three services.
 - Phase 4: TASK-4.1 has saved full and balanced held-out benchmark runs. TASK-4.2–4.3 remain
   pending. Ask before billed calls, including `just eval-benchmark`.
 
@@ -108,6 +108,12 @@ Common commands are **just** recipes (`justfile`); run `just` to list them.
 | --- | --- |
 | Install / refresh env | `just setup` (= `uv sync`) |
 | Start / stop local backend | `just backend` / `just backend-stop` (optional port argument, default 8000) |
+| Start local frontend | `just frontend` (optional port argument, default 3000; stop with Ctrl+C) |
+| Build / rebuild backend Docker image | `just docker-build` / `just docker-rebuild` |
+| Pull PostgreSQL image | `just docker-pull-db` |
+| Start / stop full Docker Compose stack | `just docker-up [--build]` / `just docker-down` |
+| Start only the Compose backend and PostgreSQL | `just docker-up backend` |
+| Offline frontend proxy test | `npm --prefix frontend run test:proxy` |
 | Offline tests | `just test` (extra args go to pytest: `just test -k fallback`) |
 | Offline backend coverage | `just test-coverage` (80% combined line and branch minimum) |
 | Live (billed) API tests | `just test-live` |

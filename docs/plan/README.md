@@ -77,3 +77,10 @@ Anything deliberately left out.
 | [0033](0033-persist-meals-and-run-postgres-in-compose.md) | Persist meals and run PostgreSQL in Compose | Done |
 | [0034](0034-gate-offline-backend-coverage.md) | Gate offline backend coverage | Done |
 | [0035](0035-update-course-report-with-backend-and-held-out-results.md) | Update the course report with backend and held-out results | Done |
+| [0036](0036-add-docker-compose-just-recipes.md) | Add Docker Compose recipes to just | Done |
+| [0037](0037-publish-postgres-on-loopback.md) | Publish PostgreSQL on loopback | Done |
+| [0038](0038-centralize-compose-database-settings.md) | Centralize Compose database settings | Done |
+| [0039](0039-share-postgres-password-setting.md) | Share the PostgreSQL password setting | Done |
+| [0040](0040-bootstrap-mobile-web-frontend.md) | Bootstrap the mobile web frontend | Done |
+| [0041](0041-add-frontend-just-recipe.md) | Add the frontend development command to just | Done |
+| [0042](0042-containerize-frontend-and-proxy-api.md) | Containerize the frontend and proxy the meal API | Done |

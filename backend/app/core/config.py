@@ -107,7 +107,7 @@ class Settings:
     )
     UPLOAD_DIR: Path = ROOT_DIR / os.getenv("UPLOAD_DIR", "backend/app/uploads")
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./backend/app/data/nutrisync.db")
-    DATABASE_PASSWORD: str | None = os.getenv("DATABASE_PASSWORD") or None
+    POSTGRES_PASSWORD: str | None = os.getenv("POSTGRES_PASSWORD") or None
     SCAN_SESSION_TTL_MINUTES: int = int(os.getenv("SCAN_SESSION_TTL_MINUTES", "15"))
     if SCAN_SESSION_TTL_MINUTES <= 0:
         raise ValueError("SCAN_SESSION_TTL_MINUTES must be a positive integer.")

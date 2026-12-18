@@ -26,6 +26,7 @@ Nutri_Sync/
 │
 ├── frontend/                            # Giao diện Web di động (Mobile-First Web App)
 │   └── src/
+│       ├── app/                         # Các trang và bố cục dùng chung (Next.js)
 │       ├── components/                  # Giao diện Camera, Slider, Confirmation UI
 │       ├── services/                    # Xử lý nén ảnh client-side & gọi API
 │       └── types/                       # TypeScript interfaces
@@ -55,16 +56,60 @@ VLM gọi OpenAI GPT-6 Luna trước, với thời gian chờ 10 giây. Khi lư�
 - Hướng dẫn cho AI agent: [AGENTS.md](AGENTS.md).
 - Mọi thay đổi: viết ADR trong [docs/adr/](docs/adr/) trước, rồi kế hoạch trong [docs/plan/](docs/plan/), sau đó mới triển khai.
 
-## Chạy backend với PostgreSQL
+## Chạy toàn bộ ứng dụng với Docker Compose
 
 ```bash
-docker compose up --build
+just docker-up --build
 ```
 
-Mở [Swagger UI](http://localhost:8000/docs). FastAPI và PostgreSQL chạy trong hai container riêng.
-`docker compose down` dừng hệ thống và giữ dữ liệu trong volume. Khi chạy trực tiếp bằng
+Mở [NutriSync](http://localhost:3000) và [Swagger UI](http://localhost:8000/docs).
+Next.js, FastAPI và PostgreSQL chạy trong ba container riêng. Giao diện gửi yêu cầu đến
+`/api/v1/` cùng nguồn, Next.js chuyển tiếp đến backend qua mạng nội bộ Docker.
+Đổi cổng giao diện bằng `FRONTEND_PORT` trong `.env` (mặc định 3000). Để thử giao diện
+trên điện thoại cùng mạng LAN, đặt `FRONTEND_BIND_HOST=0.0.0.0` rồi truy cập địa chỉ IP
+của máy chạy Docker và cổng giao diện. Mặc định giao diện chỉ mở trên loopback.
+
+Cấu hình PostgreSQL trong `.env` bằng `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` và
+`POSTGRES_PORT`. Có thể kết nối từ máy tính qua `127.0.0.1` với cổng `POSTGRES_PORT` (mặc định
+5432), database và tài khoản mặc định là `nutrisync`. Các biến khởi tạo chỉ tạo tài khoản và
+database khi volume còn trống. Nếu đã có dữ liệu, cần cập nhật tài khoản và database trong
+PostgreSQL khi đổi các giá trị này.
+`just docker-up --build` dựng cả hai image ứng dụng. `just docker-build` dựng image backend,
+`just docker-rebuild` dựng lại image backend từ đầu và
+`just docker-pull-db` tải image PostgreSQL. `just docker-down` dừng hệ thống và giữ dữ liệu trong
+volume. Khi chạy trực tiếp bằng
 `just backend`, ứng dụng dùng SQLite theo mặc định. Xem [đặc tả lưu trữ](docs/specs/persistence.md)
 để đổi cổng và cấu hình cơ sở dữ liệu.
+
+## Chạy frontend trên máy cục bộ
+
+Yêu cầu Node.js 20.9+ và npm. Cài thư viện và chạy từ thư mục gốc:
+
+```bash
+npm --prefix frontend ci
+just frontend
+```
+
+Mở [NutriSync](http://localhost:3000). Dùng `just frontend 3001` để đổi cổng và Ctrl+C để dừng.
+Chạy `just backend` hoặc `just docker-up backend` trong một cửa sổ khác để dùng API.
+Nếu đang chạy đầy đủ Docker Compose, dừng container frontend bằng `docker compose stop frontend`
+trước khi chạy `just frontend` trên cùng cổng.
+Proxy chuyển tiếp đến `http://127.0.0.1:8000` theo mặc định. Nếu backend chạy trên địa chỉ
+khác, tạo `frontend/.env.local` theo mẫu `frontend/.env.example` rồi đặt `BACKEND_ORIGIN`
+và khởi động lại frontend. Cấu hình thời gian chờ proxy bằng `BACKEND_PROXY_TIMEOUT_MS`
+(mặc định 120.000 ms). Khi thay đổi cấu hình proxy của Compose, chạy lại `just docker-up --build`.
+Giao diện hiện có trang quét món ăn và nhật ký
+với bố cục ưu tiên thiết bị di động. Chụp ảnh, nhận diện, xác nhận và lưu bữa ăn sẽ được
+triển khai trong TASK-3.2–3.4.
+
+Các lệnh chạy trong `frontend/`:
+
+- `npm run typecheck`: kiểm tra kiểu TypeScript.
+- `npm run test:proxy`: kiểm tra proxy API với máy chủ giả lập cục bộ, không gọi AI.
+- `npm run build`: dựng bản production; `npm run start`: chạy bản production.
+- `npm run generate:types`: cập nhật kiểu dữ liệu từ OpenAPI của FastAPI sau khi đã
+  cài môi trường Python bằng `just setup` tại thư mục gốc. Lệnh không gọi AI.
+- `npm run generate:types -- --check`: kiểm tra kiểu API đã sinh có khớp OpenAPI hiện tại.
 
 ## Tài liệu chi tiết
 - **[Tài liệu Yêu cầu Sản phẩm (PRD)](docs/PRD_NutriSync_Phase1.md)**: Chi tiết bài toán, phạm vi, kiến trúc hệ thống và chỉ số nghiệm thu.
