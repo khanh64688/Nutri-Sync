@@ -46,8 +46,9 @@ for dish confidence. The pipeline applies the routing rules below.
 ## "Sai món" (wrong dish)
 
 1. The client first shows Jev's top 2–3 alternatives from the original scan (no server call).
-   Picking one goes straight to confirmation with that `dish_id` (portion/toppings re-asked via
-   Jev call 2, or left for the user to set).
+   Picking one goes straight to confirmation with that `dish_id`, a standard portion and no
+   extra toppings. The user adjusts those values using the catalogue review data returned in
+   the original scan (TASK-3.3).
 2. If none fits: `rescan_after_reject` calls the VLM engine with
    `context_notes = "Người dùng xác nhận đây KHÔNG phải món <dish_name> (<dish_id>)."` using the
    image stored in the scan session (no re-upload). Rules 6–8 apply; a VLM answer equal to the

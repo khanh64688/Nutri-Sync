@@ -71,6 +71,10 @@ eval-jev *args:
 eval-benchmark *args:
     uv run python -m evaluation.scripts.run_benchmark {{args}}
 
+# TASK-4.2: reproduce final statistics and charts from saved results (offline).
+report-charts *args:
+    uv run python -m evaluation.scripts.generate_report_charts {{args}}
+
 # Send one billed photo request to Jev after confirmation. `--dry-run` makes no calls.
 check-jev *args:
     uv run python -m evaluation.scripts.check_jev {{args}}

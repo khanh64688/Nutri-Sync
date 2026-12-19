@@ -1,18 +1,20 @@
 # Spec: Benchmark and evaluation
 
-- **Status:** TASK-1.4 and TASK-1.5 are complete on benchmark `2.2.0`. The VLM check parsed
+- **Status:** Implemented (TASK-0.2, TASK-1.4–1.5, TASK-4.1–4.3). TASK-1.4 and TASK-1.5 are complete on benchmark `2.2.0`. The VLM check parsed
   and correctly classified 10 of 10 photos. The Jev sweep set the initial thresholds.
   [ADR 0015](../adr/0015-record-phase-one-evaluation-results.md) records the tuning results.
   Benchmark `2.3.0` revises five portion labels. The [course report](../report/README.md)
   rescores the saved tuning predictions against those labels. The TASK-4.1 runner is implemented.
   It reports an angle-balanced portion score and can run the six-photo balanced subset on demand
   with optional VLM deadlines for timeout diagnostics.
-  Saved full and balanced held-out runs on benchmark `2.3.0` are available. The charts and separate
-  experimental-results artifact for TASK-4.2–4.3 remain planned.
+  Saved full and balanced held-out runs on benchmark `2.3.0` are available. TASK-4.2–4.3 are complete
+  with offline metrics, five charts and the [experimental report](../EXPERIMENTAL_RESULTS.md)
+  ([ADR 0047](../adr/0047-complete-held-out-metrics-and-research-report.md)). Physical-device and
+  independently measured meal evaluation remain follow-up research.
 - **Location:** `evaluation/dataset/` (implemented), `evaluation/scripts/`,
-  `evaluation/results/`, `evaluation/charts/` (planned)
+  `evaluation/results/`, `evaluation/charts/`
 - **Tests:** `backend/tests/test_ground_truth.py`, `backend/tests/test_evaluation.py` (scripts,
-  offline)
+  offline), `backend/tests/test_report_charts.py` (offline report scoring and export)
 
 ## Dataset (implemented)
 
@@ -112,7 +114,7 @@ Scripts read `splits.json` and run only on their own set. Design: [ADR 0008](../
 | `evaluation/scripts/test_vlm_standalone.py` | 1.4 | ✅ | Complete on benchmark `2.2.0` | First 10 `tune` images through the VLM engine or one slot: parse success, latency, provider, tokens, cost |
 | `evaluation/scripts/compare_jev_vs_vlm.py` | 1.5 | ✅ | Complete on benchmark `2.2.0` | `tune` set, 30 images (+ blurry/dark extras): Jev-first vs VLM-only; suggests Jev thresholds |
 | `evaluation/scripts/run_benchmark.py` | 4.1 | ✅ | Implemented | `test` set, 30 images: paired scan-pipeline results in `evaluation/results_benchmark.json` |
-| `evaluation/scripts/generate_report_charts.py` | 4.2 | — | Planned | Metrics tables and charts from saved results |
+| `evaluation/scripts/generate_report_charts.py` | 4.2 | — | Implemented | Metrics tables and charts from saved results |
 
 `evaluation/scripts/common.py` handles datasets, splits, image preparation, metrics, costs, and
 confirmation. The Jev scripts use the backend [Jev adapter](jev-service.md) for question
@@ -144,6 +146,7 @@ revision, join the current `true_portion` and `true_calories` by sample ID in a 
 | `just eval-benchmark --balanced-subset --dry-run` | Validate and prepare the six balanced test images without API calls |
 | `just eval-benchmark --balanced-subset` | Ask for approval, then run both modes on the six-photo diagnostic subset |
 | `just eval-benchmark --balanced-subset --vlm-primary-timeout 30 --vlm-fallback-timeout 60 --out evaluation/results_benchmark_balanced_longer_timeouts.json` | Ask for approval, then run both modes with longer VLM deadlines and save a fresh result |
+| `just report-charts` | Recompute both saved runs offline and export metrics and charts |
 
 ### TASK-4.1 comparison
 
@@ -244,9 +247,10 @@ the catalogue counts as "no estimate".
 | --- | --- |
 | Dish top-1 accuracy | predicted `dish_id` == `true_dish_id` |
 | Portion accuracy | predicted portion == `true_portion` |
-| Topping precision / recall | per sample, over `true_toppings` |
+| Portion precision / recall | per label, missing predictions are false negatives for the true label |
+| Topping precision / recall | micro-aggregate intersections and differences of topping ID sets per sample; missing predictions contribute reference toppings as false negatives |
 | Calorie MAE / MAPE | via the resolver; split dry vs soup (PRD: MAPE ≤ 15% dry, ≤ 25% soup) |
-| Confident-wrong rate | wrong dish with Jev score ≥ `JEV_DISH_MIN_SCORE` (silent errors) |
+| Confident-wrong rate | wrong dish accepted directly by Jev, divided by all scans; also report the denominator among accepted Jev scans |
 | Hand-off rate | share of scans that used the VLM |
 | Retake rate | share flagged unusable (should be ~0 on this set) |
 | Latency P50 / P95 | end-to-end and per stage |
@@ -255,15 +259,40 @@ the catalogue counts as "no estimate".
 Acceptance targets (PRD): top-1 ≥ 80%, MAPE as above, P50 ≤ 3.0s (system) / ≤ 2.5s (target),
 no crashes from malformed model output.
 
+### TASK-4.2 offline report generation
+
+`just report-charts` validates both complete TASK-4.1 artifacts against the current benchmark
+version, exact split/subset membership and embedded labels, then recomputes their summaries
+using the runner's shared scoring and backend nutrition resolver. Inputs are read-only. Use
+`--full`, `--balanced`, `--out-dir` and `--report-assets` to select alternate inputs and output
+directories. It never calls a recognition provider.
+
+`evaluation/charts/metrics.json` stores both runs independently with their original
+configuration, sample counts, summaries, per-type nutrition error and coverage, per-label
+portion precision/recall, topping TP/FP/FN, route and stage breakdown, paired coverage/errors,
+accepted-Jev wrong cases, and per-sample signed calorie errors. Percentages use their stated
+denominators. Missing estimates are excluded from calorie errors and included in recognition
+accuracy. Known cost divided by all scans is a lower bound when any scan has missing usage;
+full means are null in that case. Provider-level JSON failure rates cannot be reconstructed
+from the saved telemetry. Report latency is recognition-service latency, with image preparation
+and recorded stage latencies separately.
+
+Matplotlib exports PNG figures for the primary full test run into `evaluation/charts/` and
+matching vector PDF figures into `docs/report/assets/charts/` for the LaTeX report. Show
+recognition metrics, per-label portion confusion, calorie MAE/MAPE by reference dish type,
+latency/routing/cost, and signed errors and first-failed-stage counts. Both runs are analyzed
+in the numerical output, but the six-photo diagnostic is never pooled with the full test run.
+
 ## Report (TASK-4.3)
 
 `docs/EXPERIMENTAL_RESULTS.md`: Jev-first vs VLM-only comparison, failure-case analysis
 (hidden calories, soup dishes, confident-wrong Jev answers) and the dataset limitation above.
 
 The [UET–VNU course report](../report/README.md) documents the recorded TASK-1.4 and TASK-1.5
-tuning runs, the saved 30-photo TASK-4.1 comparison, the six-photo diagnostic, and Phase 2 backend
-verification. Its results chapter reports each run with its own configuration and denominator.
-The separate TASK-4.3 deliverable remains planned.
+tuning runs, the saved 30-photo TASK-4.1 comparison, the six-photo diagnostic, and the Phase 2–4
+offline verification. Its results chapter reports each run with its own configuration and denominator.
+The separate TASK-4.3 deliverable uses the generated metrics and links to the figures. The root
+README provides startup, scanning, meal confirmation, journal and reproduction guidance.
 
 The course report illustrates the joint angle and portion distribution with attributed benchmark
 photos and groups each saved tuning outcome by its first failed stage. Group in this order:

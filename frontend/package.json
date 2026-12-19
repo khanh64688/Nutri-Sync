@@ -11,6 +11,9 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:proxy": "node tests/api-proxy.test.mjs",
+    "test:scan": "node tests/camera-capture.test.mjs",
+    "test:review": "node tests/meal-review.test.mjs",
+    "test:journal": "node tests/daily-log.test.mjs",
     "generate:types": "node scripts/generate-api-types.mjs"
   },
   "dependencies": {
@@ -24,6 +27,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "openapi-typescript": "^7.0.0",
+    "playwright": "1.66.1",
     "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"

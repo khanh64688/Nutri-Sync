@@ -84,3 +84,10 @@ Anything deliberately left out.
 | [0040](0040-bootstrap-mobile-web-frontend.md) | Bootstrap the mobile web frontend | Done |
 | [0041](0041-add-frontend-just-recipe.md) | Add the frontend development command to just | Done |
 | [0042](0042-containerize-frontend-and-proxy-api.md) | Containerize the frontend and proxy the meal API | Done |
+| [0043](0043-implement-camera-capture-and-scan.md) | Implement camera capture and scan submission | Done |
+| [0044](0044-implement-meal-review-and-confirmation.md) | Implement meal review and confirmation | Done |
+| [0045](0045-implement-daily-meal-dashboard.md) | Implement the daily meal dashboard | Done |
+| [0046](0046-update-course-report-with-frontend-flow.md) | Update the course report with the end-to-end product flow | Done |
+| [0047](0047-complete-held-out-metrics-and-research-report.md) | Complete the held-out metrics and research report | Done |
+| [0048](0048-finalize-submission-report-and-html-presentation.md) | Finalize the submission report and HTML presentation | Done |
+| [0049](0049-prepare-five-minute-speaking-script.md) | Prepare the five-minute presentation script | Done |

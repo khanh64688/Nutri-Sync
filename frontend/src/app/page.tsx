@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { Metadata } from "next";
+import CameraCapture from "@/components/CameraCapture";
 
 export const metadata: Metadata = { title: "Quét món ăn" };
 
@@ -13,36 +13,7 @@ export default function ScanPage() {
         </p>
       </div>
 
-      <section className="surface scan-card" aria-labelledby="scan-heading">
-        <div className="sample-photo">
-          <Image
-            src="/meal-example.jpg"
-            alt="Ảnh minh họa một tô bún mọc chụp cận cảnh"
-            fill
-            sizes="(min-width: 768px) 45vw, 100vw"
-            className="object-cover"
-          />
-          <div className="photo-frame" aria-hidden="true">
-            <span /><span /><span /><span />
-          </div>
-          <span className="photo-label">Ảnh minh họa</span>
-        </div>
-
-        <div className="scan-details">
-          <h2 id="scan-heading" className="section-title">Quét món ăn</h2>
-          <p id="capture-status" className="text-muted leading-relaxed">
-            Tính năng chụp và tải ảnh đang được phát triển.
-          </p>
-          <div className="mt-4 grid gap-3 min-[360px]:grid-cols-2 sm:mt-5 md:grid-cols-1">
-            <button type="button" className="primary-action" disabled aria-describedby="capture-status">
-              Chụp ảnh
-            </button>
-            <button type="button" className="secondary-action" disabled aria-describedby="capture-status">
-              Chọn ảnh
-            </button>
-          </div>
-        </div>
-      </section>
+      <CameraCapture />
 
       <section className="tips" aria-labelledby="tips-heading">
         <h2 id="tips-heading" className="section-title">Mẹo chụp ảnh</h2>

@@ -50,9 +50,15 @@ Docs:
   [ADR 0015](docs/adr/0015-record-phase-one-evaluation-results.md).
 - Phase 2 is complete. TASK-2.1–2.5 cover image preparation, the nutrition resolver, FastAPI
   meal endpoints, SQLAlchemy persistence, Docker Compose with PostgreSQL, and offline backend tests.
-  TASK-3.1 implements the frontend shell and API proxy. Compose runs all three services.
-- Phase 4: TASK-4.1 has saved full and balanced held-out benchmark runs. TASK-4.2–4.3 remain
-  pending. Ask before billed calls, including `just eval-benchmark`.
+- Phase 3 is complete. TASK-3.1 implements the frontend shell and API proxy. Compose runs all three services.
+  TASK-3.2 implements native camera/photo selection, client-side compression and scan results.
+  TASK-3.3 implements dish alternatives, local portion/topping adjustments and saving a confirmed meal.
+  TASK-3.4 implements the date-based daily meal log, editable calorie goal and macro summary.
+- Phase 4 is complete. TASK-4.1 has saved full and balanced held-out benchmark runs. TASK-4.2
+  generates offline metrics and charts (`just report-charts`); TASK-4.3 publishes
+  [experimental results](docs/EXPERIMENTAL_RESULTS.md), the course report, and the user guide.
+  Physical-device and independent nutrition validation remain follow-up research. Ask before
+  billed calls, including `just eval-benchmark`.
 
 When you finish a task, tick it in `TODO.md` and update its progress table (if the file
 exists locally), and update the status line of the affected spec.
@@ -114,6 +120,9 @@ Common commands are **just** recipes (`justfile`); run `just` to list them.
 | Start / stop full Docker Compose stack | `just docker-up [--build]` / `just docker-down` |
 | Start only the Compose backend and PostgreSQL | `just docker-up backend` |
 | Offline frontend proxy test | `npm --prefix frontend run test:proxy` |
+| Offline frontend scan test | `npm --prefix frontend run test:scan` (Playwright browsers required) |
+| Offline frontend nutrition parity test | `npm --prefix frontend run test:review` (uses Python resolver) |
+| Offline frontend journal test | `npm --prefix frontend run test:journal` (Playwright browsers required) |
 | Offline tests | `just test` (extra args go to pytest: `just test -k fallback`) |
 | Offline backend coverage | `just test-coverage` (80% combined line and branch minimum) |
 | Live (billed) API tests | `just test-live` |
@@ -121,6 +130,7 @@ Common commands are **just** recipes (`justfile`); run `just` to list them.
 | TASK-1.4 VLM check (billed; `--dry-run` free) | `just eval-vlm` |
 | TASK-1.5 Jev vs VLM (billed; `--dry-run` free) | `just eval-jev` |
 | TASK-4.1 held-out benchmark (billed; `--dry-run` free) | `just eval-benchmark` |
+| TASK-4.2 reproducible metrics and report charts (offline) | `just report-charts` |
 | Add a dependency | `just add <pkg>` / `just add-dev <pkg>` |
 | Upgrade deps | `just upgrade` |
 

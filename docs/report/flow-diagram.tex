@@ -1,0 +1,56 @@
+\definecolor{flowblue}{HTML}{21475E}
+\definecolor{flowgreen}{HTML}{3D6C60}
+\definecolor{flowamber}{HTML}{996522}
+\begin{tikzpicture}[
+  x=1mm,y=1mm,
+  block/.style={draw=flowblue,fill=flowblue!5,rounded corners=2pt,
+    text width=43mm,minimum height=11mm,align=center,font=\small,inner sep=3pt},
+  user/.style={block,draw=flowgreen,fill=flowgreen!8},
+  decision/.style={block,draw=flowamber,fill=flowamber!8},
+  side/.style={block,text width=42mm,font=\footnotesize},
+  arrow/.style={-{Stealth[length=2mm]},draw=flowblue,semithick},
+  tag/.style={font=\scriptsize,inner sep=1pt,fill=white,align=center}
+]
+  \node[user] (photo) at (0,0) {Chụp hoặc chọn ảnh\\Xem trước ảnh};
+  \node[block] (prep) at (0,-18) {Nén ảnh, gửi lượt quét\\FastAPI chuẩn hóa JPEG};
+  \node[block] (jev1) at (0,-36) {Jev lần 1\\Đồ ăn, chất lượng, món};
+  \node[decision] (quality) at (0,-55) {Ảnh đạt yêu cầu\\hoặc dùng ảnh này?};
+  \node[side,draw=flowgreen,fill=flowgreen!8] (retake) at (-55,-55)
+    {Yêu cầu chụp lại\\Chụp lại / dùng ảnh này\\Gửi lượt quét mới};
+  \node[decision] (dish) at (0,-75) {Món trong danh mục,\\điểm từ 0,70 trở lên?};
+  \node[block] (jev2) at (0,-94) {Jev lần 2\\Khẩu phần, phần thêm};
+  \node[side] (vlm) at (55,-83) {\textbf{A} --- Nhận dạng VLM\\GPT-6 Luna (chính)\\Qwen3.8 Flash (dự phòng)\\Cả hai lỗi: báo lỗi};
+  \node[decision,text width=42mm,font=\footnotesize] (supported) at (55,-112)
+    {Món trong danh mục?\\Lặp món đã bác bỏ:\\dừng, báo chưa chắc chắn};
+  \node[block] (resolve) at (0,-112) {Tính calo và macro\\từ danh mục 30 món};
+  \node[user] (review) at (0,-134) {Xem kết quả, sửa món,\\khẩu phần, phần thêm};
+  \node[side,draw=flowgreen,fill=flowgreen!8] (alternatives) at (-55,-134)
+    {Sai món: chọn gợi ý Jev\\Không có món phù hợp:\\gọi A với ảnh đã lưu};
+  \node[side,draw=flowgreen,fill=flowgreen!8] (unsupported) at (55,-134)
+    {Hiển thị tên, chưa hỗ trợ\\tính calo. Tùy chọn nhập\\kcal thủ công};
+  \node[block] (confirm) at (0,-156) {Xác nhận \& Lưu\\Máy chủ kiểm tra, tính lại\\món được hỗ trợ};
+  \node[block] (store) at (0,-175) {Lưu bữa ăn đã xác nhận\\và đóng phiên quét};
+  \node[user] (journal) at (0,-194) {Nhật ký theo ngày\\Tổng calo và macro};
+
+  \draw[arrow] (photo) -- (prep);
+  \draw[arrow] (prep) -- (jev1);
+  \draw[arrow] (jev1) -- (quality);
+  \draw[arrow] (quality) -- node[tag,above]{Không} (retake);
+  \draw[arrow] (retake.north) |- (photo.west);
+  \draw[arrow] (quality) -- node[tag,left]{Có} (dish);
+  \draw[arrow] (dish) -- node[tag,left]{Có} (jev2);
+  \draw[arrow] (jev1.east) -| node[tag,pos=.22,above]{Lỗi / hết hạn} (vlm.north);
+  \draw[arrow] (dish.east) -- node[tag,above,sloped]{Không} ([yshift=4mm]vlm.west);
+  \draw[arrow] (jev2.east) -- node[tag,below,sloped]{Lỗi} ([yshift=-4mm]vlm.west);
+  \draw[arrow] (jev2) -- (resolve);
+  \draw[arrow] (vlm) -- (supported);
+  \draw[arrow] (supported.west) -- node[tag,above]{Có} (resolve.east);
+  \draw[arrow] (supported) -- node[tag,right]{Không} (unsupported);
+  \draw[arrow] (resolve) -- (review);
+  \draw[arrow] ([yshift=2mm]review.west) -- ([yshift=2mm]alternatives.east);
+  \draw[arrow] ([yshift=-2mm]alternatives.east) -- ([yshift=-2mm]review.west);
+  \draw[arrow] (review) -- (confirm);
+  \draw[arrow] (unsupported.south) |- node[tag,pos=.76,above]{Nếu nhập kcal} (confirm.east);
+  \draw[arrow] (confirm) -- (store);
+  \draw[arrow] (store) -- (journal);
+\end{tikzpicture}

@@ -5,6 +5,8 @@ from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 import pytest_asyncio
@@ -16,7 +18,10 @@ from typesafe_sdk import ChoiceAnswer, NoulAnswer
 from backend.app.core.config import settings
 from backend.app.data import meal_store
 from backend.app.main import create_app
-from backend.app.models.schemas import DishAlternative, PhotoAndDish, PhotoCheck, PortionAndToppings, VLMMealAnalysis
+from backend.app.models.schemas import (
+    ConfirmMealResponse, DishAlternative, MacroNutrients, PhotoAndDish, PhotoCheck,
+    PortionAndToppings, VLMMealAnalysis,
+)
 from backend.app.services.jev_service import JevClient, JevService
 from backend.app.services.scan_pipeline import ScanPipeline
 from backend.app.services.vlm_engine import GeminiProvider, VLMEngine, VLMEngineError, VLMInferenceResult
@@ -136,6 +141,10 @@ async def test_scan_reject_and_confirm_corrected_portion(provider_api, upload):
     assert scanned["dish_name"] == "Phở bò tái"
     assert scanned["alternatives"][0]["dish_id"] == "pho_ga"
     assert scanned["nutrition_estimation"]["calories"]["nominal_kcal"] == 510
+    assert scanned["review_options"][0]["dish_id"] == "pho_bo_tai"
+    assert scanned["review_options"][0]["base_calories"] == 510
+    assert scanned["review_options"][1]["dish_id"] == "pho_ga"
+    assert scanned["review_options"][1]["base_calories"] == 480
     assert scanned["processing_time_ms"] >= 0
     photo_call, portion_call = jev.system_one.await_args_list
     prepared = bytes(photo_call.kwargs["state"]["photo"].data)
@@ -157,6 +166,8 @@ async def test_scan_reject_and_confirm_corrected_portion(provider_api, upload):
     assert rescanned["dish_id"] == "com_tam_suon"
     assert rescanned["vlm_analysis"]["detected_portion"] == "standard"
     assert rescanned["nutrition_estimation"]["calories"]["nominal_kcal"] == 710
+    assert [option["dish_id"] for option in rescanned["review_options"]] == ["com_tam_suon"]
+    assert rescanned["review_options"][0]["base_calories"] == 620
     assert primary.await_args.kwargs["image_bytes"] == prepared
     image_part, prompt = fallback.await_args.kwargs["contents"]
     assert image_part.inline_data.data == prepared
@@ -180,6 +191,34 @@ async def test_scan_reject_and_confirm_corrected_portion(provider_api, upload):
     assert jev.system_one.await_count == 2
     primary.assert_awaited_once()
     fallback.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_confirm_jev_alternative_uses_its_catalogue_without_new_recognition(api, upload):
+    client, jev, vlm = api
+    scanned = (await client.post(f"{MEALS}/scan", files=upload)).json()
+    alternative = scanned["review_options"][1]
+    assert alternative["dish_id"] == "pho_ga"
+    assert alternative["dish_name"] == "Phở gà ta đùi xé"
+    assert alternative["dish_type"] == "soup_dish"
+    assert alternative["portion_coefficients"] == {"small": 0.8, "standard": 1.0, "large": 1.3}
+    assert alternative["tolerance_percentage"] == 20
+    assert alternative["base_macronutrients"]["protein_g"] == 29
+    assert alternative["toppings"][0]["topping_id"] == "them_trung_non"
+
+    response = await client.post(f"{MEALS}/confirm", json={
+        "scan_id": scanned["scan_id"], "dish_id": alternative["dish_id"],
+        "dish_name": alternative["dish_name"], "selected_portion": "large",
+        "selected_toppings": ["them_trung_non"],
+    })
+    assert response.status_code == 201
+    meal = response.json()
+    assert meal["confirmed_calories"] == 704
+    assert meal["confirmed_macronutrients"]["protein_g"] == 44.7
+    assert meal["applied_toppings"] == ["them_trung_non"]
+    jev.check_photo_and_dish.assert_awaited_once()
+    jev.portion_and_toppings.assert_awaited_once()
+    vlm.analyze_meal_image.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -217,6 +256,129 @@ async def test_manual_catalogue_meal_is_saved_without_recognition(api):
     })
     assert confirmed.status_code == 201
     assert confirmed.json()["confirmed_calories"] == 408
+    jev.check_photo_and_dish.assert_not_awaited()
+    vlm.analyze_meal_image.assert_not_awaited()
+
+
+async def _seed_journal_meal(store, logged_at, calories=586, *, manual=False):
+    meal = ConfirmMealResponse(
+        meal_id=str(uuid4()), logged_at=logged_at,
+        dish_id=None if manual else "com_tam_suon",
+        dish_name="Món tự nhập" if manual else "Cơm tấm sườn nướng",
+        portion=None if manual else "small", confirmed_calories=calories,
+        confirmed_macronutrients=None if manual else MacroNutrients(
+            protein_g=28.9, carbs_g=67.7, fat_g=21.4, fiber_g=2.0,
+        ),
+        applied_toppings=[] if manual else ["them_trung_op_la"],
+    )
+    await store.save_meal(meal, None, user_note=None if manual else "Bữa trưa", calories_overridden=manual)
+    return meal
+
+
+@pytest.mark.asyncio
+async def test_daily_journal_reads_saved_local_day_and_matches_summary(backend):
+    make_app, jev, vlm = backend
+    app = make_app()
+    async with app.router.lifespan_context(app), AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test",
+    ) as client:
+        store = app.state.meals.store
+        await _seed_journal_meal(store, "2026-12-18T16:59:59.999999+00:00", 99)
+        first = await _seed_journal_meal(store, "2026-12-18T17:00:00+00:00")
+        second = await _seed_journal_meal(store, "2026-12-19T03:15:00+00:00", 432, manual=True)
+        await _seed_journal_meal(store, "2026-12-19T17:00:00+00:00", 99)
+
+        params = {"date": "2026-12-19", "timezone": "Asia/Ho_Chi_Minh"}
+        response = await client.get(MEALS, params=params)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        result = response.json()
+        assert [meal["meal_id"] for meal in result["meals"]] == [first.meal_id, second.meal_id]
+        saved, manual = result["meals"]
+        assert saved["logged_at"] == first.logged_at
+        assert saved["topping_names"] == ["Trứng ốp la"]
+        assert saved["portion"] == "small"
+        assert saved["user_note"] == "Bữa trưa"
+        assert saved["confirmed_calories"] == 586
+        assert manual["confirmed_macronutrients"] is None
+        assert manual["calories_overridden"] is True
+        assert result["summary"] == {
+            **params, "meal_count": 2, "calories": 1018, "meals_without_macros": 1,
+            "macronutrients": {"protein_g": 28.9, "carbs_g": 67.7, "fat_g": 21.4, "fiber_g": 2.0},
+        }
+        summary = await client.get("/api/v1/summary/daily", params=params)
+        assert summary.status_code == 200
+        assert summary.json() == result["summary"]
+
+        browser_alias = await client.get(MEALS, params={**params, "timezone": "Asia/Saigon"})
+        assert browser_alias.json()["summary"] == {**result["summary"], "timezone": "Asia/Saigon"}
+
+        utc = await client.get(MEALS, params={**params, "timezone": "UTC"})
+        assert utc.json()["summary"]["calories"] == 531
+        empty = await client.get(MEALS, params={**params, "date": "2026-12-21"})
+        assert empty.json()["meals"] == []
+        assert empty.json()["summary"] == {
+            "date": "2026-12-21", "timezone": "Asia/Ho_Chi_Minh", "meal_count": 0,
+            "calories": 0, "meals_without_macros": 0,
+            "macronutrients": {"protein_g": 0, "carbs_g": 0, "fat_g": 0, "fiber_g": 0},
+        }
+
+        dishes = (await client.get("/api/v1/catalogue/dishes")).json()
+        assert len(dishes) == 30
+        com_tam = next(dish for dish in dishes if dish["dish_id"] == "com_tam_suon")
+        assert com_tam["dish_name"] == "Cơm tấm sườn nướng"
+        assert com_tam["toppings"][0] == {"topping_id": "them_trung_op_la", "name": "Trứng ốp la"}
+
+    jev.check_photo_and_dish.assert_not_awaited()
+    vlm.analyze_meal_image.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("day", "start", "end"), [
+    ("2026-03-08", "2026-03-08T05:00:00+00:00", "2026-03-09T04:00:00+00:00"),
+    ("2026-11-01", "2026-11-01T04:00:00+00:00", "2026-11-02T05:00:00+00:00"),
+])
+async def test_journal_respects_daylight_saving_boundaries(backend, day, start, end):
+    make_app, _, _ = backend
+    app = make_app()
+    async with app.router.lifespan_context(app), AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test",
+    ) as client:
+        store = app.state.meals.store
+        await _seed_journal_meal(store, (datetime.fromisoformat(start) - timedelta(seconds=1)).isoformat())
+        first = await _seed_journal_meal(store, start)
+        last = await _seed_journal_meal(store, (datetime.fromisoformat(end) - timedelta(seconds=1)).isoformat())
+        await _seed_journal_meal(store, end)
+        response = await client.get(MEALS, params={"date": day, "timezone": "America/New_York"})
+        assert response.status_code == 200
+        assert [meal["meal_id"] for meal in response.json()["meals"]] == [first.meal_id, last.meal_id]
+        assert response.json()["summary"]["meal_count"] == 2
+
+
+@pytest.mark.asyncio
+async def test_journal_default_today_updates_after_confirm_and_validates_query(api):
+    client, jev, vlm = api
+    confirmed = await client.post(f"{MEALS}/confirm", json={
+        "dish_id": "pho_ga", "dish_name": "Phở gà", "custom_calories": 0,
+    })
+    assert confirmed.status_code == 201
+    result = (await client.get(MEALS)).json()
+    assert result["summary"]["date"] == datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+    assert result["summary"]["timezone"] == "Asia/Ho_Chi_Minh"
+    assert result["summary"]["meal_count"] == 1
+    assert result["summary"]["calories"] == 0
+    assert result["summary"]["macronutrients"]["protein_g"] == 29
+    assert result["meals"][0]["meal_id"] == confirmed.json()["meal_id"]
+    assert result["meals"][0]["calories_overridden"] is True
+
+    for path in (MEALS, "/api/v1/summary/daily"):
+        for params, code in (
+            ({"date": "invalid"}, "invalid_request"), ({"date": "2026-02-30"}, "invalid_date"),
+            ({"timezone": "Not/A_Zone"}, "invalid_timezone"), ({"date": "9999-12-31"}, "invalid_date"),
+        ):
+            response = await client.get(path, params=params)
+            assert response.status_code == 422
+            assert response.json()["error"]["code"] == code
     jev.check_photo_and_dish.assert_not_awaited()
     vlm.analyze_meal_image.assert_not_awaited()
 
@@ -302,6 +464,7 @@ async def test_unsupported_dish_can_be_confirmed_with_custom_calories(api, uploa
     assert scanned["status"] == "unsupported"
     assert scanned["unsupported_dish_name"] == "Món mới"
     assert scanned["nutrition_estimation"] is None
+    assert scanned["review_options"] == []
     assert scanned["vlm_analysis"] is None
     confirm = {"scan_id": scanned["scan_id"], "dish_id": None, "dish_name": "Món mới"}
 

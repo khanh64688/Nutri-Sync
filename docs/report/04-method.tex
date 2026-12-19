@@ -102,15 +102,17 @@ Chương trình chuẩn bị cùng dữ liệu ảnh cho hai tuyến. Ảnh JPEG
 
 \begin{table}[htbp]
 \centering
-\caption{Giao thức thu kết quả cho hai lượt chạy đã lưu \cite{runs,evalspec}.}
+\caption{Giao thức thu kết quả cho các lượt chạy đã lưu \cite{runs,evalspec,testresults}.}
 \label{tab:protocol}
-\begin{tabularx}{\linewidth}{@{}p{34mm}Y Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{37mm}Y Y@{}}
 \toprule
 Lượt chạy & Tập đầu vào & Quan sát chính\\
 \midrule
 TASK-1.4 & 10 ảnh đầu của \code{tune} & Phản hồi VLM hợp lệ, mã món, thời gian, lượng token và nhà cung cấp\\
 TASK-1.5 & 30 ảnh \code{tune} & Jev hỏi lần 1, Jev hỏi lần 2 khi món phù hợp để hỏi, và VLM trên cùng ảnh\\
 TASK-1.5, ảnh phụ & 3 bản làm mờ và 3 bản làm tối từ \code{tune} & Chỉ gọi Jev lần 1 để kiểm tra điểm dùng được\\
+TASK-4.1 & 30 ảnh \code{test} & Hai tuyến nhận dạng theo cấu hình cố định trên cùng ảnh\\
+TASK-4.1, chẩn đoán & 6 ảnh trong \code{test} & Mỗi ô góc--khẩu phần một ảnh, thời hạn riêng\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -147,6 +149,8 @@ Với \(n=30\) ở lần so sánh, độ chính xác món và khẩu phần dùn
 
 Đối với phần thêm, báo cáo dùng precision \(TP/(TP+FP)\) và recall \(TP/(TP+FN)\), cộng các số đếm trên toàn bộ ảnh. \(TP\) là mã nằm trong cả tập dự đoán và tập tham chiếu của một ảnh, \(FP\) là mã chỉ có ở dự đoán, \(FN\) là mã chỉ có ở tham chiếu. Nếu thiếu dự đoán, các mã tham chiếu góp vào \(FN\). Nhiều ảnh có thể có nhiều mã đúng hoặc sai, vì vậy mẫu số ở đây là số mã phần thêm chứ không phải số ảnh. Kết quả phản ánh sự trùng khớp khóa của nguyên mẫu và có thể bị ảnh hưởng bởi món gốc bị nhận sai.
 
+Precision và recall khẩu phần theo nhãn lần lượt là số ảnh đúng chia số ảnh dự đoán và số ảnh tham chiếu của nhãn. Precision không xác định nếu không có dự đoán nhãn đó. Ma trận nhầm lẫn giữ nhóm thiếu dự đoán. Điểm cân bằng là trung bình recall của sáu ô góc--khẩu phần.
+
 \subsection{Năng lượng, độ phủ, thời gian và chi phí}
 
 Gọi \(I\) là tập ảnh có dự đoán món trong danh mục và có khẩu phần hợp lệ, \(e_i\) là năng lượng theo nhãn tham chiếu và \(\hat e_i\) là năng lượng theo dự đoán. Các chỉ số được tính bằng
@@ -156,8 +160,12 @@ Gọi \(I\) là tập ảnh có dự đoán món trong danh mục và có khẩu
 \end{align}
 Sai số tuyệt đối có đơn vị kcal, còn MAPE chuẩn hóa theo mức năng lượng của từng mẫu. Khi nhóm theo món khô, món nước hoặc món ăn nhẹ, nhóm dùng loại món tham chiếu. Độ phủ \(|I|/n\) giúp diễn giải phép so sánh. Cấu hình có sai số thấp trên rất ít ảnh có thể ít hữu ích hơn đối với người dùng, vì nhiều ảnh sẽ không có kết quả.
 
-Phân vị thời gian được nội suy tuyến tính trên các lượt có thời gian hợp lệ. Với \(n\) giá trị đã sắp, chỉ số tại mức \(p\) ở vị trí \((n-1)p\) nếu đánh số từ 0. Ở mẫu 30 ảnh, P95 nằm giữa hai quan sát gần đuôi và dễ thay đổi theo những lượt chậm. Chi phí ước tính nhân số token đầu vào, đầu ra với giá cho mỗi triệu token của mô hình. Tệp giá của dự án xác định đơn giá tại cấu hình thực nghiệm. Chi phí hệ thống, thời gian tải và thao tác người dùng nằm ngoài phép tính hiện tại.
+Sai số có dấu \(\hat e_i-e_i\) và tỷ lệ có dấu \(100(\hat e_i-e_i)/e_i\) cho thấy khuynh hướng ước lượng thấp hoặc cao. Tập ghép cặp dùng phần giao có ước lượng. Lệnh \code{just report-charts} kiểm tra dữ liệu và tính lại chỉ số, độ phủ, kết quả theo ảnh và biểu đồ từ bản ghi TASK-4.1, không gọi mô hình \cite{finalmetrics}.
+
+Phân vị thời gian được nội suy tuyến tính trên các lượt có thời gian hợp lệ. Với \(n\) giá trị đã sắp, vị trí tại mức \(p\) là \((n-1)p\) nếu đánh số từ 0. P95 của 30 ảnh nằm giữa hai quan sát gần đuôi. Chi phí mỗi lần gọi được tính bằng số token đầu vào và đầu ra nhân với đơn giá tương ứng trên một triệu token. Chi phí một lượt quét là tổng các lần gọi trong lượt đó. Đơn giá lấy từ tệp giá đã lưu. Chi phí hạ tầng và thao tác người dùng nằm ngoài phép đo.
+
+Nếu một lượt thiếu dữ liệu lượng sử dụng, chi phí đầy đủ của chế độ không xác định. Tổng chi phí đã biết chia cho toàn bộ số ảnh là cận dưới của chi phí bình quân. Cách tính này giữ các quan sát thu được từ nhà cung cấp dự phòng nhưng không giả định chi phí của lượt chính đã thất bại bằng không.
 
 \subsection{Cách đọc các ước lượng trên tập nhỏ}
 
-Một ảnh đổi trạng thái đúng hoặc sai làm thay đổi độ chính xác 3,33 điểm phần trăm khi có 30 ảnh. Có thể dùng khoảng Wilson để minh họa độ rộng của một tỷ lệ dưới giả định quan sát Bernoulli độc lập \cite{wilson}. Tập tinh chỉnh được dùng để chọn ngưỡng và có cấu trúc một ảnh cho mỗi lớp. Khoảng tính từ độ chính xác tinh chỉnh vì thế chỉ minh họa ảnh hưởng của kích thước mẫu, không thay thế đánh giá ngoài mẫu. So sánh hai cấu hình trên cùng ảnh cần trình bày số ảnh đúng cả hai, đúng riêng từng tuyến và sai cả hai. Cách đối chiếu theo cặp cho thấy hai cấu hình có cùng tỷ lệ nhưng có thể mắc sai ở các ảnh khác nhau.
+Với 30 ảnh, một dự đoán đúng làm thay đổi độ chính xác 3,33 điểm phần trăm. Khoảng Wilson minh họa độ rộng của tỷ lệ dưới giả định quan sát Bernoulli độc lập \cite{wilson}. Tập tinh chỉnh đã dùng để chọn ngưỡng nên khoảng này chỉ minh họa ảnh hưởng cỡ mẫu. So sánh trên cùng ảnh báo số ảnh đúng cả hai, đúng riêng mỗi tuyến và sai cả hai.

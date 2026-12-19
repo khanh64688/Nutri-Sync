@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.endpoints.journal import router as journal_router
 from backend.app.api.endpoints.meals import router
 from backend.app.api.errors import register_error_handlers
 from backend.app.api.state import MealState
@@ -43,9 +44,10 @@ def create_app(
     register_error_handlers(app)
     app.add_middleware(
         CORSMiddleware, allow_origins=settings.CORS_ORIGINS,
-        allow_methods=["POST"], allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
     )
     app.include_router(router, prefix="/api/v1")
+    app.include_router(journal_router, prefix="/api/v1")
     return app
 
 

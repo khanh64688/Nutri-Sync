@@ -1,6 +1,7 @@
 # Spec: Persistence
 
-- **Status:** Implemented (TASK-2.4, PostgreSQL configuration per ADRs 0038 and 0039)
+- **Status:** Implemented (TASK-2.4, PostgreSQL configuration per ADRs 0038 and 0039, daily
+  journal totals per ADR 0045)
 - **Location:** `backend/app/core/database.py`, `backend/app/models/db_models.py`
 - **Technology:** SQLAlchemy 2 (async), SQLite for local development and tests, and PostgreSQL
   for Compose. See [ADR 0033](../adr/0033-persist-meals-and-run-postgres-in-compose.md).
@@ -38,8 +39,10 @@ Short-lived record of one scan, needed for "Sai món" re-scans without re-upload
 
 ### Daily summaries
 Compute per-day calories, macros, and meal count on read. The repository takes a half-open UTC
-time interval, so callers can supply the UTC boundaries of a local date. Missing macro values
-from manually entered meals contribute no known grams to the totals.
+time interval, so callers can supply the UTC boundaries of a local date. The journal computes
+totals from the same retrieved rows that it displays, preventing a concurrent save from making
+the meal list and its summary inconsistent. Missing macro values from manually entered meals
+contribute no known grams to the totals and are counted as incomplete meals.
 
 ### `unsupported_dish_log`
 `id`, `dish_name` (from the VLM), `vlm_dish_id`, `scan_id`, `created_at` — used to choose dishes

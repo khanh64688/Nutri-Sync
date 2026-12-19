@@ -100,7 +100,7 @@ SMP-060 & Bánh tráng trộn khô bò mực rim & 0,92 & Jev & Đúng\\
 
 Bảng~\ref{tab:artifacts} liệt kê tệp nhãn 2.3.0, các dự đoán tinh chỉnh gốc từ lần chạy 2.2.0 và kết quả giữ riêng. Khi chấm lại dự đoán tinh chỉnh, ghép các trường tham chiếu đã sửa theo \code{sample\_id}. Bảng độ nhạy dùng phần \code{dish\_threshold\_sweep}. Bảng so sánh tinh chỉnh dùng \code{vlm\_only} và \code{suggested\_dish\_threshold}. Kết quả ngưỡng ảnh nằm ở \code{image\_threshold}.
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering
 \caption{Các hiện vật để tái lập số liệu của báo cáo.}
 \label{tab:artifacts}
@@ -114,13 +114,14 @@ Kiểm tra VLM & \path{evaluation/results/vlm_standalone.json} & Dữ liệu 10 
 Phát lại ngưỡng & \path{evaluation/results/jev_vs_vlm.json} & 30 bản ghi và sáu ảnh phụ thu trên phiên bản 2.2.0\\
 Tập giữ riêng & \path{evaluation/results_benchmark.json} & Kết quả theo ảnh và số liệu tổng hợp của hai chế độ trên 30 ảnh\\
 Tập con cân bằng & \path{evaluation/results_benchmark_balanced.json} & Sáu ảnh, phân bố đều theo góc và khẩu phần\\
+Chỉ số và biểu đồ & \path{evaluation/charts/metrics.json}, \path{evaluation/charts/} & Chỉ số cuối cùng, sai số từng ảnh và hình minh họa được tính từ bản ghi\\
 Giá mô hình & \path{evaluation/model_prices.json} & Đơn giá theo mô hình và loại token\\
 Mã phân tích & \path{evaluation/scripts/common.py}, \path{evaluation/scripts/compare_jev_vs_vlm.py} & Mô phỏng, phép tính và mẫu số\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Chạy đoạn Python dưới đây bằng môi trường \code{uv run python} từ thư mục gốc với tệp nhãn 2.3.0. Đoạn mã thay hai trường tham chiếu trong bộ nhớ rồi in kết quả tinh chỉnh. Kết quả giữ riêng nằm trong trường \code{summary} của tệp TASK-4.1. Khi đối chiếu H2, lọc các ảnh mà cả hai chế độ đều trả món trong danh mục rồi tính lại MAPE trên phần giao. Lệnh \code{just test-coverage} tái lập báo cáo độ phủ ngoại tuyến.
+Chạy đoạn Python dưới đây bằng môi trường \code{uv run python} từ thư mục gốc với tệp nhãn 2.3.0. Đoạn mã thay hai trường tham chiếu trong bộ nhớ rồi in kết quả tinh chỉnh. Lệnh \code{just report-charts} kiểm tra hai kết quả giữ riêng và tính lại các chỉ số, phần giao và năm biểu đồ mà báo cáo sử dụng. Lệnh không gọi dịch vụ nhận dạng. Lệnh \code{just test-coverage} tái lập báo cáo độ phủ ngoại tuyến.
 
 {\singlespacing
 \small
@@ -145,9 +146,9 @@ print_report(analyse(run["samples"], run["extras"], load_catalogue()))
 \section{Các bất biến cần giữ khi tích hợp}
 
 \begin{enumerate}
-  \item Mỗi mã món của benchmark phải tìm thấy trong danh mục. Mỗi mã phần thêm tham chiếu phải thuộc về đúng món của ảnh. Ghép dữ liệu thực nghiệm theo mã ảnh trước khi đối chiếu kết quả.
-  \item Hai tập có đủ lớp món, không trùng mã mẫu và dùng đúng ảnh đã xác định theo phiên bản. Bật hoặc tắt một hướng định tuyến phải giữ tập đầu vào nhất quán.
-  \item Với một mã món, tăng khẩu phần chỉ nhân phần cơ sở. Thêm hoặc bỏ một phần thêm chỉ thay đổi số hạng cộng của phần thêm đó. Thử biên giá trị, mã chưa hỗ trợ và mã phần thêm lặp.
-  \item Yêu cầu chụp lại kết thúc đường tự động trước khi gọi VLM. Gửi lại ảnh theo xác nhận của người dùng cần tạo sự kiện riêng để tính chi phí và độ trễ.
-  \item Nếu cấu hình ghi chi phí thiếu, báo số lượt có chi phí và lý do. Kiểm tra nguyên nhân cụ thể của mọi lượt thất bại trước khi gộp vào chỉ số về JSON.
+  \item Mỗi mã món và phần thêm tham chiếu phải có trong danh mục của đúng món. Ghép dữ liệu theo mã ảnh trước khi đối chiếu kết quả.
+  \item Hai tập có đủ lớp món, không trùng mã mẫu và dùng đúng ảnh theo phiên bản. Giữ tập đầu vào nhất quán giữa hai tuyến.
+  \item Hệ số khẩu phần chỉ nhân phần cơ sở. Thêm hoặc bỏ phần thêm chỉ thay đổi số hạng cộng tương ứng. Kiểm tra biên giá trị và mã không hợp lệ, mã lặp.
+  \item Yêu cầu chụp lại kết thúc đường tự động trước VLM. Gửi lại ảnh theo yêu cầu người dùng là lượt đo độ trễ và chi phí mới.
+  \item Báo số lượt có chi phí và lý do thiếu. Kiểm tra nguyên nhân thất bại trước khi tính tỷ lệ lỗi JSON.
 \end{enumerate}

@@ -12,6 +12,7 @@ Phase: 1 (Sprint 2 - TASK-1.1)
 
 from __future__ import annotations
 
+from datetime import date as CalendarDate
 from enum import Enum
 from typing import Annotated, Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -301,8 +302,8 @@ class ScanOutcome(BaseModel):
 # ============================================================================
 
 
-class MacroNutrients(BaseModel):
-    """Macronutrients composition (Protein, Carbs, Fat, Fiber in grams)."""
+class MacronutrientAmounts(BaseModel):
+    """Unrounded macronutrient amounts in grams."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -310,6 +311,10 @@ class MacroNutrients(BaseModel):
     carbs_g: float = Field(..., ge=0.0, description="Chất đường bột (carbohydrates) tính bằng gam")
     fat_g: float = Field(..., ge=0.0, description="Chất béo (lipid) tính bằng gam")
     fiber_g: Optional[float] = Field(None, ge=0.0, description="Chất xơ tính bằng gam")
+
+
+class MacroNutrients(MacronutrientAmounts):
+    """Macronutrients composition (Protein, Carbs, Fat, Fiber in grams)."""
 
     @field_validator("protein_g", "carbs_g", "fat_g", "fiber_g")
     @classmethod
@@ -344,14 +349,22 @@ class CalorieRange(BaseModel):
         return v
 
 
-class ToppingOption(BaseModel):
-    """Topping option presented to the user for interactive confirmation."""
+class CatalogueTopping(BaseModel):
+    """Catalogue topping with unrounded nutrition contributions."""
 
     model_config = ConfigDict(extra="ignore")
 
     topping_id: str = Field(..., description="Mã topping trong CSDL dinh dưỡng")
     name: str = Field(..., description="Tên tiếng Việt hiển thị cho người dùng")
     additional_calories: int = Field(..., description="Năng lượng bổ sung khi chọn topping này (kcal)")
+    additional_macronutrients: Optional[MacronutrientAmounts] = Field(
+        None, description="Macros bổ sung của topping"
+    )
+
+
+class ToppingOption(CatalogueTopping):
+    """Topping option presented to the user for interactive confirmation."""
+
     additional_macronutrients: Optional[MacroNutrients] = Field(
         None, description="Macros bổ sung của topping"
     )
@@ -391,6 +404,32 @@ class NutritionResolution(BaseModel):
 # ============================================================================
 
 
+class PortionCoefficients(BaseModel):
+    small: float = Field(gt=0)
+    standard: float = Field(gt=0)
+    large: float = Field(gt=0)
+
+
+class DishReviewOption(BaseModel):
+    """Catalogue values for local meal review without rounding the base nutrition."""
+
+    dish_id: str
+    dish_name: str
+    dish_type: DishTypeEnum
+    base_calories: int = Field(ge=0)
+    base_macronutrients: MacronutrientAmounts
+    portion_coefficients: PortionCoefficients
+    tolerance_percentage: float = Field(ge=0, le=100)
+    toppings: list[CatalogueTopping]
+
+    @classmethod
+    def from_catalogue(cls, dish: dict) -> DishReviewOption:
+        base = dish["base_portion"]
+        return cls.model_validate({
+            **dish, "base_calories": base["calories"], "base_macronutrients": base["macronutrients"],
+        })
+
+
 class ScanResponse(BaseModel):
     """Response returned by POST /api/v1/meals/scan."""
 
@@ -427,6 +466,7 @@ class ScanResponse(BaseModel):
     )
     source: Literal["jev", "vlm"] | None = None
     alternatives: list[DishAlternative] = Field(default_factory=list, max_length=3)
+    review_options: list[DishReviewOption] = Field(default_factory=list, max_length=4)
     needs_retake: bool = False
     retake_reason: Literal["blurry", "dark", "not_food", "multiple_dishes", "unusable"] | None = None
     unsupported_dish_name: str | None = None
@@ -494,6 +534,44 @@ class ConfirmMealResponse(BaseModel):
     confirmed_macronutrients: MacroNutrients | None = Field(..., description="Macros cho món trong danh mục")
     applied_toppings: list[str] = Field(default_factory=list)
     status: str = Field(default="confirmed", description="Trạng thái bữa ăn")
+
+
+class MealHistoryEntry(ConfirmMealResponse):
+    """Saved meal with journal display metadata."""
+
+    topping_names: list[str]
+    calories_overridden: bool
+    user_note: str | None
+
+
+class DailySummaryResponse(BaseModel):
+    """Saved nutrition totals for one local calendar day."""
+
+    date: CalendarDate
+    timezone: str
+    meal_count: int = Field(ge=0)
+    calories: int = Field(ge=0)
+    macronutrients: MacroNutrients
+    meals_without_macros: int = Field(ge=0)
+
+
+class DailyMealLogResponse(BaseModel):
+    """Meals and the summary derived from the same saved rows."""
+
+    meals: list[MealHistoryEntry]
+    summary: DailySummaryResponse
+
+
+class CatalogueToppingName(BaseModel):
+    topping_id: str
+    name: str
+
+
+class CatalogueDishSummary(BaseModel):
+    dish_id: str
+    dish_name: str
+    dish_type: DishTypeEnum
+    toppings: list[CatalogueToppingName]
 
 
 class ApiErrorDetail(BaseModel):

@@ -36,20 +36,21 @@ cost ≤ $0.0008 per scan, JSON parse failures < 1%.
 | Scan pipeline (orchestrator) | `backend/app/services/scan_pipeline.py` | ✅ | [scan-pipeline](specs/scan-pipeline.md) |
 | Nutrition resolver | `backend/app/services/nutrition_service.py` | ✅ | [nutrition-resolver](specs/nutrition-resolver.md) |
 | Image service | `backend/app/services/image_service.py` | ✅ | [image-service](specs/image-service.md) |
-| HTTP API (FastAPI) | `backend/app/main.py`, `backend/app/api/endpoints/meals.py` | ✅ | [api](specs/api.md) |
+| HTTP API (FastAPI) | `backend/app/main.py`, `backend/app/api/endpoints/` | ✅ | [api](specs/api.md) |
 | Persistence (SQLAlchemy 2) | `backend/app/core/database.py`, `backend/app/models/db_models.py` | ✅ | [persistence](specs/persistence.md) |
-| Mobile web frontend | `frontend/` | 🟡 | [frontend](specs/frontend.md) |
-| Benchmark & evaluation | `evaluation/` | 🟡 | [evaluation](specs/evaluation.md) |
+| Mobile web frontend | `frontend/` | ✅ | [frontend](specs/frontend.md) |
+| Benchmark & evaluation | `evaluation/` | ✅ | [evaluation](specs/evaluation.md) |
 
 ```text
 ┌──────────── Mobile web (frontend) ────────────┐
-│ Camera + client compression → Confirmation UI │
+│ Camera + compression → Review · Daily journal  │
 └───────────────────────┬───────────────────────┘
                         │ Same-origin /api/v1 (multipart image / JSON)
                  Next.js API proxy
                         │ HTTP to backend:8000 (Compose)
 ┌───────────────────────▼───────────────────────────────────────────────┐
 │ FastAPI  /api/v1/meals/scan · /scan/{id}/reject · /confirm            │
+│          /api/v1/meals · /summary/daily · /catalogue/dishes           │
 │   │                                                                   │
 │   ├─► Image service (JPEG 280–1024 px, ≤300 KB)                        │
 │   ├─► Scan pipeline ──► Jev service ──► TypeSafe Jev API              │
@@ -94,6 +95,17 @@ It records the effective cutoffs and per-stage telemetry for the paired comparis
 
 The meal API stores scan outcomes in the database and uploaded JPEGs under `UPLOAD_DIR` so reject
 can reuse them. Confirm saves the recalculated meal and closes its session in one transaction.
+The scan screen lets the user capture or select a photo, preview it locally, and explicitly
+submit a compressed JPEG to the API. HEIC/HEIF that the browser cannot decode is prepared by the
+server instead. The typed scan response includes catalogue review data for the recognized dish
+and its alternatives so the user can choose the dish, adjust the portion and toppings locally,
+and confirm the meal. The server resolves the final nutrition and stores it.
+See [ADR 0043](adr/0043-implement-camera-capture-and-scan.md) and
+[ADR 0044](adr/0044-implement-meal-review-and-confirmation.md).
+The journal requests confirmed meals for a local calendar day, using UTC boundaries derived
+from the requested IANA time zone. The API calculates the daily summary from the same saved
+rows it returns. The dashboard displays the saved calories and known macros without inference.
+See [ADR 0045](adr/0045-implement-daily-meal-dashboard.md).
 Docker Compose runs Next.js, FastAPI and PostgreSQL as separate services. Next.js forwards
 same-origin `/api/v1/` requests to the internal FastAPI service on port 8000. FastAPI and
 PostgreSQL use dedicated data and upload volumes. See [ADR 0033](adr/0033-persist-meals-and-run-postgres-in-compose.md)
@@ -140,13 +152,20 @@ Jev settings: `TYPESAFE_API_KEY`, `JEV_ENABLED`, `JEV_MODEL`, `JEV_TIMEOUT_SECON
 | Dish not in catalogue | Name only, no calories, logged for catalogue growth |
 | Invalid configuration | Backend refuses to start with a message naming the setting |
 
-## 8. Cost and latency budget (estimates, to be measured in TASK-1.5 / 4.2)
+## 8. Cost and latency budget
 
 | Path | Calls | Expected cost | Expected latency |
 | --- | --- | --- | --- |
 | Jev-only (ordinary photo) | 2 Jev | ≈ $0 (Jev input ~$0.042/1M tokens, output free) | 2 round trips; image latency unpublished |
 | Jev → VLM hand-off | 1–2 Jev + GPT-6 Luna | Depends on token usage | Up to 20 s per Jev call plus up to 20 s for Luna |
 | VLM fallback slot | + Qwen3.8 Flash | Depends on token usage and deployment | Up to another 20 s |
+
+The saved full held-out run and TASK-4.2 report measure recognition-service latency and AI costs.
+Jev-first used the VLM on 11/30 photos, recorded P50/P95 of 1.36/14.93 s, and a complete mean
+cost of USD 0.000592 per scan. VLM-only recorded 11.62/24.44 s and a cost lower bound of
+USD 0.000880 per scan (two incomplete provider usages). Both modes recognized 23/30 dishes.
+See [experimental results](EXPERIMENTAL_RESULTS.md) for denominators, nutrition errors and
+remaining end-to-end evaluation limits.
 
 ## 9. Tooling
 
@@ -166,3 +185,6 @@ See [ADR 0004](adr/0004-uv-just-tooling-and-agents-guide.md).
 | [0006](adr/0006-architecture-specs-and-todo.md) | Architecture doc, specs, TODO.md |
 | [0009](adr/0009-qwen-primary-openai-fallback.md) | Qwen adapter and initial Qwen-first order (slot defaults superseded by ADR 0012) |
 | [0012](adr/0012-luna-primary-qwen-fallback.md) | GPT-6 Luna primary with Qwen3.8 Flash fallback |
+| [0043](adr/0043-implement-camera-capture-and-scan.md) | Native photo capture and client compression, followed by explicit scan submission |
+| [0044](adr/0044-implement-meal-review-and-confirmation.md) | Catalogue options in scan responses support local meal review and server-confirmed saving |
+| [0045](adr/0045-implement-daily-meal-dashboard.md) | Timezone-aware meal history and daily nutrition dashboard |

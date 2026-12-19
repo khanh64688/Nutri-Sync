@@ -18,7 +18,7 @@ Gọi \(x\) là ảnh đầu vào, \(D\) là tập mã món được hỗ trợ 
   \hat s\in\{\mathrm{small},\mathrm{standard},\mathrm{large}\},\quad
   \hat T\subseteq T_{\hat d}.
 \]
-Ký hiệu có dấu mũ là kết quả mô hình đưa ra trước xác nhận. Khi người dùng sửa một trường, phép tính dùng giá trị sau khi sửa. Nếu mô hình trả về tên của một món ngoài danh mục, trạng thái hiển thị dự kiến là \emph{chưa hỗ trợ tính calo}. Một ảnh mờ, tối hoặc có vấn đề về bố cục có thể dẫn đến yêu cầu chụp lại. Hai trạng thái này khác nhau về hướng xử lý: chụp lại thay đổi ảnh, trong khi món ngoài danh mục cần thêm dữ liệu tham chiếu.
+Ký hiệu có dấu mũ là kết quả mô hình đưa ra trước xác nhận. Khi người dùng sửa một trường, phép tính dùng giá trị sau khi sửa. Nếu mô hình trả tên món ngoài danh mục, ứng dụng hiển thị \emph{Chưa hỗ trợ tính calo}. Ảnh mờ, tối hoặc có vấn đề về bố cục có thể dẫn đến yêu cầu chụp lại. Chụp lại giúp cải thiện dữ liệu ảnh, còn món ngoài danh mục cần thêm dữ liệu tham chiếu.
 
 Phạm vi trước mắt là nhận dạng một món chính trong ảnh. Khẩu phần là một trong ba mức quy ước. Đầu ra dinh dưỡng gồm năng lượng danh định, một dải theo biên của danh mục và số gam protein, carbohydrate, chất béo. Đặc tả cũng dành trường cho chất xơ. Đề tài chưa đo khẩu phần theo số gam từ ảnh, chưa tách đồng thời nhiều món trên bàn và chưa khảo sát người dùng. Những giới hạn này chi phối cả mức độ chi tiết của giao diện lẫn cách đọc bảng kết quả.
 
@@ -67,7 +67,7 @@ MAPE năng lượng & Món khô $\leq 15\%$, món nước $\leq 25\%$ & Báo cá
 
 \begin{enumerate}
   \item \textbf{Tích hợp mô hình có sẵn.} Dự án dùng API của Jev, GPT-6 Luna và Qwen3.8 Flash cho bài toán nhận dạng món Việt. Trọng tâm của phần tích hợp là cách đặt câu hỏi, kiểm tra đầu ra và xử lý lỗi khi gọi dịch vụ. Các mô hình được sử dụng qua API với cấu hình có sẵn.
-  \item \textbf{Phát triển hệ thống.} Dự án xây dựng danh mục dinh dưỡng 30 món, dịch vụ Jev sinh lựa chọn từ danh mục và lớp gọi VLM có nhà cung cấp dự phòng. Backend FastAPI đã nối bộ điều phối với tiền xử lý ảnh, bộ tính dinh dưỡng và cơ sở dữ liệu. Người dùng có thể sửa khẩu phần qua API xác nhận để tính lại và lưu bữa ăn. Giao diện xác nhận trên điện thoại thuộc giai đoạn tiếp theo.
+  \item \textbf{Phát triển hệ thống.} Dự án xây dựng danh mục dinh dưỡng 30 món, dịch vụ Jev sinh lựa chọn từ danh mục và lớp gọi VLM có nhà cung cấp dự phòng. Backend FastAPI đã nối bộ điều phối với tiền xử lý ảnh, bộ tính dinh dưỡng và cơ sở dữ liệu. Giao diện Next.js trên điện thoại cho phép chụp hoặc chọn ảnh, sửa món, khẩu phần và phần thêm, xác nhận bữa ăn rồi xem nhật ký dinh dưỡng theo ngày. Các phép tính phía trình duyệt và máy chủ sử dụng cùng dữ liệu danh mục.
   \item \textbf{Phương pháp nghiên cứu.} Dự án xây dựng benchmark 60 ảnh với hai tập cố định, lưu phản hồi theo từng ảnh và phát lại các quyết định ở nhiều ngưỡng. Hai tuyến được so sánh trên cùng ảnh và cùng công thức tính dinh dưỡng. Khi rà soát nhãn khẩu phần, dự án đo thêm mức độ khớp nhãn của một quy tắc chỉ dùng góc chụp để nhận diện sai lệch trong phép đánh giá.
 \end{enumerate}
 

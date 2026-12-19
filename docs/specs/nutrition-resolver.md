@@ -47,9 +47,13 @@ weight_gram = dish.base_portion.weight_gram × coef
 - Apply each valid topping ID once, preserving the first selection order in `applied_toppings`.
 - The confirm endpoint calls this resolver using the confirmed portion and toppings.
   `custom_calories` affects the saved calorie value only.
+- The meal review screen uses the same formula and catalogue inputs supplied in `review_options`
+  to preview edits locally. The confirmed server calculation remains authoritative.
 
 ## Tests
 
 Verify all 60 catalogue-based reference labels, tolerance ranges, topping filtering, and the
 name-only result for unsupported dishes. Verify that changing a scan's portion from standard to
 small recalculates the estimate and leaves the provider call count at one.
+`npm run test:review` in `frontend/` compares the client calculation against the server resolver
+for all 1,056 portion and topping combinations across the 30 catalogue dishes.

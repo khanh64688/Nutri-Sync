@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,6 +34,21 @@ class DailyTotals:
     carbs_g: float
     fat_g: float
     fiber_g: float
+    meals_without_macros: int = 0
+
+    @classmethod
+    def from_meals(cls, meals: list[MealLog]) -> "DailyTotals":
+        return cls(
+            meal_count=len(meals),
+            calories=sum(meal.calories for meal in meals),
+            protein_g=round(sum(meal.protein_g or 0.0 for meal in meals), 1),
+            carbs_g=round(sum(meal.carbs_g or 0.0 for meal in meals), 1),
+            fat_g=round(sum(meal.fat_g or 0.0 for meal in meals), 1),
+            fiber_g=round(sum(meal.fiber_g or 0.0 for meal in meals), 1),
+            meals_without_macros=sum(
+                None in (meal.protein_g, meal.carbs_g, meal.fat_g) for meal in meals
+            ),
+        )
 
 
 class MealStore:
@@ -146,13 +161,7 @@ class MealStore:
             return list(result)
 
     async def daily_totals(self, start: datetime, end: datetime) -> DailyTotals:
-        async with self._sessions() as session:
-            totals = (await session.execute(select(
-                func.count(MealLog.meal_id), func.coalesce(func.sum(MealLog.calories), 0),
-                func.coalesce(func.sum(MealLog.protein_g), 0), func.coalesce(func.sum(MealLog.carbs_g), 0),
-                func.coalesce(func.sum(MealLog.fat_g), 0), func.coalesce(func.sum(MealLog.fiber_g), 0),
-            ).where(*_meal_interval(start, end)))).one()
-        return DailyTotals(totals[0], totals[1], *(round(value, 1) for value in totals[2:]))
+        return DailyTotals.from_meals(await self.list_meals(start, end))
 
 
 async def _update_open_scan(session: AsyncSession, scan: ScanSession, now: datetime, **values) -> None:

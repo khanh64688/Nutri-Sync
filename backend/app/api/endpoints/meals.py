@@ -5,16 +5,16 @@ from time import perf_counter
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.api.errors import ApiError
-from backend.app.api.state import MealState
+from backend.app.api.state import Meals, MealState
 from backend.app.data.catalogue import valid_toppings
 from backend.app.data.meal_store import ScanChangedError
 from backend.app.models.db_models import ScanSession
 from backend.app.models.schemas import (
-    ApiErrorResponse, ConfirmMealRequest, ConfirmMealResponse, NutritionSelection,
+    ApiErrorResponse, ConfirmMealRequest, ConfirmMealResponse, DishReviewOption, NutritionSelection,
     RecognitionResult, RejectDishRequest, ScanOutcome, ScanResponse,
 )
 from backend.app.services.image_service import MAX_UPLOAD_BYTES, ImageTooLargeError, ImageValidationError, prepare_image
@@ -25,13 +25,6 @@ router = APIRouter(
     prefix="/meals", tags=["meals"], max_body_size=64 * 1024,
     responses={413: {"model": ApiErrorResponse}, 422: {"model": ApiErrorResponse}, 500: {"model": ApiErrorResponse}},
 )
-
-
-async def _meal_state(request: Request) -> MealState:
-    return request.app.state.meals
-
-
-Meals = Annotated[MealState, Depends(_meal_state)]
 
 
 async def _find_open_scan(state: MealState, scan_id: str) -> ScanSession:
@@ -56,6 +49,13 @@ def _scan_response(state: MealState, scan_id: str, outcome: ScanOutcome, started
     needs_retake = outcome.status == "needs_retake"
     photo_check = outcome.telemetry.photo
     source = recognition.source if recognition else "vlm" if outcome.status == "uncertain" else None
+    review_options = []
+    if dish and recognition:
+        candidates = [dish["dish_id"], *(alternative.dish_id for alternative in recognition.alternatives)]
+        review_options = [
+            DishReviewOption.from_catalogue(state.catalogue[dish_id])
+            for dish_id in dict.fromkeys(candidates) if dish_id in state.catalogue
+        ]
     return ScanResponse(
         scan_id=scan_id, status=outcome.status, note=outcome.note,
         dish_id=dish["dish_id"] if dish else None,
@@ -66,6 +66,7 @@ def _scan_response(state: MealState, scan_id: str, outcome: ScanOutcome, started
         provider_used=outcome.telemetry.provider_used,
         vlm_analysis=outcome.vlm_analysis,
         alternatives=recognition.alternatives if recognition else [],
+        review_options=review_options,
         nutrition_estimation=resolution.nutrition_estimation if resolution else None,
         available_toppings=resolution.available_toppings if resolution else [],
         unsupported_dish_name=resolution.unsupported_dish_name if resolution else None,

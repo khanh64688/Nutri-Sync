@@ -51,6 +51,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Meals */
+        get: operations["list_meals_api_v1_meals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/summary/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily Summary */
+        get: operations["daily_summary_api_v1_summary_daily_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalogue/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalogue Dishes */
+        get: operations["catalogue_dishes_api_v1_catalogue_dishes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -104,6 +155,46 @@ export interface components {
              * @description Biên độ dung sai áp dụng (ví dụ 12.0 cho món khô, 20.0 cho món nước)
              */
             tolerance_percentage: number;
+        };
+        /** CatalogueDishSummary */
+        CatalogueDishSummary: {
+            /** Dish Id */
+            dish_id: string;
+            /** Dish Name */
+            dish_name: string;
+            dish_type: components["schemas"]["DishTypeEnum"];
+            /** Toppings */
+            toppings: components["schemas"]["CatalogueToppingName"][];
+        };
+        /**
+         * CatalogueTopping
+         * @description Catalogue topping with unrounded nutrition contributions.
+         */
+        CatalogueTopping: {
+            /**
+             * Topping Id
+             * @description Mã topping trong CSDL dinh dưỡng
+             */
+            topping_id: string;
+            /**
+             * Name
+             * @description Tên tiếng Việt hiển thị cho người dùng
+             */
+            name: string;
+            /**
+             * Additional Calories
+             * @description Năng lượng bổ sung khi chọn topping này (kcal)
+             */
+            additional_calories: number;
+            /** @description Macros bổ sung của topping */
+            additional_macronutrients?: components["schemas"]["MacronutrientAmounts"] | null;
+        };
+        /** CatalogueToppingName */
+        CatalogueToppingName: {
+            /** Topping Id */
+            topping_id: string;
+            /** Name */
+            name: string;
         };
         /**
          * ConfirmMealRequest
@@ -192,6 +283,35 @@ export interface components {
             status?: string;
         };
         /**
+         * DailyMealLogResponse
+         * @description Meals and the summary derived from the same saved rows.
+         */
+        DailyMealLogResponse: {
+            /** Meals */
+            meals: components["schemas"]["MealHistoryEntry"][];
+            summary: components["schemas"]["DailySummaryResponse"];
+        };
+        /**
+         * DailySummaryResponse
+         * @description Saved nutrition totals for one local calendar day.
+         */
+        DailySummaryResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Timezone */
+            timezone: string;
+            /** Meal Count */
+            meal_count: number;
+            /** Calories */
+            calories: number;
+            macronutrients: components["schemas"]["MacroNutrients"];
+            /** Meals Without Macros */
+            meals_without_macros: number;
+        };
+        /**
          * DetectedComponent
          * @description Individual food component or ingredient recognized by VLM in the image.
          */
@@ -223,6 +343,25 @@ export interface components {
             dish_name: string;
             /** Score */
             score: number;
+        };
+        /**
+         * DishReviewOption
+         * @description Catalogue values for local meal review without rounding the base nutrition.
+         */
+        DishReviewOption: {
+            /** Dish Id */
+            dish_id: string;
+            /** Dish Name */
+            dish_name: string;
+            dish_type: components["schemas"]["DishTypeEnum"];
+            /** Base Calories */
+            base_calories: number;
+            base_macronutrients: components["schemas"]["MacronutrientAmounts"];
+            portion_coefficients: components["schemas"]["PortionCoefficients"];
+            /** Tolerance Percentage */
+            tolerance_percentage: number;
+            /** Toppings */
+            toppings: components["schemas"]["CatalogueTopping"][];
         };
         /**
          * DishTypeEnum
@@ -262,6 +401,81 @@ export interface components {
             fiber_g?: number | null;
         };
         /**
+         * MacronutrientAmounts
+         * @description Unrounded macronutrient amounts in grams.
+         */
+        MacronutrientAmounts: {
+            /**
+             * Protein G
+             * @description Chất đạm (protein) tính bằng gam
+             */
+            protein_g: number;
+            /**
+             * Carbs G
+             * @description Chất đường bột (carbohydrates) tính bằng gam
+             */
+            carbs_g: number;
+            /**
+             * Fat G
+             * @description Chất béo (lipid) tính bằng gam
+             */
+            fat_g: number;
+            /**
+             * Fiber G
+             * @description Chất xơ tính bằng gam
+             */
+            fiber_g?: number | null;
+        };
+        /**
+         * MealHistoryEntry
+         * @description Saved meal with journal display metadata.
+         */
+        MealHistoryEntry: {
+            /**
+             * Meal Id
+             * @description ID bản ghi bữa ăn đã lưu trong CSDL
+             */
+            meal_id: string;
+            /**
+             * Logged At
+             * @description Thời điểm ghi nhận ISO 8601
+             */
+            logged_at: string;
+            /**
+             * Dish Id
+             * @description Mã món ăn, hoặc null nếu món chưa được hỗ trợ
+             */
+            dish_id: string | null;
+            /**
+             * Dish Name
+             * @description Tên món ăn
+             */
+            dish_name: string;
+            /** @description Khẩu phần chốt cho món trong danh mục */
+            portion: components["schemas"]["PortionSizeEnum"] | null;
+            /**
+             * Confirmed Calories
+             * @description Lượng calo cuối cùng được lưu
+             */
+            confirmed_calories: number;
+            /** @description Macros cho món trong danh mục */
+            confirmed_macronutrients: components["schemas"]["MacroNutrients"] | null;
+            /** Applied Toppings */
+            applied_toppings?: string[];
+            /**
+             * Status
+             * @description Trạng thái bữa ăn
+             * @default confirmed
+             */
+            status?: string;
+            /** Topping Names */
+            topping_names: string[];
+            /** Calories Overridden */
+            calories_overridden: boolean;
+            /** User Note */
+            user_note: string | null;
+        };
+        /**
          * NutritionEstimation
          * @description Complete nutritional output resolved from FCT database and user portion.
          */
@@ -285,6 +499,15 @@ export interface components {
              * @description Danh sách topping_id đã được tính vào calo tổng
              */
             applied_toppings?: string[];
+        };
+        /** PortionCoefficients */
+        PortionCoefficients: {
+            /** Small */
+            small: number;
+            /** Standard */
+            standard: number;
+            /** Large */
+            large: number;
         };
         /**
          * PortionSizeEnum
@@ -350,6 +573,8 @@ export interface components {
             source?: ("jev" | "vlm") | null;
             /** Alternatives */
             alternatives?: components["schemas"]["DishAlternative"][];
+            /** Review Options */
+            review_options?: components["schemas"]["DishReviewOption"][];
             /**
              * Needs Retake
              * @default false
@@ -689,6 +914,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_meals_api_v1_meals_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+                timezone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyMealLogResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    daily_summary_api_v1_summary_daily_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+                timezone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailySummaryResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    catalogue_dishes_api_v1_catalogue_dishes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueDishSummary"][];
                 };
             };
             /** @description Unprocessable Entity */

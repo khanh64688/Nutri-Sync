@@ -101,13 +101,47 @@ Một ảnh của mỗi món ở mỗi tập không thể đại diện cho mọ
 
 Lượt TASK-4.1 trên 30 ảnh giữ riêng cho thấy Jev-first giảm số lượt gọi VLM trong khi số tên món đúng vẫn bằng VLM-only. H1 được ủng hộ trên mẫu này. Đối với H2, MAPE trên phần giao chỉ chênh lệch 0,13 điểm phần trăm. Kết quả này chưa đủ để khẳng định ưu thế ổn định. Cả hai chế độ sai cả ba nhãn khẩu phần nhỏ. Hai ảnh nhỏ được Jev-first chuyển sang VLM, nên các lỗi ở hai ảnh đó không phải là hai quan sát độc lập về khả năng phân loại khẩu phần của Jev và VLM.
 
+\subsection{Sai ở nhánh Jev có điểm cao và chuyển tuyến sai}
+
+Trong 18 ảnh được Jev chấp nhận trực tiếp, hai ảnh sai tên món. Ở \code{SMP-003}, Jev chọn cơm tấm sườn nướng với điểm 0,84 trong khi nhãn là cơm tấm sườn bì chả. Nhãn đúng nằm ở gợi ý đầu tiên với điểm 0,12. Ở \code{SMP-047}, Jev chọn phở gà tại điểm 0,70, đúng ngưỡng chấp nhận, trong khi nhãn bánh canh cua nằm ở gợi ý thứ ba với điểm 0,02. Ước lượng của ảnh này là 575 kcal so với 560 kcal tham chiếu, dù tên món sai. Sai số năng lượng nhỏ ở một ảnh có thể do các giá trị cơ sở tình cờ gần nhau. Thao tác \emph{Sai món} có thể đưa nhãn đúng vào màn hình xác nhận, nhưng chưa có phép đo hiệu quả thao tác trên người dùng.
+
+Trong 11 lượt chuyển tuyến do điểm thấp, Jev ban đầu có 9 tên đúng và kết quả VLM cuối còn 7 tên đúng. Ở \code{SMP-011}, bún thịt nướng (điểm 0,49) được đổi thành bún đậu mắm tôm. Ở \code{SMP-034}, phở bò chín (0,43) được đổi thành phở gà. Không có ảnh nào trong 11 lượt được VLM sửa từ tên Jev sai thành đúng ở lần chạy này. Đây là quan sát về cách chuyển tuyến với cấu hình cố định. Mọi thử nghiệm thay ngưỡng dựa vào phát hiện này cần dùng một tập phát triển mới và một tập kiểm thử độc lập sau đó.
+
+\subsection{Sai khẩu phần, phần thêm và calo ẩn trên tập giữ riêng}
+
+Hình~\ref{fig:final-errors} ghi chỉ 1/30 ảnh Jev-first và 2/30 ảnh VLM-only khớp cả tên món, khẩu phần và tập phần thêm. Ở \code{SMP-007}, Jev nhận đúng cơm rang dưa bò và khẩu phần vừa nhưng gán thêm thịt bò và cơm rang. Tham chiếu không có phần thêm. Kết quả 910 kcal cao hơn 650 kcal tham chiếu 40\%. Ở \code{SMP-038}, cả hai đúng tên bún bò Huế nhưng chọn khẩu phần vừa thay vì lớn và bỏ sót phần thêm. Kết quả lần lượt 890 và 770 kcal, so với 1.041 kcal theo nhãn. Ở \code{SMP-034}, sai tên phở bò chín thành phở gà cùng sai khẩu phần và phần thêm đưa ước lượng xuống 480 kcal, so với 857 kcal tham chiếu.
+
+Trong món chiên, kho hoặc món nước, lượng dầu đã dùng, lượng đường trong nước sốt, nguyên liệu nằm dưới mặt nước và lượng nước dùng người dùng thực sự uống có thể không quan sát được từ một ảnh. Các nhãn calo hiện được tạo bằng danh mục nên không đo được sai lệch từ những thành phần hoặc lượng thực tế bị che. Để kiểm chứng nguồn sai số này, cần cân nguyên liệu ăn được, ghi công thức, tách nước dùng và ghi lượng còn thừa. Hệ thống hiện cho người dùng chỉnh khẩu phần và phần thêm, giúp ghi nhật ký theo thông tin mà họ biết về suất ăn.
+
+\subsection{Đối chiếu mục tiêu nghiên cứu}
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu mục tiêu theo lượt Jev-first trên 30 ảnh giữ riêng.}
+\label{tab:final-targets}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{42mm}Y Y@{}}
+\toprule
+Mục tiêu & Quan sát & Đánh giá\\
+\midrule
+Top-1 $\geq 80\%$ & 23/30 (76,67\%) & Chưa đạt\\
+MAPE món khô $\leq 15\%$ & 18,25\% (14/15 có ước lượng) & Chưa đạt theo nhãn tham chiếu\\
+MAPE món nước $\leq 25\%$ & 15,72\% (11/12 có ước lượng) & Đạt trong phần có ước lượng\\
+P50 $\leq 2{,}5$ s, P95 $\leq 4{,}5$ s đầu cuối & Nhận dạng 1,36 s / 14,93 s & P50 đầu cuối chưa đo, P95 nhận dạng vượt trần\\
+Chi phí AI $\leq 0{,}0008$ USD/lượt & 0,000592415 USD/lượt & Đạt theo giá và token đã lưu\\
+Lỗi JSON $<1\%$ & 0 lượt kết thúc do lỗi & Chưa xác định tỷ lệ lỗi JSON từng nhà cung cấp\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:final-targets} xác nhận hiệu quả định tuyến và ngân sách AI trong lần chạy. Khẩu phần và phần thêm còn là những hạn chế quan trọng đối với độ chính xác dinh dưỡng. Công việc phân tích ngoại tuyến Giai đoạn 4 hoàn thành, trong khi đo thực tế trên thiết bị và tham chiếu dinh dưỡng độc lập vẫn là các hướng kiểm chứng tiếp theo.
+
 \begin{enumerate}
   \item Khi lặp lại phép đo, ghi phiên bản danh mục, lời nhắc, ngưỡng, thời hạn, bảng giá và cấu hình nhà cung cấp. Ghi tên phiên bản Jev mà dịch vụ trả về để phát hiện khi bí danh đổi.
   \item Báo mẫu số theo nhóm và theo cặp. Theo dõi số lượt đủ dữ liệu token, kể cả khi lượt dự phòng thành công sau lỗi ở lượt chính.
   \item Thử thay đổi cấu hình trên tập phát triển. Khi chọn cấu hình dựa trên kết quả \code{test}, dùng một tập độc lập khác cho lần đánh giá tiếp theo.
 \end{enumerate}
 
-Ở giai đoạn tích hợp, nên đo độ trễ thành hai cửa sổ. Cửa sổ thứ nhất từ lúc người dùng gửi ảnh đến lúc có đề xuất đầu tiên, bao gồm tải ảnh và tiền xử lý. Cửa sổ thứ hai từ lúc hiện đề xuất đến lúc xác nhận hoặc bỏ. Đo riêng thời gian của thao tác với độ trễ xử lý giúp đọc đúng P95. Khi có đủ số lượt, có thể báo độ lặp lại theo thời điểm và điều kiện mạng, bởi thời gian của dịch vụ từ xa thay đổi giữa lượt chạy.
+Với hệ thống đã tích hợp giao diện, cần đo độ trễ thành hai cửa sổ. Cửa sổ thứ nhất từ lúc người dùng gửi ảnh đến lúc có đề xuất đầu tiên, bao gồm tải ảnh và tiền xử lý. Cửa sổ thứ hai từ lúc hiện đề xuất đến lúc xác nhận hoặc bỏ. Đo riêng thời gian của thao tác với độ trễ xử lý giúp đọc đúng P95. Khi có đủ số lượt, có thể báo độ lặp lại theo thời điểm và điều kiện mạng, bởi thời gian của dịch vụ từ xa thay đổi giữa lượt chạy.
 
 \section{Mở rộng sang tham chiếu định lượng và đánh giá người dùng}
 

@@ -3,7 +3,8 @@
 - **Status:** Partially implemented. TASK-1.1 covers the VLM, nutrition, and API models.
   TASK-1.6 adds typed Jev decisions. TASK-1.7 adds the shared scan result and telemetry.
   TASK-2.2 adds the selection and result contracts for the resolver. TASK-2.3 exposes the scan,
-  reject, and confirm payloads over HTTP.
+  reject, and confirm payloads over HTTP. TASK-3.3 adds the catalogue review options and
+  TASK-3.4 adds the journal, summary and catalogue read contracts.
 - **Location:** `backend/app/models/schemas.py`
 - **Tests:** `backend/tests/test_schemas.py`
 
@@ -59,18 +60,29 @@ model, so malformed data fails loudly at the edge instead of propagating.
   metadata.
 - **`NutritionResolution`**: optional `nutrition_estimation`, `available_toppings`, and the
   unsupported dish name and note when applicable.
+- **`DishReviewOption`**: catalogue `dish_id`, `dish_name`, `dish_type`, `base_calories`,
+  `base_macronutrients`, `portion_coefficients` (`small`, `standard`, `large`),
+  `tolerance_percentage`, and `toppings`. Supplies the unscaled standard base and topping
+  contributions for local review without reconstructing them from a rounded estimate.
 
 ## API models (implemented)
 
 - **`ScanResponse`**: `scan_id`, scan `status`, `dish_id`, `dish_name`, `retake_reason`, `note`,
   `image_url`, `vlm_analysis`, `nutrition_estimation`, `available_toppings`, `processing_time_ms`,
-  and `provider_used`.
+  `provider_used`, and `review_options` (recognized dish and catalogue alternatives in order).
 - **`ConfirmMealRequest`**: `scan_id`, `dish_id`, `dish_name`, `selected_portion`,
   `selected_toppings`, `user_note` (≤ 500 chars), `custom_calories` (0–5000).
 - **`ConfirmMealResponse`**: `meal_id`, `logged_at` (ISO 8601), `dish_id`, `dish_name`,
   `portion`, `confirmed_calories`, `confirmed_macronutrients`, `applied_toppings`, `status`.
   `dish_id`, `portion`, and `confirmed_macronutrients` are null for an unsupported dish with a
   user calorie override.
+- **`MealHistoryEntry`**: saved confirmation values plus `topping_names`, `calories_overridden`,
+  and `user_note`. `logged_at` includes the UTC offset. Missing macros remain null.
+- **`DailySummaryResponse`**: local `date`, IANA `timezone`, `meal_count`, `calories`,
+  `macronutrients` (totals of known values), and `meals_without_macros`.
+- **`DailyMealLogResponse`**: `meals` (ordered `MealHistoryEntry` list) and the summary for the
+  same persisted rows.
+- **`CatalogueDishSummary`**: catalogue dish ID, name, type and topping IDs/names.
 - **`ApiErrorResponse`**: `error` with a stable `code` and a user-facing `message`.
 
 ## Jev-first recognition (ADR 0005)

@@ -41,14 +41,14 @@ Nutri_Sync/
 Yêu cầu: [uv](https://docs.astral.sh/uv/) (quản lý Python 3.12, thư viện và `.venv`) và [just](https://just.systems/) (chạy lệnh tắt trong `justfile`).
 
 ```bash
-cp .env.example .env   # điền DASHSCOPE_API_KEY và OPENAI_API_KEY
+cp .env.example .env   # điền TYPESAFE_API_KEY, OPENAI_API_KEY và DASHSCOPE_API_KEY
 just setup             # = uv sync: tạo .venv từ uv.lock
 just test              # chạy test offline (không gọi API)
 just test-coverage     # kiểm tra độ phủ backend offline, tối thiểu 80%
 just                   # xem toàn bộ lệnh
 ```
 
-VLM gọi OpenAI GPT-6 Luna trước, với thời gian chờ 10 giây. Khi lượt đầu gặp lỗi hoặc hết thời gian chờ, hệ thống gọi Qwen3.8 Flash với thời gian chờ riêng 12 giây. `DASHSCOPE_BASE_URL` mặc định trỏ tới Singapore. Nếu khóa Model Studio thuộc vùng khác hoặc dùng địa chỉ riêng của workspace, hãy điền base URL ở mục OpenAI-Compatible trong Model Studio. [Tài liệu Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
+Mặc định Jev chạy trước với ngưỡng nhận dạng 0,70 và ngưỡng ảnh 0,05. VLM gọi OpenAI GPT-6 Luna trước, với thời gian chờ 20 giây. Khi lượt đầu gặp lỗi hoặc hết thời gian chờ, hệ thống gọi Qwen3.8 Flash với thời gian chờ riêng 20 giây. `DASHSCOPE_BASE_URL` mặc định trỏ tới Singapore. Nếu khóa Model Studio thuộc vùng khác hoặc dùng địa chỉ riêng của workspace, hãy điền base URL ở mục OpenAI-Compatible trong Model Studio. [Tài liệu Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
 
 - `just test-live`: chạy test gọi API thật (**tính phí**).
 - `just vlm-config`: xem model chính / dự phòng đang dùng.
@@ -98,23 +98,62 @@ Proxy chuyển tiếp đến `http://127.0.0.1:8000` theo mặc định. Nếu b
 khác, tạo `frontend/.env.local` theo mẫu `frontend/.env.example` rồi đặt `BACKEND_ORIGIN`
 và khởi động lại frontend. Cấu hình thời gian chờ proxy bằng `BACKEND_PROXY_TIMEOUT_MS`
 (mặc định 120.000 ms). Khi thay đổi cấu hình proxy của Compose, chạy lại `just docker-up --build`.
-Giao diện hiện có trang quét món ăn và nhật ký
-với bố cục ưu tiên thiết bị di động. Chụp ảnh, nhận diện, xác nhận và lưu bữa ăn sẽ được
-triển khai trong TASK-3.2–3.4.
+Trang quét món ăn đã hỗ trợ **Chụp ảnh** từ camera sau trên điện thoại hoặc **Chọn ảnh**
+từ thiết bị. Xem trước ảnh, sau đó bấm **Quét món ăn** để gửi ảnh đã nén đến backend và
+xem kết quả nhận diện cùng dải calo, đạm, tinh bột và chất béo. Ảnh HEIC/HEIF sẽ được
+máy chủ xử lý nếu trình duyệt không đọc được định dạng này. Mỗi lượt quét thực tế có thể
+phát sinh chi phí API nhận diện.
+
+Sau khi nhận diện, bấm **Sai món** để chọn một món gợi ý hoặc yêu cầu nhận diện lại. Chọn
+khẩu phần **Nhỏ**, **Vừa**, **Lớn** và topping thêm để cập nhật dải calo và các chất dinh
+dưỡng ngay trên giao diện. Bấm **Xác nhận & Lưu** để lưu bữa ăn vào cơ sở dữ liệu. Món chưa
+hỗ trợ tính calo có thể lưu với lượng calo do người dùng tự nhập.
+
+Nếu hệ thống yêu cầu chụp lại, chọn **Chụp lại** để chọn ảnh khác hoặc **Dùng ảnh này** để
+gửi một lượt quét mới. Nên chụp một món chính, đủ sáng và nhìn rõ thành phần. Kiểm tra phần ăn
+kèm thực tế và điều chỉnh dự đoán trước khi lưu. Nếu không có gợi ý đúng, chọn **Không phải các
+món này** để yêu cầu VLM nhận diện lại. Khi một yêu cầu gặp lỗi tạm thời, có thể thử lại từ
+màn hình hiện tại. Món ngoài danh mục hiển thị tên và thông báo chưa hỗ trợ tính calo.
+
+Mở **Nhật ký** hoặc bấm **Xem nhật ký bữa ăn** sau khi lưu để xem tổng calo, tiến độ so với
+mục tiêu ngày, tổng đạm, tinh bột, chất béo và các bữa ăn đã lưu. Chọn ngày khác để xem lịch
+sử theo múi giờ của thiết bị. Mục tiêu khởi tạo là 2.000 kcal và có thể chỉnh sửa, lưu trên
+trình duyệt. Các bữa ăn chưa có đủ macro vẫn được tính calo và hiển thị trạng thái thiếu dữ liệu.
 
 Các lệnh chạy trong `frontend/`:
 
 - `npm run typecheck`: kiểm tra kiểu TypeScript.
 - `npm run test:proxy`: kiểm tra proxy API với máy chủ giả lập cục bộ, không gọi AI.
+- `npm run test:scan`: kiểm tra chụp/chọn ảnh, nén ảnh, quét, chỉnh sửa và lưu bữa ăn với API giả lập, không gọi AI.
+  Cài trình duyệt kiểm thử bằng `npx playwright install chromium webkit`. Thêm `-- --webkit`
+  vào lệnh kiểm thử để dùng WebKit.
+- `npm run test:review`: so sánh phép tính dinh dưỡng trên giao diện với bộ tính của backend cho
+  mọi tổ hợp khẩu phần và topping. Cần cài môi trường Python bằng `just setup`.
+- `npm run test:journal`: kiểm tra nhật ký, mục tiêu calo, điều hướng ngày và cập nhật sau khi
+  lưu với API giả lập. Thêm `-- --webkit` để chạy bằng WebKit.
 - `npm run build`: dựng bản production; `npm run start`: chạy bản production.
 - `npm run generate:types`: cập nhật kiểu dữ liệu từ OpenAPI của FastAPI sau khi đã
   cài môi trường Python bằng `just setup` tại thư mục gốc. Lệnh không gọi AI.
 - `npm run generate:types -- --check`: kiểm tra kiểu API đã sinh có khớp OpenAPI hiện tại.
 
 ## Tài liệu chi tiết
+- **[Kết quả thực nghiệm Giai đoạn 4](docs/EXPERIMENTAL_RESULTS.md)**: So sánh cuối cùng trên 30 ảnh giữ riêng, phân tích tập chẩn đoán sáu ảnh, bảng chỉ tiêu và lỗi theo mẫu.
+- **[Báo cáo học phần (PDF)](docs/report/main.pdf)** và [sơ đồ luồng](docs/report/flow-diagram-document.pdf).
 - **[Tài liệu Yêu cầu Sản phẩm (PRD)](docs/PRD_NutriSync_Phase1.md)**: Chi tiết bài toán, phạm vi, kiến trúc hệ thống và chỉ số nghiệm thu.
 - **[Kiến trúc hệ thống](docs/architecture.md)**: Các thành phần, luồng quét Jev-first / VLM dự phòng, dữ liệu và cấu hình.
 - **[Đặc tả thành phần (Specs)](docs/specs/)**: Hành vi, đầu vào/đầu ra và trạng thái của từng thành phần.
 - **[Quyết định kiến trúc (ADR)](docs/adr/)** và **[kế hoạch triển khai](docs/plan/)**.
 - **Danh sách công việc:** `TODO.md` ở thư mục gốc — file làm việc cục bộ, không đưa lên git.
+
+## Tái lập kết quả và biểu đồ
+
+```bash
+just setup
+just report-charts       # ngoại tuyến, dùng kết quả đã lưu
+just test
+```
+
+Chỉ số Jev-first trên 30 ảnh giữ riêng đạt 76,67% đúng món, P50/P95 nhận dạng 1,36/14,93 giây, dùng VLM ở 11/30 ảnh và chi phí 0,000592 USD/lượt. VLM-only cùng đúng 23/30 ảnh, với P50/P95 11,62/24,44 giây. Báo cáo ghi độ phủ calo, sai số theo loại món và lượng sử dụng bị thiếu. Kết quả được tạo tại [evaluation/charts/](evaluation/charts/) và [metrics.json](evaluation/charts/metrics.json). Các chỉ số calo dùng tham chiếu từ danh mục. Phép đo trên suất ăn thật và độ trễ đầu cuối trên điện thoại cần kiểm chứng bổ sung.
+
+Để biên dịch PDF sau khi sinh biểu đồ, xem [hướng dẫn LaTeX](docs/report/README.md). Chỉ chạy `just eval-benchmark` khi cần một lượt gọi mô hình mới và đã xác nhận chi phí.
 

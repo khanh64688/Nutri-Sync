@@ -120,9 +120,9 @@ Mẫu \code{SMP-048} ghi lỗi VLM sau khoảng 22 giây, với thông báo nhà
 
 Tệp TASK-4.1 ghi đủ 30 lượt ở mỗi chế độ với cấu hình nêu tại Chương~\ref{ch:method}. Các chỉ số nhận dạng dùng toàn bộ 30 ảnh, kể cả yêu cầu chụp lại và món ngoài danh mục. Các chỉ số năng lượng dùng mẫu số theo độ phủ trong từng cột \cite{testresults}.
 
-\begin{table}[!htbp]
+\begin{table}[!tb]
 \centering
-\caption{Kết quả TASK-4.1 trên toàn bộ tập kiểm thử 2.3.0.}
+\caption{Kết quả tổng hợp từ lượt TASK-4.1 trên 30 ảnh kiểm thử 2.3.0.}
 \label{tab:heldout-results}
 \begin{tabularx}{\linewidth}{@{}Yrr@{}}
 \toprule
@@ -131,7 +131,10 @@ Chỉ số & Jev-first & VLM-only\\
 Đúng món top-1 & 23/30 (76,7\%) & 23/30 (76,7\%)\\
 Đúng khẩu phần & 13/30 (43,3\%) & 12/30 (40,0\%)\\
 Đúng khẩu phần, cân bằng góc--nhãn & 33,12\% & 31,73\%\\
+Precision phần thêm & 29,63\% & 40,00\%\\
+Recall phần thêm & 26,67\% & 6,67\%\\
 Ảnh dùng VLM & 11/30 & 30/30\\
+Sai món được Jev chấp nhận & 2/30 (6,67\%) & --\\
 Yêu cầu chụp lại / món ngoài danh mục & 1 / 1 & 0 / 3\\
 Lỗi không có phản hồi nhận dạng & 0 & 0\\
 Có ước lượng năng lượng & 28/30 & 27/30\\
@@ -141,16 +144,164 @@ MAPE món khô / món nước & 18,25\% / 15,72\% & 19,85\% / 20,15\%\\
 P50 / P95 nhận dạng (giây) & 1,36 / 14,93 & 11,62 / 24,44\\
 Lượt đủ thông tin chi phí & 30/30 & 28/30\\
 Chi phí bình quân (USD/lượt) & 0,000592 & Chưa đủ dữ liệu\\
+Chi phí đã biết chia 30 (USD/lượt) & 0,000592 & $\geq$ 0,000880\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Hai chế độ cùng đúng 21 ảnh và cùng sai 5 ảnh. Mỗi chế độ đúng riêng 2 ảnh. Jev-first giảm số ảnh gọi VLM từ 30 xuống 11, phù hợp với H1 trong lượt đo này. Cả hai thiếu một ảnh đúng để đạt mốc top-1 80\%. Trên 26 ảnh có ước lượng từ cả hai chế độ, MAPE lần lượt là 18,78\% và 18,91\%. Chênh lệch 0,13 điểm phần trăm có cùng hướng với H2; cỡ mẫu và mức chênh lệch giới hạn kết luận. Hai lượt VLM-only dùng dự phòng có chi phí của lượt trả lời nhưng thiếu thông tin chi phí của lượt chính, nên không tính được mức bình quân đầy đủ cho chế độ này.
+Hai chế độ cùng đúng 21 ảnh và cùng sai 5 ảnh. Mỗi chế độ đúng riêng 2 ảnh. Jev-first giảm số ảnh gọi VLM từ 30 xuống 11, phù hợp với H1 trong lượt đo này. Cả hai thiếu một ảnh đúng để đạt mốc top-1 80\%. Khoảng Wilson 95\% minh họa của 23/30 là 59,1\% đến 88,2\%. Theo nhóm, Jev-first đúng 11/15 món khô, 9/12 món nước và 3/3 món ăn nhẹ. VLM-only lần lượt đúng 12/15, 8/12 và 3/3. Cỡ mẫu nhỏ giới hạn kết luận theo nhóm.
 
-Cả hai chế độ đều sai ba nhãn khẩu phần nhỏ trên tập giữ riêng. Quy tắc chỉ dùng góc chụp đúng 25/30 ảnh khi tính thô và đạt 33,33\% khi cho trọng số bằng nhau ở sáu ô góc--khẩu phần. Độ chính xác cân bằng của hai chế độ trong Bảng~\ref{tab:heldout-results} đều thấp hơn mốc này. Một số ô chỉ có một ảnh, vì vậy kết quả cân bằng là chỉ số chẩn đoán cho tập hiện tại.
+\subsection{Khẩu phần và phần thêm}
 
-\subsection{Lượt chẩn đoán sáu ảnh và kiểm thử backend}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/charts/01_recognition.pdf}
+\caption{Chỉ số nhận dạng cuối cùng trên 30 ảnh giữ riêng.}
+\label{fig:final-recognition}
+\end{figure}
 
-Lượt sáu ảnh chọn một ảnh ở mỗi ô góc--khẩu phần. Hai chế độ cùng đúng món ở 4/6 ảnh; Jev-first đúng khẩu phần ở 2/6 và VLM-only ở 3/6. Cả hai sai hai ảnh nhỏ của tập con. Một ảnh làm thay đổi kết quả 16,7 điểm phần trăm. Lượt này dùng thời hạn riêng và báo độc lập với lượt 30 ảnh \cite{testresults}.
+Hình~\ref{fig:final-portion} cho thấy cả hai chế độ tập trung vào khẩu phần vừa, lần lượt dự đoán 24 và 23 ảnh ở mức này. Hai chế độ đều sai ba nhãn nhỏ và dự đoán vừa cho 10/14 ảnh lớn. Với nhãn lớn, Jev-first có precision 100\% nhưng chỉ hai dự đoán lớn và recall 14,29\%. VLM-only không dự đoán nhãn nhỏ nên precision của nhãn này không xác định.
 
-Với dịch vụ giả lập, \code{just test} chạy đạt 197 ca ngoại tuyến. Lệnh \code{just test-coverage} đo độ phủ kết hợp dòng mã và nhánh là 91,52\% trên phạm vi backend được cấu hình, gồm 92,18\% ở nhóm dịch vụ và 93,62\% ở nhóm API. Kết quả kiểm thử xác nhận hành vi của mã nguồn. Các phép đo về chất lượng nhận dạng và độ trễ dịch vụ thực lấy từ những lượt đánh giá ở trên \cite{backendverification}.
+\begin{table}[htbp]
+\centering
+\caption{Precision và recall khẩu phần theo nhãn tham chiếu.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Nhãn (số ảnh) & \multicolumn{2}{c}{Jev-first} & \multicolumn{2}{c}{VLM-only}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Precision & Recall & Precision & Recall\\
+\midrule
+Nhỏ (3) & 0,00\% & 0,00\% & -- & 0,00\%\\
+Vừa (13) & 45,83\% & 84,62\% & 43,48\% & 76,92\%\\
+Lớn (14) & 100,00\% & 14,29\% & 50,00\% & 14,29\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/charts/02_portion_confusion.pdf}
+\caption{Ma trận nhầm lẫn khẩu phần, gồm các ảnh không có dự đoán.}
+\label{fig:final-portion}
+\end{figure}
+
+Cả hai chế độ đều sai ba nhãn khẩu phần nhỏ trên tập giữ riêng. Quy tắc chỉ dùng góc chụp đúng 25/30 ảnh khi tính thô và đạt 33,33\% khi cho trọng số bằng nhau ở sáu ô góc--khẩu phần. Độ chính xác cân bằng của hai chế độ trong Bảng~\ref{tab:heldout-results} đều thấp hơn mốc này. Một số ô chỉ có một ảnh, vì vậy kết quả cân bằng là chỉ số chẩn đoán cho tập hiện tại. Dự đoán vừa cho mọi ảnh đạt 13/30, bằng độ chính xác thô của Jev-first.
+
+Trong 30 mã phần thêm tham chiếu, Jev-first trả 8 mã đúng, 19 mã thừa và bỏ sót 22 mã. VLM-only trả 2 mã đúng, 3 mã thừa và bỏ sót 28 mã. Hình~\ref{fig:final-recognition} cho thấy Jev-first có recall cao hơn nhưng precision thấp hơn vì sinh nhiều phần thêm. Các trường này cần được người dùng rà soát khi xác nhận.
+
+\subsection{Năng lượng, độ phủ và sai lệch có dấu}
+
+\begin{table}[htbp]
+\centering
+\caption{Sai số năng lượng theo loại món tham chiếu và số ảnh có ước lượng.}
+\label{tab:final-nutrition}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+\toprule
+Nhóm & \multicolumn{3}{c}{Jev-first} & \multicolumn{3}{c}{VLM-only}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & Có & MAE & MAPE & Có & MAE & MAPE\\
+\midrule
+Món khô & 14/15 & 141,43 & 18,25\% & 14/15 & 158,14 & 19,85\%\\
+Món nước & 11/12 & 112,09 & 15,72\% & 10/12 & 149,20 & 20,15\%\\
+Ăn nhẹ & 3/3 & 131,67 & 24,68\% & 3/3 & 61,67 & 11,80\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/charts/03_calorie_by_type.pdf}
+\caption{Sai số tuyệt đối trung bình (kcal), MAPE và độ phủ theo nhóm.}
+\label{fig:final-nutrition}
+\end{figure}
+
+Cả hai vượt mục tiêu MAPE món khô 15\%. MAPE món nước dưới 25\% trên ảnh có ước lượng nhưng không đủ độ phủ. Kết quả nhóm ăn nhẹ chỉ có ba ảnh. Trên 26 ảnh có ước lượng từ cả hai chế độ, MAE lần lượt là 134,73 và 142,50 kcal, MAPE là 18,78\% và 18,91\%. Chênh lệch 0,13 điểm phần trăm có cùng hướng với H2 nhưng chưa đủ xác nhận ưu thế ổn định.
+
+Jev-first ước lượng thấp hơn tham chiếu ở 18/28 ảnh, cao hơn ở 9/28 và bằng ở một ảnh. VLM-only tương ứng 21/27, 4/27 và 2/27. Sai số có dấu bình quân là $-59{,}86$ và $-109{,}89$ kcal, tương ứng $-6{,}05\%$ và $-13{,}24\%$ nếu lấy trung bình tỷ lệ có dấu trên từng ảnh. Hình~\ref{fig:final-errors} minh họa phân bố và nguyên nhân sai theo trường đầu tiên. Các sai số được tính theo nhãn danh mục.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/charts/05_error_distribution.pdf}
+\caption{Sai số calo có dấu và phân bố nhóm lỗi đầu tiên trên tập giữ riêng.}
+\label{fig:final-errors}
+\end{figure}
+
+\subsection{Định tuyến, độ trễ và chi phí}
+
+Jev-first giữ 18 ảnh tại Jev, chuyển 11 ảnh do điểm thấp và trả một yêu cầu chụp lại. Hai ảnh được giữ tại Jev sai món (2/30 toàn tập, 2/18 trong nhánh chấp nhận). P50 nhận dạng giảm khoảng 88,3\% và P95 giảm 38,9\%. Hai chế độ đều vượt trần P95 đầu cuối 4,5 giây ngay ở tầng nhận dạng.
+
+\begin{table}[!tb]
+\centering
+\caption{Độ trễ từng công đoạn trong lượt 30 ảnh (mili giây).}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Công đoạn & Số lượt & P50 & P95\\
+\midrule
+Jev ảnh và món & 30 & 624,45 & 1.357,88\\
+Jev khẩu phần và phần thêm & 18 & 511,15 & 616,27\\
+VLM (Jev-first) & 11 & 11.909,80 & 15.826,30\\
+VLM (VLM-only) & 30 & 11.615,40 & 24.443,27\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\linewidth]{assets/charts/04_latency_routing_cost.pdf}
+\caption{Độ trễ nhận dạng, lượt gọi VLM và chi phí. Chi phí VLM-only là cận dưới do thiếu lượng sử dụng của hai lượt chính.}
+\label{fig:final-efficiency}
+\end{figure}
+
+Chi phí Jev-first có dữ liệu đầy đủ trên 30 ảnh, tổng 0,017772464 USD và bình quân 0,000592415 USD/lượt, thấp hơn mục tiêu 0,0008 USD/lượt khoảng 26\%. VLM-only ghi nhận 0,026398730 USD, chia 30 cho cận dưới 0,000879958 USD/lượt, cao hơn trần khoảng 10\%. Hai lượt VLM-only dùng dự phòng có chi phí của lượt trả lời nhưng thiếu thông tin chi phí của lượt chính, nên không tính được mức bình quân đầy đủ. Theo cận dưới này, Jev-first giảm chi phí ít nhất khoảng 32,7\% trong lần chạy. Không có lượt nhận dạng kết thúc do lỗi ở cả hai chế độ. Telemetry chưa đủ nguyên nhân từng lỗi nhà cung cấp để suy ra tỷ lệ lỗi phân tích JSON.
+
+Chi phí bình quân là 0,000321 USD ở 18 ảnh giữ tại Jev, 0,001074 USD ở 11 ảnh chuyển VLM và 0,000175 USD ở lượt chụp lại. Nhóm chuyển tuyến chiếm 66,5\% tổng chi phí Jev-first. Phép tính chỉ gồm lượt quét đầu tiên \cite{finalmetrics}.
+
+\subsection{Lượt chẩn đoán sáu ảnh}
+
+Lượt sáu ảnh chọn một ảnh ở mỗi ô góc--khẩu phần. Hai chế độ cùng đúng món ở 4/6 ảnh, Jev-first đúng khẩu phần ở 2/6 và VLM-only ở 3/6. Cả hai sai hai ảnh nhỏ của tập con. Một ảnh làm thay đổi kết quả 16,7 điểm phần trăm. Lượt này dùng thời hạn riêng và báo độc lập với lượt 30 ảnh \cite{testresults,finalmetrics}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả lượt chẩn đoán sáu ảnh cân bằng.}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Chỉ số & Jev-first & VLM-only\\
+\midrule
+Đúng món / đúng khẩu phần & 4/6 / 2/6 & 4/6 / 3/6\\
+Precision / recall phần thêm & 0\% / 0\% & 0\% / 0\%\\
+Có ước lượng & 6/6 & 5/6\\
+MAE (kcal) / MAPE & 123,50 / 16,91\% & 94,40 / 14,86\%\\
+MAPE trên 5 ảnh dùng chung & 14,61\% & 14,86\%\\
+Dùng VLM & 4/6 & 6/6\\
+P50 / P95 nhận dạng (giây) & 6,96 / 10,04 & 6,19 / 6,96\\
+Chi phí (USD/lượt, đủ 6/6) & 0,000755 & 0,000827\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi 4 trong 6 ảnh của Jev-first chuyển sang VLM, trung vị nhận dạng là 6,96 giây, cao hơn 6,19 giây của VLM-only ở lần chạy này. Tập nhỏ và điều kiện thời hạn khác hạn chế suy rộng.
+
+\section{Kiểm thử hệ thống tích hợp}
+
+Khi hoàn thành Giai đoạn 2, bộ kiểm thử backend đạt 197 ca với độ phủ kết hợp dòng mã và nhánh 91,52\%. Sau khi tích hợp giao diện và API nhật ký ở Giai đoạn 3, số ca đạt tăng lên 205, độ phủ đạt 92,01\% trên phạm vi backend được cấu hình. Các ca mới kiểm tra lưu món thay thế, biên ngày theo múi giờ, dữ liệu thiếu macro và tổng hợp từ các bữa ăn đã lưu. Mô-đun API nhật ký đạt 100\% độ phủ kết hợp \cite{backendverification,frontendverification}.
+
+Giai đoạn 4 thêm bảy ca kiểm thử ngoại tuyến cho tái tính số liệu, dữ liệu thiếu hoặc sai nhãn, và xuất biểu đồ. Tổng cộng 212 ca đạt với độ phủ backend 92,01\%. Bộ sinh biểu đồ kiểm tra đủ cặp dự đoán, phiên bản benchmark, tập chia và tham chiếu trước khi xuất số liệu \cite{finalmetrics}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tích hợp Giai đoạn 3 đã lưu.}
+\label{tab:integration-results}
+\begin{tabularx}{\linewidth}{@{}p{48mm}Y@{}}
+\toprule
+Phép kiểm tra & Kết quả\\
+\midrule
+Nén ảnh 4.000 $\times$ 3.000 pixel & Chromium: 132.680 byte trong 114 ms; WebKit: 136.176 byte trong 207 ms. Cả hai ảnh đầu ra 1.024 $\times$ 768 pixel.\\
+Tính dinh dưỡng & 1.056 tổ hợp khẩu phần/phần thêm thuộc 30 món khớp giữa trình duyệt và backend.\\
+Luồng quét và xác nhận & Đạt trên Chromium (Pixel 7) và WebKit (iPhone 13) giả lập, có kiểm tra giao diện rộng 320 CSS px, sửa món, chụp lại, thử lại và lưu.\\
+Nhật ký theo ngày & Đạt trên cả hai trình duyệt giả lập, gồm đổi ngày, lưu mục tiêu, lỗi/truy vấn lại và cập nhật sau khi lưu bữa ăn.\\
+Triển khai Compose & Ba dịch vụ hoạt động; giao diện sản xuất đọc được bữa ăn đã lưu và tổng calo khớp dữ liệu lưu trữ.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phép đo nén ảnh trong Bảng~\ref{tab:integration-results} tính từ thời điểm chọn tệp đến khi sẵn sàng quét trên máy phát triển. Các kiểm thử trình duyệt dùng API giả lập. Kiểm tra Compose đọc nhật ký thực và không tạo thêm bữa ăn thử. Kết quả này xác nhận luồng chức năng và sự thống nhất của phép tính. Độ trễ nhận dạng thực lấy từ lượt đánh giá giữ riêng ở trên. Việc xác nhận chỉ tiêu đầu cuối và thời gian thao tác trên điện thoại thực vẫn cần đo riêng.

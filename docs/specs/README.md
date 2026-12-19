@@ -22,7 +22,7 @@ Rules:
 | [scan-pipeline](scan-pipeline.md) | Jev → VLM orchestration | Implemented | TASK-1.7 |
 | [nutrition-resolver](nutrition-resolver.md) | Deterministic calorie/macro calculation | Implemented | TASK-2.2 |
 | [image-service](image-service.md) | Server-side image normalisation | Implemented | TASK-2.1 |
-| [api](api.md) | FastAPI endpoints | Scan, reject, confirm implemented | TASK-2.3 |
+| [api](api.md) | FastAPI endpoints | Scan, review, confirm and daily journal reads implemented | TASK-2.3, 3.3, 3.4 |
 | [persistence](persistence.md) | Database tables | Implemented | TASK-2.4 |
-| [frontend](frontend.md) | Mobile web app | Partially implemented (app shell, Compose and API proxy) | TASK-3.1–3.4 |
-| [evaluation](evaluation.md) | Benchmark dataset, scripts, metrics | Partially implemented (tuning results saved, held-out runner ready) | TASK-0.2, 1.4, 1.5, 4.1–4.3 |
+| [frontend](frontend.md) | Mobile web app | Implemented (photo scanning, meal review/save and daily journal) | TASK-3.1–3.4 |
+| [evaluation](evaluation.md) | Benchmark dataset, scripts, metrics | Implemented (saved runs, offline metrics/charts and experimental report) | TASK-0.2, 1.4, 1.5, 4.1–4.3 |
