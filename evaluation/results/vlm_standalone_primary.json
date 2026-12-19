@@ -1,0 +1,340 @@
+{
+  "task": "TASK-1.4",
+  "created_at": "2026-12-12T17:44:25+00:00",
+  "split": "tune",
+  "slot": "primary",
+  "target": [
+    "primary only: qwen:qwen3.8-flash (timeout 60s, no fallback)"
+  ],
+  "records": [
+    {
+      "sample_id": "SMP-001",
+      "image_name": "com_tam_suon_01.jpg",
+      "true_dish_id": "com_tam_suon",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "bytes": 32193,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 7691.3,
+      "usage": {
+        "input_tokens": 3410,
+        "output_tokens": 406
+      },
+      "cost_usd": 0.00070232,
+      "prediction": {
+        "dish_id": "com_suon",
+        "dish_name": "Cơm sườn nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.95,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-004",
+      "image_name": "com_tam_suon_bi_cha_02.jpg",
+      "true_dish_id": "com_tam_suon_bi_cha",
+      "image": {
+        "width": 1080,
+        "height": 718,
+        "bytes": 125792,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 21801.1,
+      "usage": {
+        "input_tokens": 3918,
+        "output_tokens": 619
+      },
+      "cost_usd": 0.0008786299999999999,
+      "prediction": {
+        "dish_id": "com_chien_rac",
+        "dish_name": "Cơm chiên giòn (Cơm chiên hải sản/chay)",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.85,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-005",
+      "image_name": "com_ga_xoi_mo_01.jpg",
+      "true_dish_id": "com_ga_xoi_mo",
+      "image": {
+        "width": 1568,
+        "height": 1045,
+        "bytes": 249632,
+        "mime_type": "image/jpeg",
+        "resized": true
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 15972.4,
+      "usage": {
+        "input_tokens": 4787,
+        "output_tokens": 348
+      },
+      "cost_usd": 0.0008816099999999999,
+      "prediction": {
+        "dish_id": "com_ga_xoi_mo",
+        "dish_name": "Cơm gà xối mỡ",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.98,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-008",
+      "image_name": "com_rang_dua_bo_02.jpg",
+      "true_dish_id": "com_rang_dua_bo",
+      "image": {
+        "width": 468,
+        "height": 655,
+        "bytes": 68344,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 11262.2,
+      "usage": {
+        "input_tokens": 3470,
+        "output_tokens": 331
+      },
+      "cost_usd": 0.00067607,
+      "prediction": {
+        "dish_id": "com_rang_dua_bo",
+        "dish_name": "Cơm rang dưa bò",
+        "dish_type": "dry_dish",
+        "portion": "large",
+        "confidence": 0.95,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-009",
+      "image_name": "com_suon_trung_op_la_01.jpg",
+      "true_dish_id": "com_suon_trung_op_la",
+      "image": {
+        "width": 1189,
+        "height": 1200,
+        "bytes": 274174,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 16996.7,
+      "usage": {
+        "input_tokens": 4576,
+        "output_tokens": 561
+      },
+      "cost_usd": 0.0009500699999999999,
+      "prediction": {
+        "dish_id": "com_tam_suon",
+        "dish_name": "Cơm tấm sườn nướng (kiểu cơm hộp)",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.95,
+        "modifiers_detected": [
+          "them_top_mo",
+          "them_hanh_la"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-012",
+      "image_name": "bun_thit_nuong_02.jpg",
+      "true_dish_id": "bun_thit_nuong",
+      "image": {
+        "width": 1080,
+        "height": 1077,
+        "bytes": 123946,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 15318.3,
+      "usage": {
+        "input_tokens": 4326,
+        "output_tokens": 475
+      },
+      "cost_usd": 0.00087215,
+      "prediction": {
+        "dish_id": "bun_thit_nuong",
+        "dish_name": "Bún thịt nướng",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.95,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-013",
+      "image_name": "bun_cha_ha_noi_01.jpg",
+      "true_dish_id": "bun_cha_ha_noi",
+      "image": {
+        "width": 550,
+        "height": 413,
+        "bytes": 47322,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 16626.5,
+      "usage": {
+        "input_tokens": 3391,
+        "output_tokens": 566
+      },
+      "cost_usd": 0.00077467,
+      "prediction": {
+        "dish_id": "bun_thit_nuong",
+        "dish_name": "Bún thịt nướng (kiểu xiên que)",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.85,
+        "modifiers_detected": [
+          "them_cha_gio",
+          "them_dau_phong"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-016",
+      "image_name": "bun_dau_mam_tom_02.jpg",
+      "true_dish_id": "bun_dau_mam_tom",
+      "image": {
+        "width": 800,
+        "height": 577,
+        "bytes": 500481,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 52119.9,
+      "usage": {
+        "input_tokens": 3620,
+        "output_tokens": 582
+      },
+      "cost_usd": 0.0008165399999999999,
+      "prediction": {
+        "dish_id": "bun_dau_mam_tom",
+        "dish_name": "Bún đậu mắm tôm thập cẩm",
+        "dish_type": "dry_dish",
+        "portion": "standard",
+        "confidence": 0.98,
+        "modifiers_detected": [
+          "them_nem_ran"
+        ]
+      }
+    },
+    {
+      "sample_id": "SMP-017",
+      "image_name": "mi_xao_bo_01.jpg",
+      "true_dish_id": "mi_xao_bo",
+      "image": {
+        "width": 640,
+        "height": 400,
+        "bytes": 35616,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 12797.4,
+      "usage": {
+        "input_tokens": 3410,
+        "output_tokens": 506
+      },
+      "cost_usd": 0.0007493199999999999,
+      "prediction": {
+        "dish_id": "bun_bo_hue",
+        "dish_name": "Bún bò Huế giò chả",
+        "dish_type": "soup_dish",
+        "portion": "standard",
+        "confidence": 0.95,
+        "modifiers_detected": []
+      }
+    },
+    {
+      "sample_id": "SMP-020",
+      "image_name": "hu_tieu_kho_02.jpg",
+      "true_dish_id": "hu_tieu_kho",
+      "image": {
+        "width": 1500,
+        "height": 1500,
+        "bytes": 278231,
+        "mime_type": "image/jpeg",
+        "resized": false
+      },
+      "ok": true,
+      "error": null,
+      "provider_used": "qwen:qwen3.8-flash",
+      "is_fallback": false,
+      "latency_ms": 20273.1,
+      "usage": {
+        "input_tokens": 5379,
+        "output_tokens": 544
+      },
+      "cost_usd": 0.00106253,
+      "prediction": {
+        "dish_id": "bun_moc",
+        "dish_name": "Bún mọc sườn sụn hải sản",
+        "dish_type": "soup_dish",
+        "portion": "large",
+        "confidence": 0.9,
+        "modifiers_detected": [
+          "them_moc"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "n": 10,
+    "parsed_ok": 10,
+    "parse_success_rate": 1.0,
+    "errors": [],
+    "latency_ms": {
+      "p50": 16299.45,
+      "p95": 38476.44000000002,
+      "max": 52119.9
+    },
+    "providers_used": {
+      "qwen:qwen3.8-flash": 10
+    },
+    "fallback_count": 0,
+    "dish_accuracy": 0.4,
+    "cost_per_scan_mean_usd": 0.0008363909999999999,
+    "cost_total_usd": 0.008363909999999999,
+    "cost_known_for": 10
+  }
+}

@@ -3,6 +3,7 @@
 Loads environment variables from .env file with defaults.
 """
 
+import math
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -25,6 +26,17 @@ def _score_threshold(name: str, default: str) -> float:
     if not 0.0 <= score <= 1.0:
         raise ValueError(error)
     return score
+
+
+def _positive_seconds(name: str, default: str) -> float:
+    error = f"{name} must be a finite number greater than zero."
+    try:
+        seconds = float(os.getenv(name, default))
+    except ValueError:
+        raise ValueError(error) from None
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError(error)
+    return seconds
 
 
 class Settings:
@@ -60,7 +72,7 @@ class Settings:
     VLM_PRIMARY_PROVIDER: str = os.getenv("VLM_PRIMARY_PROVIDER", "openai").strip().lower()
     VLM_PRIMARY_MODEL: str = os.getenv("VLM_PRIMARY_MODEL", "gpt-6-luna").strip()
     VLM_PRIMARY_TIMEOUT_SECONDS: float = float(
-        os.getenv("VLM_PRIMARY_TIMEOUT_SECONDS", "10")
+        os.getenv("VLM_PRIMARY_TIMEOUT_SECONDS", "20")
     )
 
     # Fallback slot: used only after the primary fails or times out.
@@ -73,14 +85,18 @@ class Settings:
     VLM_FALLBACK_PROVIDER: str = os.getenv("VLM_FALLBACK_PROVIDER", "qwen").strip().lower()
     VLM_FALLBACK_MODEL: str = os.getenv("VLM_FALLBACK_MODEL", "qwen3.8-flash").strip()
     VLM_FALLBACK_TIMEOUT_SECONDS: float = float(
-        os.getenv("VLM_FALLBACK_TIMEOUT_SECONDS", "12")
+        os.getenv("VLM_FALLBACK_TIMEOUT_SECONDS", "20")
     )
 
     # Jev (TypeSafe AI typed decision model) - ADR 0005 / ADR 0008.
     TYPESAFE_API_KEY: str = os.getenv("TYPESAFE_API_KEY", "")
+    JEV_ENABLED: bool = os.getenv("JEV_ENABLED", "true").strip().lower() in ("true", "1", "yes")
     # TypeSafe offers only aliases (jev-latest, jev-preview), no pinned version (ADR 0008).
     # The version that actually answers is recorded per call from the API response.
     JEV_MODEL: str = os.getenv("JEV_MODEL", "jev-latest").strip()
+    if JEV_ENABLED and not JEV_MODEL:
+        raise ValueError("JEV_MODEL must be set when JEV_ENABLED is true.")
+    JEV_TIMEOUT_SECONDS: float = _positive_seconds("JEV_TIMEOUT_SECONDS", "20")
     # Initial cutoffs from the tuning set (ADR 0014).
     JEV_DISH_MIN_SCORE: float = _score_threshold("JEV_DISH_MIN_SCORE", "0.70")
     JEV_IMAGE_MIN_SCORE: float = _score_threshold("JEV_IMAGE_MIN_SCORE", "0.05")
@@ -90,6 +106,11 @@ class Settings:
         ROOT_DIR / os.getenv("NUTRITION_REF_PATH", "backend/app/data/nutrition_ref.json")
     )
     UPLOAD_DIR: Path = ROOT_DIR / os.getenv("UPLOAD_DIR", "backend/app/uploads")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./backend/app/data/nutrisync.db")
+    POSTGRES_PASSWORD: str | None = os.getenv("POSTGRES_PASSWORD") or None
+    SCAN_SESSION_TTL_MINUTES: int = int(os.getenv("SCAN_SESSION_TTL_MINUTES", "15"))
+    if SCAN_SESSION_TTL_MINUTES <= 0:
+        raise ValueError("SCAN_SESSION_TTL_MINUTES must be a positive integer.")
 
 
 settings = Settings()

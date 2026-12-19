@@ -1,0 +1,57 @@
+\chapter{Cơ sở lý thuyết và nghiên cứu liên quan}
+\label{ch:background}
+
+\section{Nhận dạng món ăn trong ảnh}
+
+Food-101 cung cấp 101.000 ảnh cho 101 lớp món và được xây dựng để đánh giá nhận dạng ảnh thực phẩm trong điều kiện đa dạng \cite{bossard2014}. Một điểm liên quan đến NutriSync là nhãn tên món có thể phụ thuộc vào tổ hợp các thành phần thị giác. Ví dụ, một thành phần phổ biến như cơm hoặc bánh phở có thể xuất hiện trong nhiều lớp. Mô hình cần khai thác thêm đặc trưng của thịt, nước dùng hoặc cách bày. Nhãn của tập dữ liệu còn xác định độ chi tiết mà hệ thống có thể học hoặc được đánh giá. Một nhãn bao quát của bộ dữ liệu khác có thể gộp những biến thể mà NutriSync muốn tách để tính khẩu phần tham chiếu riêng.
+
+30VNFoods giới thiệu một tập ảnh phù hợp với bài toán nhận dạng món Việt Nam \cite{do2021}. NutriSync sử dụng một phần ảnh có nguồn từ tập này và bổ sung ảnh có xuất xứ được ghi trong metadata. Điều quan trọng khi tái sử dụng là đối chiếu ảnh với định nghĩa lớp của danh mục mới. Ví dụ, một nhóm ảnh cơm tấm tổng quát có khả năng chứa nhiều kiểu phần ăn. Việc gắn một mã món chi tiết hơn cần dựa vào đặc điểm nhìn thấy và thông tin nguồn. Báo cáo này dùng phiên bản nhãn đã rà soát, đồng thời giữ mã mẫu để duy trì khả năng truy lại lịch sử thay ảnh.
+
+Một mô hình phân loại được đánh giá trong \emph{tập đóng} thường phải chọn trong các lớp đã biết. Sản phẩm tiếp nhận ảnh thực tế cần xử lý cả món ngoài danh mục, ảnh có nhiều món và ảnh không có đồ ăn. Trong NutriSync, lựa chọn \code{other} và một nhánh trả về tên ngoài danh mục tạo hai cơ chế cần được kiểm tra riêng. Kết quả trên benchmark hiện tại chủ yếu trả lời khả năng nhận dạng các lớp đã biết. Khi một món đúng trong danh mục bị trả về \code{other}, đó là một quyết định từ chối nhầm và vẫn ảnh hưởng tới độ chính xác của tuyến đó.
+
+\section{Từ nhận dạng đến ước lượng dinh dưỡng}
+
+Im2Calories mô tả các bài toán nhận dạng, phân đoạn và ước lượng hình học để tiến tới nhật ký ăn uống bằng ảnh \cite{meyers2015}. Các công đoạn hình học có ý nghĩa khi cần chuyển từ diện tích trên ảnh sang thể tích hoặc khối lượng. Nutrition5k cung cấp dữ liệu món với thông tin về nguyên liệu và khối lượng cùng các quan sát hình ảnh, phục vụ đánh giá trực tiếp hơn cho dự đoán dinh dưỡng \cite{thames2021}. Hai hướng nghiên cứu làm rõ sự khác biệt giữa việc đặt tên món và việc thiết lập tham chiếu dinh dưỡng độc lập cho một suất ăn.
+
+NutriSync kiểm thử trước một lớp bài toán hẹp hơn. Khi mã món, mức khẩu phần và phần thêm đã được xác định, phép tính lấy bản ghi trong danh mục. Giao thức hiện tại có thể đo sự sai lệch của phép tính do nhận nhầm đầu vào. Để đo năng lượng của bữa ăn thật, cần biết thành phần, lượng ăn được và các bước đối chiếu bảng thực phẩm. Ví dụ, một bát bún có thể còn phần nước dùng sau khi ăn. Năng lượng của khẩu phần ban đầu và của phần thực sự tiêu thụ sẽ là hai đại lượng khác nhau, nên phải xác định đại lượng đích trước khi thu dữ liệu.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu phạm vi của các nghiên cứu và của NutriSync.}
+\label{tab:related}
+\begin{tabularx}{\linewidth}{@{}p{31mm}Y Y@{}}
+\toprule
+Công trình & Bài toán hoặc dữ liệu & Liên hệ với NutriSync\\
+\midrule
+Food-101 \cite{bossard2014} & Phân loại ảnh theo 101 nhóm món & Làm rõ vai trò của định nghĩa lớp trong đánh giá\\
+30VNFoods \cite{do2021} & Tập ảnh dành cho nhận dạng món Việt & Một nguồn ảnh và nhãn thị giác cần kiểm tra lại theo danh mục\\
+Im2Calories \cite{meyers2015} & Nhật ký ảnh với nhận dạng và phân tích hình học & Đặt vấn đề thể tích và khối lượng từ ảnh\\
+Nutrition5k \cite{thames2021} & Quan sát món cùng khối lượng và dữ liệu nguyên liệu & Gợi ý cách xây tham chiếu cho nghiên cứu dinh dưỡng sau này\\
+NutriSync & Nhận dạng 30 món, tính từ danh mục và cho người dùng xác nhận & Đánh giá quyết định chuyển tuyến và sai số theo tham chiếu danh mục\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Đối chiếu thực phẩm và dữ liệu thành phần}
+
+Hướng dẫn FAO/INFOODS về đối chiếu thực phẩm nhấn mạnh việc kiểm tra đặc điểm của thực phẩm khi ghép một tên hoặc mô tả với bản ghi thành phần \cite{fao2012}. Cùng một tên có thể chỉ những sản phẩm khác nhau về nguyên liệu, xử lý hoặc cách chế biến. Việc dùng bảng thành phần đòi hỏi nhất quán đơn vị, trạng thái trước hoặc sau nấu và phần được tính. Danh mục NutriSync ghi nguồn tham chiếu là Bảng thành phần thực phẩm Việt Nam và chuẩn hóa nội bộ \cite{cataloguedata,vietnamfct}. Một ảnh minh họa tên món chưa đủ để kiểm định độ đúng của các hệ số đó.
+
+Tách phần ăn cơ sở khỏi phần thêm giúp diễn giải biến động. Ví dụ, người dùng có thể nói có thêm trứng nhưng khó ước lượng món chứa bao nhiêu dầu. Trứng có thể có một mục cộng riêng khi được danh mục hỗ trợ. Dầu có trong công thức hoặc bị hấp thụ khi chế biến chỉ được phản ánh theo giá trị tham chiếu và biên dao động chung. Nếu người triển khai đưa cùng một thành phần vào cả phần ăn cơ sở và phần thêm, phép tính sẽ đếm trùng. Vì vậy việc chuẩn hóa danh mục cần đối chiếu cả mô tả món lẫn cách định nghĩa phần thêm.
+
+\section{Mô hình thị giác–ngôn ngữ và đầu ra có cấu trúc}
+
+Nghiên cứu CLIP cho thấy giám sát từ cặp ảnh–văn bản có thể tạo biểu diễn dùng được cho nhận dạng với mô tả bằng ngôn ngữ tự nhiên \cite{radford2021}. Trong NutriSync, vai trò tương ứng của mô tả là giúp phân biệt lựa chọn danh mục, chẳng hạn trạng thái thịt tái hoặc chín. Dịch vụ VLM được dùng ở đây là công cụ nhận dạng dựa trên ảnh và lời nhắc. Dự án không huấn luyện lại CLIP hoặc công bố kết quả thực nghiệm của một bộ phân loại CLIP.
+
+Đầu ra Jev biểu diễn lựa chọn theo các khóa đã khai báo. Với VLM, lời nhắc mô tả lược đồ JSON và một lớp kiểm tra định dạng chạy sau khi có phản hồi. Một bản ghi hợp lệ về cú pháp vẫn có thể sai món, và một mã có cú pháp hợp lệ vẫn có thể nằm ngoài danh mục. Kiểm thử đánh giá cả việc tạo được bản ghi lẫn việc bản ghi có phù hợp với nhãn. Hợp đồng dữ liệu làm rõ trường hợp nào được chuyển tiếp sang phép tính, trường hợp nào cần hiển thị tình trạng chưa hỗ trợ và trường hợp nào phải trả lỗi.
+
+\section{Từ chối dự đoán và thiết lập ngưỡng}
+
+Trong phân loại có lựa chọn từ chối, hệ thống có thể giữ lại các dự đoán chắc hơn và giảm phần được xử lý tự động. Geifman và El-Yaniv nghiên cứu quan hệ giữa tỷ lệ mẫu được chấp nhận và rủi ro trên nhóm được chấp nhận \cite{geifman2017}. NutriSync dùng ý tưởng tương tự để chuyển tuyến. Rủi ro của nhánh Jev và độ chính xác cuối của cả tuyến là hai đại lượng khác nhau, vì VLM vẫn có thể sửa nhầm lẫn hoặc tạo lỗi mới. Áp dụng một ngưỡng cao hơn có thể giảm sai ở nhánh Jev đồng thời tăng số lượt gọi VLM.
+
+Điểm do mô hình trả về cũng cần phân biệt với xác suất đúng đã hiệu chỉnh. Guo và cộng sự đánh giá việc độ tin cậy được báo cáo có tương ứng với tần suất đúng quan sát hay không \cite{guo2017}. Ở NutriSync, số 0,70 là điểm cắt rút ra từ một tập nhỏ. Đánh giá một cách hiệu chỉnh ổn định sẽ cần nhiều ảnh trên toàn dải điểm. Báo cáo dùng điểm đó như tham số định tuyến và trình bày cả số ảnh ở ngưỡng lân cận để thể hiện độ nhạy.
+
+\section{Xác nhận của người dùng}
+
+Người nhìn thấy bữa ăn thật có thông tin bổ sung mà mô hình không nhận được qua ảnh, ví dụ đã gọi thêm trứng hay chọn suất lớn. Cách tổ chức phù hợp là trình bày món gợi ý, phần thêm hợp lệ và mức khẩu phần theo cách có thể sửa. Sửa một trường cần làm rõ giá trị nào thay đổi trong kết quả. Với món bị nhận nhầm, các phương án gần nhất có thể giảm công tìm kiếm. Nếu người dùng bác bỏ cả các phương án, việc gửi ảnh sang tuyến dự phòng là một tác vụ có độ trễ và chi phí riêng.
+
+Chỉ số top-3 cho biết số ảnh mà nhãn đúng nằm trong ba lựa chọn của báo cáo thử nghiệm. Chỉ số đó không đo việc người dùng có nhận ra tên đúng hay hoàn thành xác nhận nhanh hơn hay không. Những câu hỏi về thao tác và thời gian xác nhận cần khảo sát giao diện đã tích hợp với người dùng trên thiết bị thực.

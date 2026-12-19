@@ -1,0 +1,851 @@
+{
+  "task": "TASK-4.1",
+  "created_at": "2026-12-17T15:03:30.197183+00:00",
+  "split": "test",
+  "selection": "balanced_subset",
+  "benchmark_version": "2.3.0",
+  "config": {
+    "jev_model": "jev-latest",
+    "jev_dish_min_score": 0.7,
+    "jev_image_min_score": 0.05,
+    "jev_timeout_seconds": 2.0,
+    "vlm_primary": "openai:gpt-6-luna",
+    "vlm_primary_timeout_seconds": 10.0,
+    "vlm_fallback": "qwen:qwen3.8-flash",
+    "vlm_fallback_timeout_seconds": 12.0,
+    "openai_reasoning_effort": ""
+  },
+  "prices": {
+    "qwen:qwen3.8-flash": {
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.47
+    },
+    "openai:gpt-6-luna": {
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5
+    },
+    "gemini:gemini-3.8-flash": {
+      "input_per_1m": 0.375,
+      "output_per_1m": 1.875
+    },
+    "typesafe:jev-latest": {
+      "input_per_1m": 0.042,
+      "output_per_1m": 0.0
+    },
+    "typesafe:jev-preview": {
+      "input_per_1m": 0.042,
+      "output_per_1m": 0.0
+    }
+  },
+  "planned_samples": 6,
+  "complete": true,
+  "samples": [
+    {
+      "sample_id": "SMP-019",
+      "image_name": "hu_tieu_kho_01.jpg",
+      "true_dish_id": "hu_tieu_kho",
+      "true_portion": "small",
+      "true_toppings": [],
+      "true_calories": 464,
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "image_preparation_ms": 6.2,
+      "image_resized": false,
+      "mode_order": [
+        "jev_first",
+        "vlm_only"
+      ],
+      "outcomes": {
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "hu_tieu_kho",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.78,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "jev_low_score",
+            "latency_ms": 10864.9,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 972.7,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 4369,
+                  "output_tokens": 435
+                }
+              },
+              {
+                "name": "vlm",
+                "latency_ms": 9890.9,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 5193,
+                  "output_tokens": 914
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.98,
+              "is_usable": true,
+              "score": 0.93,
+              "issue": null
+            },
+            "jev_dish_id": "hu_tieu_kho",
+            "jev_dish_score": 0.5,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.001159798,
+          "known_cost_usd": 0.001159798
+        },
+        "vlm_only": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "hu_tieu_kho",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.83,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 7059.3,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 7059.3,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 5193,
+                  "output_tokens": 748
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.0008933000000000001,
+          "known_cost_usd": 0.0008933000000000001
+        }
+      }
+    },
+    {
+      "sample_id": "SMP-003",
+      "image_name": "com_tam_suon_bi_cha_01.jpg",
+      "true_dish_id": "com_tam_suon_bi_cha",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_trung_op_la"
+      ],
+      "true_calories": 870,
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "image_preparation_ms": 0.0,
+      "image_resized": false,
+      "mode_order": [
+        "vlm_only",
+        "jev_first"
+      ],
+      "outcomes": {
+        "vlm_only": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "com_tam_suon",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [
+              "them_mo_hanh"
+            ],
+            "confidence": 0.92,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 5632.8,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 5632.8,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4710,
+                  "output_tokens": 599
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.0007705,
+          "known_cost_usd": 0.0007705
+        },
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "jev",
+            "dish_id": "com_tam_suon",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [
+              "them_bi",
+              "them_mo_hanh"
+            ],
+            "confidence": 0.88,
+            "alternatives": [
+              {
+                "dish_id": "com_tam_suon_bi_cha",
+                "dish_name": "Cơm tấm sườn bì chả",
+                "score": 0.09
+              },
+              {
+                "dish_id": "bun_thit_nuong",
+                "dish_name": "Bún thịt nướng",
+                "score": 0.02
+              },
+              {
+                "dish_id": "com_ga_xoi_mo",
+                "dish_name": "Cơm gà xối mỡ",
+                "score": 0.0
+              }
+            ]
+          },
+          "telemetry": {
+            "reason": "jev_confident",
+            "latency_ms": 710.7,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 269.7,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 3264,
+                  "output_tokens": 435
+                }
+              },
+              {
+                "name": "jev_details",
+                "latency_ms": 440.6,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 1103,
+                  "output_tokens": 133
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.99,
+              "is_usable": true,
+              "score": 0.96,
+              "issue": null
+            },
+            "jev_dish_id": "com_tam_suon",
+            "jev_dish_score": 0.88,
+            "provider_used": null,
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.00018341400000000002,
+          "known_cost_usd": 0.00018341400000000002
+        }
+      }
+    },
+    {
+      "sample_id": "SMP-018",
+      "image_name": "mi_xao_bo_02.jpg",
+      "true_dish_id": "mi_xao_bo",
+      "true_portion": "large",
+      "true_toppings": [],
+      "true_calories": 793,
+      "dish_type": "dry_dish",
+      "view_angle": "45_degree",
+      "image_preparation_ms": 0.0,
+      "image_resized": false,
+      "mode_order": [
+        "jev_first",
+        "vlm_only"
+      ],
+      "outcomes": {
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "jev",
+            "dish_id": "mi_xao_bo",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [
+              "them_thit_bo"
+            ],
+            "confidence": 0.98,
+            "alternatives": [
+              {
+                "dish_id": "com_tam_suon",
+                "dish_name": "Cơm tấm sườn nướng",
+                "score": 0.0
+              },
+              {
+                "dish_id": "com_tam_suon_bi_cha",
+                "dish_name": "Cơm tấm sườn bì chả",
+                "score": 0.0
+              },
+              {
+                "dish_id": "com_ga_xoi_mo",
+                "dish_name": "Cơm gà xối mỡ",
+                "score": 0.0
+              }
+            ]
+          },
+          "telemetry": {
+            "reason": "jev_confident",
+            "latency_ms": 819.0,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 409.2,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 4910,
+                  "output_tokens": 434
+                }
+              },
+              {
+                "name": "jev_details",
+                "latency_ms": 409.4,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 2678,
+                  "output_tokens": 110
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.99,
+              "is_usable": true,
+              "score": 0.98,
+              "issue": null
+            },
+            "jev_dish_id": "mi_xao_bo",
+            "jev_dish_score": 0.98,
+            "provider_used": null,
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.000318696,
+          "known_cost_usd": 0.000318696
+        },
+        "vlm_only": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "mi_xao_bo",
+            "unsupported_dish_name": null,
+            "portion": "large",
+            "topping_ids": [],
+            "confidence": 0.97,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 5324.7,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 5324.7,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 5476,
+                  "output_tokens": 469
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.0007821,
+          "known_cost_usd": 0.0007821
+        }
+      }
+    },
+    {
+      "sample_id": "SMP-030",
+      "image_name": "xoi_xeo_02.jpg",
+      "true_dish_id": "xoi_xeo",
+      "true_portion": "small",
+      "true_toppings": [
+        "them_cha_lua",
+        "them_thit_kho"
+      ],
+      "true_calories": 626,
+      "dish_type": "dry_dish",
+      "view_angle": "90_degree",
+      "image_preparation_ms": 0.0,
+      "image_resized": false,
+      "mode_order": [
+        "vlm_only",
+        "jev_first"
+      ],
+      "outcomes": {
+        "vlm_only": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "xoi_xeo",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.82,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 6655.2,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 6655.1,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4953,
+                  "output_tokens": 708
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.0008493,
+          "known_cost_usd": 0.0008493
+        },
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "xoi_xeo",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.82,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "jev_low_score",
+            "latency_ms": 6960.4,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 513.5,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 3729,
+                  "output_tokens": 434
+                }
+              },
+              {
+                "name": "vlm",
+                "latency_ms": 6446.8,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4953,
+                  "output_tokens": 692
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.98,
+              "is_usable": true,
+              "score": 0.98,
+              "issue": null
+            },
+            "jev_dish_id": "xoi_xeo",
+            "jev_dish_score": 0.5,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.000997918,
+          "known_cost_usd": 0.000997918
+        }
+      }
+    },
+    {
+      "sample_id": "SMP-039",
+      "image_name": "bun_rieu_cua_01.jpg",
+      "true_dish_id": "bun_rieu_cua",
+      "true_portion": "standard",
+      "true_toppings": [
+        "them_dau_ran"
+      ],
+      "true_calories": 600,
+      "dish_type": "soup_dish",
+      "view_angle": "90_degree",
+      "image_preparation_ms": 0.0,
+      "image_resized": false,
+      "mode_order": [
+        "jev_first",
+        "vlm_only"
+      ],
+      "outcomes": {
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "bun_rieu_cua",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.91,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "jev_low_score",
+            "latency_ms": 6961.8,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 272.6,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 3542,
+                  "output_tokens": 435
+                }
+              },
+              {
+                "name": "vlm",
+                "latency_ms": 6689.1,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4818,
+                  "output_tokens": 588
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.99,
+              "is_usable": true,
+              "score": 0.91,
+              "issue": null
+            },
+            "jev_dish_id": "bun_rieu_cua",
+            "jev_dish_score": 0.57,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.000924564,
+          "known_cost_usd": 0.000924564
+        },
+        "vlm_only": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "bun_rieu_cua",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.91,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 6142.5,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 6142.4,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4818,
+                  "output_tokens": 641
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.0008022999999999999,
+          "known_cost_usd": 0.0008022999999999999
+        }
+      }
+    },
+    {
+      "sample_id": "SMP-002",
+      "image_name": "com_tam_suon_02.jpg",
+      "true_dish_id": "com_tam_suon",
+      "true_portion": "large",
+      "true_toppings": [
+        "them_trung_op_la",
+        "them_cha_trung"
+      ],
+      "true_calories": 1006,
+      "dish_type": "dry_dish",
+      "view_angle": "90_degree",
+      "image_preparation_ms": 0.0,
+      "image_resized": false,
+      "mode_order": [
+        "vlm_only",
+        "jev_first"
+      ],
+      "outcomes": {
+        "vlm_only": {
+          "status": "unsupported",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": null,
+            "unsupported_dish_name": "Cơm gà nướng",
+            "portion": null,
+            "topping_ids": [],
+            "confidence": 0.84,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "vlm_only",
+            "latency_ms": 6245.0,
+            "stages": [
+              {
+                "name": "vlm",
+                "latency_ms": 6245.0,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4710,
+                  "output_tokens": 782
+                }
+              }
+            ],
+            "photo": null,
+            "jev_dish_id": null,
+            "jev_dish_score": null,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.000862,
+          "known_cost_usd": 0.000862
+        },
+        "jev_first": {
+          "status": "recognized",
+          "recognition": {
+            "source": "vlm",
+            "dish_id": "com_ga_xoi_mo",
+            "unsupported_dish_name": null,
+            "portion": "standard",
+            "topping_ids": [],
+            "confidence": 0.87,
+            "alternatives": []
+          },
+          "telemetry": {
+            "reason": "jev_low_score",
+            "latency_ms": 7575.9,
+            "stages": [
+              {
+                "name": "jev_photo",
+                "latency_ms": 306.8,
+                "ok": true,
+                "model": "jev-1.14.0",
+                "usage": {
+                  "input_tokens": 3265,
+                  "output_tokens": 439
+                }
+              },
+              {
+                "name": "vlm",
+                "latency_ms": 7268.9,
+                "ok": true,
+                "model": "openai:gpt-6-luna",
+                "usage": {
+                  "input_tokens": 4710,
+                  "output_tokens": 679
+                }
+              }
+            ],
+            "photo": {
+              "is_food": true,
+              "food_score": 0.98,
+              "is_usable": true,
+              "score": 0.85,
+              "issue": null
+            },
+            "jev_dish_id": "com_tam_suon_bi_cha",
+            "jev_dish_score": 0.62,
+            "provider_used": "openai:gpt-6-luna",
+            "vlm_fallback": false
+          },
+          "cost_usd": 0.00094763,
+          "known_cost_usd": 0.00094763
+        }
+      }
+    }
+  ],
+  "summary": {
+    "jev_first": {
+      "n": 6,
+      "dish_accuracy": 0.6666666666666666,
+      "portion_accuracy": 0.3333333333333333,
+      "topping_precision": 0.0,
+      "topping_recall": 0.0,
+      "calorie_mae": 123.5,
+      "calorie_mape": 16.911294141601463,
+      "calorie_mape_by_type": {
+        "dry_dish": 17.960219636588423,
+        "soup_dish": 11.666666666666666
+      },
+      "no_estimate": 0,
+      "portion_by_angle_and_label": {
+        "45_degree": {
+          "small": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "standard": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "large": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        },
+        "90_degree": {
+          "small": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "standard": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "large": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "portion_accuracy_angle_portion_balanced": 0.3333333333333333,
+      "estimate_coverage": 1.0,
+      "retakes": 0,
+      "retake_rate": 0.0,
+      "failures": 0,
+      "unsupported": 0,
+      "vlm_usage_rate": 0.6666666666666666,
+      "handoff_rate": 0.6666666666666666,
+      "confident_wrong_rate": 0.16666666666666666,
+      "latency_ms": {
+        "p50": 6961.1,
+        "p95": 10042.65
+      },
+      "complete_cost_scans": 6,
+      "known_cost_total_usd": 0.00453202,
+      "cost_per_scan_mean_usd": 0.0007553366666666668
+    },
+    "vlm_only": {
+      "n": 6,
+      "dish_accuracy": 0.6666666666666666,
+      "portion_accuracy": 0.5,
+      "topping_precision": 0.0,
+      "topping_recall": 0.0,
+      "calorie_mae": 94.4,
+      "calorie_mape": 14.857845837464655,
+      "calorie_mape_by_type": {
+        "dry_dish": 15.65564063016415,
+        "soup_dish": 11.666666666666666
+      },
+      "no_estimate": 1,
+      "portion_by_angle_and_label": {
+        "45_degree": {
+          "small": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "standard": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "large": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          }
+        },
+        "90_degree": {
+          "small": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "standard": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "large": {
+            "n": 1,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "portion_accuracy_angle_portion_balanced": 0.5,
+      "estimate_coverage": 0.8333333333333334,
+      "retakes": 0,
+      "retake_rate": 0.0,
+      "failures": 0,
+      "unsupported": 1,
+      "vlm_usage_rate": 1.0,
+      "handoff_rate": 0.0,
+      "confident_wrong_rate": 0.0,
+      "latency_ms": {
+        "p50": 6193.75,
+        "p95": 6958.275
+      },
+      "complete_cost_scans": 6,
+      "known_cost_total_usd": 0.0049595,
+      "cost_per_scan_mean_usd": 0.0008265833333333334
+    }
+  }
+}

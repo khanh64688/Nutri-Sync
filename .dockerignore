@@ -1,0 +1,12 @@
+**
+!pyproject.toml
+!uv.lock
+!backend/
+!backend/**
+backend/tests/
+backend/app/uploads/
+backend/**/*.db
+backend/**/*.db-*
+backend/**/*.sqlite*
+backend/**/.env*
+backend/**/__pycache__/

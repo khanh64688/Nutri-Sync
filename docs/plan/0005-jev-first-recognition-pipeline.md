@@ -34,13 +34,13 @@ end through the API and the benchmark compares Jev-first with VLM-only.
 
 ## Part C — Build (TASK-1.6, TASK-1.7, then adjusted Phase 2–4 tasks)
 
-- [ ] `backend/app/services/jev_service.py` + tests with a fake Jev client.
-- [ ] Shared recognition result in `schemas.py` (dish_id or unsupported name, portion, toppings,
+- [x] `backend/app/services/jev_service.py` + tests with a fake Jev client (ADR 0018).
+- [x] Shared recognition result in `schemas.py` (dish_id or unsupported name, portion, toppings,
       source, alternatives); `ScanResponse` fields `source`, `alternatives`, `needs_retake`,
       `unsupported_dish_name`.
-- [ ] `config.py` / `.env.example`: `JEV_ENABLED`, `JEV_MODEL` (pinned), `JEV_TIMEOUT_SECONDS`,
-      thresholds.
-- [ ] `backend/app/services/scan_pipeline.py` (routing: retake / Jev / VLM / Jev error) + tests.
+- [x] `config.py` / `.env.example`: `JEV_ENABLED`, `JEV_MODEL` (provider alias),
+      `JEV_TIMEOUT_SECONDS`, thresholds. The service logs the reported version (ADR 0018).
+- [x] `backend/app/services/scan_pipeline.py` (routing: retake / Jev / VLM / Jev error) + tests (ADR 0021).
 - [ ] Phase 2–4 tasks as rewritten in `TODO.md` (2.2, 2.3, 2.4, 3.3, 4.1, 4.2); designs in
       `docs/specs/`.
 

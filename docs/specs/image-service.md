@@ -1,9 +1,10 @@
 # Spec: Image service (server-side normalisation)
 
-- **Status:** Planned (TASK-2.1)
+- **Status:** Implemented (TASK-2.1)
 - **Location:** `backend/app/services/image_service.py`
 - **Tests:** `backend/tests/test_image_service.py`
-- **Library:** Pillow (already a dependency)
+- **Libraries:** Pillow and `pillow-heif`
+- **Decision:** [ADR 0030](../adr/0030-normalize-uploads-to-jev-jpeg.md)
 
 ## Role
 
@@ -12,37 +13,32 @@ token and latency cost.
 
 ## Behaviour
 
-1. Accept `image/jpeg`, `image/png`, `image/webp`, `image/heic` (HEIC needs a Pillow plugin —
-   add with `just add` and an ADR if required). Check the actual file content, not only the
-   declared MIME type.
-2. Apply EXIF orientation, convert to RGB.
-3. Resize so the long side ≤ 1024 px (never upscale).
-4. Encode WebP, quality 80. If the result is > 300 KB, lower quality in steps (e.g. 70, 60)
-   until ≤ 300 KB.
-5. Strip metadata (EXIF/GPS) for privacy.
-6. Return bytes, `mime_type="image/webp"`, width, height, size.
+1. `prepare_image(data, mime_type)` accepts `image/jpeg`, `image/png`, `image/webp`,
+   `image/heic`, and `image/heif`. The decoded format must match the declared MIME type.
+   Reject empty, corrupt, and multi-frame files. Check the 15,000,000-byte input limit and
+   50,000,000-pixel decoded size limit before loading the pixels.
+2. Apply EXIF orientation. Convert to RGB, compositing transparent pixels onto white.
+3. Preserve aspect ratio with each side between 280 and 1024 px. Upscale only to meet the minimum.
+   Reject an image whose aspect ratio cannot fit those dimensions.
+4. Encode a baseline JPEG at quality 80. Reduce JPEG quality and, if necessary, dimensions
+   within the same bounds until the file fits in 300,000 bytes.
+5. Strip source metadata such as EXIF, GPS, and comments.
+6. Return `PreparedImage` with `data`, `mime_type="image/jpeg"`, `width`, `height`, and a
+   `size_bytes` property. Both recognizers can use the same bytes.
 
 ## Errors
 
 | Case | Result |
 | --- | --- |
-| Unsupported or corrupt file | `ImageValidationError` → API 400 |
-| File larger than an upload limit (e.g. 15 MB) | `ImageValidationError` → API 400 |
+| Empty, unsupported, mismatched, corrupt, multi-frame, or incompatible aspect ratio | `ImageValidationError` → API 400 |
+| Byte or pixel limit exceeded | `ImageTooLargeError` (subclass of `ImageValidationError`) → API 413 |
 
 ## Storage
 
-The normalised image is saved under `UPLOAD_DIR` (git-ignored) only for the scan session, so a
-"Sai món" re-scan can reuse it; deleted when the session expires
-(see [persistence](persistence.md)).
-
-## Known gap (found in ADR 0008)
-
-Jev accepts only PNG/JPEG with each side 280–1568 px and rejects other images instead of
-resizing them. WebP output (step 4) and "long side ≤ 1024 px, never upscale" (step 3) can break
-that (WebP always; very small photos below 280 px). Before TASK-2.1, write an ADR to output
-JPEG within Jev's limits (the VLMs accept JPEG too).
+The scan endpoint stores the normalised JPEG under `UPLOAD_DIR` and keeps its relative filename
+in the session. Confirmation or expiry releases the JPEG (see [persistence](persistence.md)).
 
 ## Tests
 
-JPEG/PNG/WebP inputs → WebP ≤ 1024 px and ≤ 300 KB; EXIF rotation honoured; metadata removed;
-corrupt file and wrong type rejected.
+Verify accepted inputs, minimum and maximum dimensions, output under 300 KB for noisy images,
+orientation and metadata handling, and rejection of invalid or oversized uploads.

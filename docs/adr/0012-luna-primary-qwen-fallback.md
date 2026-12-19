@@ -1,6 +1,6 @@
 # ADR 0012: Use GPT-6 Luna as primary VLM with Qwen fallback
 
-- **Status:** Accepted
+- **Status:** Accepted. Timeout defaults superseded by ADR 0028.
 - **Date:** 2026-12-13
 - **Plan:** [Plan 0012](../plan/0012-luna-primary-qwen-fallback.md)
 

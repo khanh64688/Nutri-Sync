@@ -25,9 +25,10 @@ from typing import Any, Optional
 import typesafe_sdk
 
 from backend.app.core.config import settings
+from backend.app.data.catalogue import load_catalogue
+from backend.app.services import jev_service as jq
 from backend.app.services.vlm_engine import VLMEngine, build_default_providers
 from evaluation.scripts import common as c
-from evaluation.scripts import jev_questions as jq
 
 SPLIT = "tune"
 JEV_EVAL_TIMEOUT_SECONDS = 20.0
@@ -415,7 +416,7 @@ def main(argv: Optional[list[str]] = None, jev_client: Optional[jq.JevClient] = 
     """`jev_client` / `engine` can be injected by tests (fakes, no network)."""
     args = parse_args(argv)
     c.setup_logging(args.verbose)
-    catalogue = c.load_catalogue()
+    catalogue = load_catalogue()
 
     if args.recompute:
         data = c.read_json(args.recompute)

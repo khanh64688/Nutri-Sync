@@ -3,6 +3,20 @@
 Guidance for AI coding agents (Claude Code, Codex, Cursor, ...) working in this repository.
 `CLAUDE.md` only points here — keep all shared instructions in this file.
 
+## Agent skills
+
+### Issue tracker
+
+For GitHub Issues in `khanh64688/Nutri-Sync`, read [the tracker guide](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Before triaging an issue, read [the label mapping](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Before exploring the domain, read [the single-context rules](docs/agents/domain.md).
+
 ## Project
 
 **NutriSync (Phase 1) — Food Vision Nutrition Parser.** A research pipeline that estimates
@@ -32,12 +46,19 @@ Docs:
 ## Status
 
 - Phase 0 (reference data + 60-image benchmark in `evaluation/dataset/`): done.
-- Phase 1 (AI core, 5/7): TASK-1.1–1.5 are done. The tuning runs are recorded in
-  [ADR 0015](docs/adr/0015-record-phase-one-evaluation-results.md). Next are **TASK-1.6**
-  (`jev_service.py`) and **TASK-1.7** (`scan_pipeline.py`). Ask before billed calls from
-  `just eval-vlm` or `just eval-jev`. The Jev prototype lives in `evaluation/scripts/jev_questions.py`.
-- Phase 2 (FastAPI backend, image service, resolver, DB), Phase 3 (mobile web frontend),
-  Phase 4 (benchmark report): not started. `backend/app/api/` and `frontend/src/` are empty.
+- Phase 1 (AI core, 7/7): TASK-1.1–1.7 are implemented. The tuning runs are recorded in
+  [ADR 0015](docs/adr/0015-record-phase-one-evaluation-results.md).
+- Phase 2 is complete. TASK-2.1–2.5 cover image preparation, the nutrition resolver, FastAPI
+  meal endpoints, SQLAlchemy persistence, Docker Compose with PostgreSQL, and offline backend tests.
+- Phase 3 is complete. TASK-3.1 implements the frontend shell and API proxy. Compose runs all three services.
+  TASK-3.2 implements native camera/photo selection, client-side compression and scan results.
+  TASK-3.3 implements dish alternatives, local portion/topping adjustments and saving a confirmed meal.
+  TASK-3.4 implements the date-based daily meal log, editable calorie goal and macro summary.
+- Phase 4 is complete. TASK-4.1 has saved full and balanced held-out benchmark runs. TASK-4.2
+  generates offline metrics and charts (`just report-charts`); TASK-4.3 publishes
+  [experimental results](docs/EXPERIMENTAL_RESULTS.md), the course report, and the user guide.
+  Physical-device and independent nutrition validation remain follow-up research. Ask before
+  billed calls, including `just eval-benchmark`.
 
 When you finish a task, tick it in `TODO.md` and update its progress table (if the file
 exists locally), and update the status line of the affected spec.
@@ -68,9 +89,10 @@ backend/app/core/config.py      Settings loaded from .env (single source of conf
 backend/app/core/prompts.py     System / few-shot / user prompts (Vietnamese)
 backend/app/models/schemas.py   Pydantic v2 data contract (VLM output, API request/response)
 backend/app/services/vlm_engine.py  Providers (Qwen, OpenAI, Gemini) + VLMEngine primary/fallback
-backend/app/services/jev_service.py    (planned, TASK-1.6) Jev typed decisions from catalogue
-backend/app/services/scan_pipeline.py  (planned, TASK-1.7) routing: retake / Jev / VLM
+backend/app/services/jev_service.py    Jev typed decisions from catalogue
+backend/app/services/scan_pipeline.py  routing: retake / Jev / VLM
 backend/app/data/nutrition_ref.json Nutrition reference DB
+backend/app/data/catalogue.py   Shared catalogue loader
 backend/tests/                  pytest suite
 evaluation/dataset/             ground_truth.json + benchmark images + splits.json (tune/test)
 evaluation/scripts/             TASK-1.4 / 1.5 scripts (billed; `--dry-run` is free) + helpers
@@ -91,11 +113,24 @@ Common commands are **just** recipes (`justfile`); run `just` to list them.
 | Task | Command |
 | --- | --- |
 | Install / refresh env | `just setup` (= `uv sync`) |
+| Start / stop local backend | `just backend` / `just backend-stop` (optional port argument, default 8000) |
+| Start local frontend | `just frontend` (optional port argument, default 3000; stop with Ctrl+C) |
+| Build / rebuild backend Docker image | `just docker-build` / `just docker-rebuild` |
+| Pull PostgreSQL image | `just docker-pull-db` |
+| Start / stop full Docker Compose stack | `just docker-up [--build]` / `just docker-down` |
+| Start only the Compose backend and PostgreSQL | `just docker-up backend` |
+| Offline frontend proxy test | `npm --prefix frontend run test:proxy` |
+| Offline frontend scan test | `npm --prefix frontend run test:scan` (Playwright browsers required) |
+| Offline frontend nutrition parity test | `npm --prefix frontend run test:review` (uses Python resolver) |
+| Offline frontend journal test | `npm --prefix frontend run test:journal` (Playwright browsers required) |
 | Offline tests | `just test` (extra args go to pytest: `just test -k fallback`) |
+| Offline backend coverage | `just test-coverage` (80% combined line and branch minimum) |
 | Live (billed) API tests | `just test-live` |
 | Show resolved primary/fallback models | `just vlm-config` |
 | TASK-1.4 VLM check (billed; `--dry-run` free) | `just eval-vlm` |
 | TASK-1.5 Jev vs VLM (billed; `--dry-run` free) | `just eval-jev` |
+| TASK-4.1 held-out benchmark (billed; `--dry-run` free) | `just eval-benchmark` |
+| TASK-4.2 reproducible metrics and report charts (offline) | `just report-charts` |
 | Add a dependency | `just add <pkg>` / `just add-dev <pkg>` |
 | Upgrade deps | `just upgrade` |
 
@@ -109,7 +144,7 @@ Rules:
 ## VLM configuration
 
 Configure the independent slots in `.env` using `.env.example` as the template. The defaults are
-GPT-6 Luna (10 s) and Qwen3.8 Flash fallback (12 s). See the
+GPT-6 Luna and Qwen3.8 Flash fallback, with 20 seconds per slot. See the
 [configuration spec](docs/specs/configuration.md) for settings read by `backend/app/core/config.py`.
 
 - Providers: `qwen` | `openai` | `gemini`. Both slots may use the same provider with different models.

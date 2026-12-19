@@ -1,0 +1,154 @@
+\chapter{Bảng độ nhạy và vết thực nghiệm}
+\label{app:threshold}
+
+\section{Các ngưỡng nhận dạng món}
+
+Bảng~\ref{tab:allsweep} lấy từ phép phát lại \code{tune}. Các cột đếm ảnh dùng cùng mẫu số 30. Cột sai ở Jev chỉ đếm lượt có dự đoán Jev được giữ và sai món, còn độ chính xác món tổng hợp tính cả sai ở VLM hoặc lỗi. Ký hiệu gạch ngang trong cột chi phí là thiếu dữ liệu.
+
+{\small
+\begin{longtable}{@{}lrrrrrr@{}}
+\caption{Toàn bộ 20 điểm cắt món được khảo sát.}\label{tab:allsweep}\\
+\toprule
+Ngưỡng & Đúng & Sang VLM & Sai ở Jev & P50 (s) & P95 (s) & USD/lượt\\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\small Bảng \thetable\ (tiếp theo)}\\
+\toprule
+Ngưỡng & Đúng & Sang VLM & Sai ở Jev & P50 (s) & P95 (s) & USD/lượt\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0,00 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,05 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,10 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,15 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,20 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,25 & 20 & 1 & 9 & 0,61 & 0,93 & 0,000348\\
+0,30 & 20 & 2 & 9 & 0,61 & 4,25 & 0,000377\\
+0,35 & 21 & 5 & 7 & 0,61 & 7,13 & 0,000461\\
+0,40 & 21 & 7 & 5 & 0,61 & 8,05 & --\\
+0,45 & 23 & 9 & 3 & 0,62 & 8,05 & --\\
+0,50 & 23 & 9 & 3 & 0,62 & 8,05 & --\\
+0,55 & 23 & 10 & 2 & 0,67 & 8,05 & --\\
+0,60 & 23 & 11 & 2 & 0,71 & 8,42 & --\\
+0,65 & 22 & 12 & 2 & 0,75 & 8,42 & --\\
+\bfseries 0,70 & \bfseries 24 & \bfseries 16 & \bfseries 0 & \bfseries 5,73 & \bfseries 9,04 & --\\
+0,75 & 24 & 16 & 0 & 5,73 & 9,04 & --\\
+0,80 & 24 & 19 & 0 & 5,93 & 9,04 & --\\
+0,85 & 24 & 19 & 0 & 5,93 & 9,04 & --\\
+0,90 & 24 & 21 & 0 & 6,24 & 9,04 & --\\
+0,95 & 24 & 25 & 0 & 6,50 & 9,04 & --\\
+\end{longtable}
+}
+
+\section{Vết định tuyến theo ảnh}
+
+Bảng~\ref{tab:trace} chỉ định tuyến của mô phỏng ở ngưỡng 0,70. Cột điểm là điểm món của Jev ở lần đầu. Dòng ghi sai hoặc lỗi vẫn được giữ để kiểm tra mẫu số. Tên món là nhãn tham chiếu của ảnh.
+
+{\small
+\begin{longtable}{@{}p{22mm}p{66mm}p{15mm}p{15mm}>{\raggedright\arraybackslash}p{25mm}@{}}
+\caption{Đối chiếu 30 ảnh ở cấu hình Jev-first mô phỏng.}\label{tab:trace}\\
+\toprule
+Mẫu & Món tham chiếu & Điểm & Tuyến & Kết quả\\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\small Bảng \thetable\ (tiếp theo)}\\
+\toprule
+Mẫu & Món tham chiếu & Điểm & Tuyến & Kết quả\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SMP-001 & Cơm tấm sườn nướng & 0,88 & Jev & Đúng\\
+SMP-004 & Cơm tấm sườn bì chả & 0,52 & VLM & Sai\\
+SMP-005 & Cơm gà xối mỡ & 0,91 & Jev & Đúng\\
+SMP-008 & Cơm rang dưa bò & 0,69 & VLM & Đúng\\
+SMP-009 & Cơm sườn trứng ốp la & 0,69 & VLM & Đúng\\
+SMP-012 & Bún thịt nướng & 0,57 & VLM & Đúng\\
+SMP-013 & Bún chả Hà Nội & 0,34 & VLM & Đúng\\
+SMP-016 & Bún đậu mắm tôm thập cẩm & 0,98 & Jev & Đúng\\
+SMP-017 & Mì xào bò rau cải & 0,96 & Jev & Đúng\\
+SMP-020 & Hủ tiếu khô thập cẩm & 0,43 & VLM & Đúng\\
+SMP-021 & Bánh mì thịt pate chả lụa & 0,68 & VLM & Đúng\\
+SMP-024 & Bánh mì chảo thập cẩm & 0,88 & Jev & Đúng\\
+SMP-025 & Bánh xèo miền Tây tôm thịt & 0,77 & Jev & Đúng\\
+SMP-028 & Bánh cuốn nhân thịt chả quế & 1,00 & Jev & Đúng\\
+SMP-029 & Xôi xéo đậu xanh hành phi & 0,75 & Jev & Đúng\\
+SMP-032 & Phở bò tái & 0,32 & VLM & Sai\\
+SMP-033 & Phở bò chín & 0,66 & VLM & Đúng\\
+SMP-036 & Phở gà ta đùi xé & 0,64 & VLM & Ngoài danh mục\\
+SMP-037 & Bún bò Huế giò chả & 0,40 & VLM & Đúng\\
+SMP-040 & Bún riêu cua giò đậu chả & 0,27 & VLM & Đúng\\
+SMP-041 & Bún mọc sườn sụn & 0,90 & Jev & Đúng\\
+SMP-044 & Bún cá chiên thì là & 0,39 & VLM & Sai\\
+SMP-045 & Hủ tiếu Nam Vang nước & 0,76 & Jev & Đúng\\
+SMP-048 & Bánh canh cua chả cá & 0,36 & VLM & Lỗi\\
+SMP-049 & Bánh canh giò heo huyết & 0,30 & VLM & Đúng\\
+SMP-052 & Mì Quảng tôm thịt trứng cút & 0,90 & Jev & Đúng\\
+SMP-053 & Canh chua cá lóc kèm cơm trắng & 0,33 & VLM & Ngoài danh mục\\
+SMP-056 & Gỏi cuốn tôm thịt & 1,00 & Jev & Đúng\\
+SMP-057 & Nem rán Hà Nội / Chả giò & 0,95 & Jev & Đúng\\
+SMP-060 & Bánh tráng trộn khô bò mực rim & 0,92 & Jev & Đúng\\
+\end{longtable}
+}
+
+\chapter{Tái lập phép đo và kiểm thử}
+\label{app:repro}
+
+\section{Nguồn số liệu và phép tính lại}
+
+Bảng~\ref{tab:artifacts} liệt kê tệp nhãn 2.3.0, các dự đoán tinh chỉnh gốc từ lần chạy 2.2.0 và kết quả giữ riêng. Khi chấm lại dự đoán tinh chỉnh, ghép các trường tham chiếu đã sửa theo \code{sample\_id}. Bảng độ nhạy dùng phần \code{dish\_threshold\_sweep}. Bảng so sánh tinh chỉnh dùng \code{vlm\_only} và \code{suggested\_dish\_threshold}. Kết quả ngưỡng ảnh nằm ở \code{image\_threshold}.
+
+\begin{table}[!tb]
+\centering
+\caption{Các hiện vật để tái lập số liệu của báo cáo.}
+\label{tab:artifacts}
+\begin{tabularx}{\linewidth}{@{}p{35mm}Y Y@{}}
+\toprule
+Hiện vật & Đường dẫn & Thông tin cần đối chiếu\\
+\midrule
+Nhãn và tập chia & \path{evaluation/dataset/ground_truth.json}, \path{evaluation/dataset/splits.json} & Phiên bản 2.3.0, mã và nhãn ảnh\\
+Danh mục & \path{backend/app/data/nutrition_ref.json} & Mức cơ sở, hệ số, phần thêm\\
+Kiểm tra VLM & \path{evaluation/results/vlm_standalone.json} & Dữ liệu 10 ảnh và số liệu tổng hợp\\
+Phát lại ngưỡng & \path{evaluation/results/jev_vs_vlm.json} & 30 bản ghi và sáu ảnh phụ thu trên phiên bản 2.2.0\\
+Tập giữ riêng & \path{evaluation/results_benchmark.json} & Kết quả theo ảnh và số liệu tổng hợp của hai chế độ trên 30 ảnh\\
+Tập con cân bằng & \path{evaluation/results_benchmark_balanced.json} & Sáu ảnh, phân bố đều theo góc và khẩu phần\\
+Chỉ số và biểu đồ & \path{evaluation/charts/metrics.json}, \path{evaluation/charts/} & Chỉ số cuối cùng, sai số từng ảnh và hình minh họa được tính từ bản ghi\\
+Giá mô hình & \path{evaluation/model_prices.json} & Đơn giá theo mô hình và loại token\\
+Mã phân tích & \path{evaluation/scripts/common.py}, \path{evaluation/scripts/compare_jev_vs_vlm.py} & Mô phỏng, phép tính và mẫu số\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chạy đoạn Python dưới đây bằng môi trường \code{uv run python} từ thư mục gốc với tệp nhãn 2.3.0. Đoạn mã thay hai trường tham chiếu trong bộ nhớ rồi in kết quả tinh chỉnh. Lệnh \code{just report-charts} kiểm tra hai kết quả giữ riêng và tính lại các chỉ số, phần giao và năm biểu đồ mà báo cáo sử dụng. Lệnh không gọi dịch vụ nhận dạng. Lệnh \code{just test-coverage} tái lập báo cáo độ phủ ngoại tuyến.
+
+{\singlespacing
+\small
+\begin{verbatim}
+from pathlib import Path
+
+from backend.app.data.catalogue import load_catalogue
+from evaluation.scripts.common import load_ground_truth, read_json
+from evaluation.scripts.compare_jev_vs_vlm import analyse, print_report
+
+run = read_json(Path("evaluation/results/jev_vs_vlm.json"))
+labels = load_ground_truth()
+for record in run["samples"]:
+    reference = labels[record["sample_id"]]
+    for field in ("true_portion", "true_calories"):
+        record[field] = reference[field]
+
+print_report(analyse(run["samples"], run["extras"], load_catalogue()))
+\end{verbatim}
+}
+
+\section{Các bất biến cần giữ khi tích hợp}
+
+\begin{enumerate}
+  \item Mỗi mã món và phần thêm tham chiếu phải có trong danh mục của đúng món. Ghép dữ liệu theo mã ảnh trước khi đối chiếu kết quả.
+  \item Hai tập có đủ lớp món, không trùng mã mẫu và dùng đúng ảnh theo phiên bản. Giữ tập đầu vào nhất quán giữa hai tuyến.
+  \item Hệ số khẩu phần chỉ nhân phần cơ sở. Thêm hoặc bỏ phần thêm chỉ thay đổi số hạng cộng tương ứng. Kiểm tra biên giá trị và mã không hợp lệ, mã lặp.
+  \item Yêu cầu chụp lại kết thúc đường tự động trước VLM. Gửi lại ảnh theo yêu cầu người dùng là lượt đo độ trễ và chi phí mới.
+  \item Báo số lượt có chi phí và lý do thiếu. Kiểm tra nguyên nhân thất bại trước khi tính tỷ lệ lỗi JSON.
+\end{enumerate}

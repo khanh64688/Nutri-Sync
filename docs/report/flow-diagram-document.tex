@@ -1,0 +1,26 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,
+     BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\begin{document}
+\centering
+{\LARGE\bfseries NutriSync: Luồng xử lý đầu cuối\par}
+\vspace{2mm}
+{\large Từ ảnh chụp đến nhật ký dinh dưỡng\par}
+\vspace{6mm}
+\input{flow-diagram}
+\vspace{3mm}
+
+\begin{minipage}{156mm}
+\small
+Các ô xanh lam biểu thị xử lý hệ thống, ô xanh lục biểu thị tương tác người dùng,
+ô vàng biểu thị quyết định. Nhánh A dùng VLM cho lần chuyển tuyến hoặc nhận dạng lại
+khi người dùng bác bỏ món. Năng lượng và macro của món hỗ trợ được tính từ danh mục.
+\end{minipage}
+\end{document}
